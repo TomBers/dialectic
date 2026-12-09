@@ -40,7 +40,62 @@
   </header>
 
   <main class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-    <section id="ai-exploration-benefits" aria-labelledby="ai-exploration-benefits-heading">
+    <section
+      id="faqs"
+      aria-labelledby="faqs-heading"
+      class="scroll-mt-16 border-b border-stone-300 pb-10"
+    >
+      <h2 id="faqs-heading" class="font-serif text-4xl font-semibold tracking-tight sm:text-5xl">
+        Frequently asked questions
+      </h2>
+      <div class="mt-6 max-w-3xl divide-y divide-stone-300 overflow-hidden rounded-lg border border-stone-300 bg-white">
+        <%= for {slug, question, answer, path, label} <- [
+          {"sources", "Can I trust the AI?",
+           "AI can be wrong, even when it cites a source. Use answers to find leads, then open the original sources and check that they support the claims you plan to rely on.",
+           "#ai-benefit-evidence", "How RationalGrid uses sources"},
+          {"thinking-tools", "How do the thinking tools help?",
+           "Use them to clarify a term, find an assumption, check the evidence for a claim or consider other perspectives. Each new branch stays connected to the idea you were exploring.",
+           ~p"/features/thinking-tools", "Explore the thinking tools"},
+          {"organise-learning", "How do I organise my learning and find it again?",
+           "My Learning brings your grids, bookmarks and highlights together. Use Topics to find grids by tag, or group grids into Collections for a subject or project. Reopen a saved idea or passage to continue where you left off.",
+           ~p"/intro/how#guide-bookmark-nodes", "See how to save ideas and highlights"},
+          {"privacy", "Do I have to share my work?",
+           "Grids you create in My Learning start private. You can invite people, send a private link that anyone who has it can open, or make the grid public so people can discover it in Community.",
+           ~p"/intro/how#guide-grid-visibility", "See grid privacy and sharing options"},
+          {"cost", "How much does RationalGrid cost?",
+           "RationalGrid is free to use and is run as a not-for-profit project. The source code is publicly available on GitHub.",
+           "https://github.com/TomBers/dialectic", "View the source code"},
+          {"notion-obsidian", "Can I use RationalGrid with Notion or Obsidian?",
+           "Yes. Export a grid as Markdown to keep organising, linking and writing in Notion or Obsidian.",
+           ~p"/compare/notion-obsidian", "See the Markdown workflow"}
+        ] do %>
+          <details id={"faq-#{slug}"} class="group scroll-mt-16">
+            <summary class="flex min-h-12 cursor-pointer list-none items-start gap-3 px-4 py-3 font-semibold leading-6 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-800 sm:px-5 [&::-webkit-details-marker]:hidden">
+              <.icon
+                name="hero-chevron-right"
+                class="mt-1 h-4 w-4 shrink-0 text-teal-800 group-open:rotate-90"
+              />
+              {question}
+            </summary>
+            <p class="px-4 pb-4 pl-11 text-sm leading-6 text-slate-700 sm:px-5 sm:pl-12">
+              {answer}
+              <.link
+                href={path}
+                class="font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950"
+              >
+                {label}
+              </.link>
+            </p>
+          </details>
+        <% end %>
+      </div>
+    </section>
+
+    <section
+      id="ai-exploration-benefits"
+      class="mt-12"
+      aria-labelledby="ai-exploration-benefits-heading"
+    >
       <div class="grid gap-5 border-b border-slate-400 pb-5 sm:grid-cols-[minmax(0,1fr)_22rem] sm:items-end">
         <div>
           <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-800">

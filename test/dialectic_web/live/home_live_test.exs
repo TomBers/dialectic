@@ -18,13 +18,26 @@ defmodule DialecticWeb.HomeLiveTest do
     assert has_element?(view, "#home-footer-comparisons-link[href='/compare']")
   end
 
-  test "shows a single example from grid to My Learning and explains how to practise recall", %{
+  test "introduces exploration before explaining how to remember and share an idea", %{
     conn: conn
   } do
     {:ok, view, _html} = live(conn, ~p"/")
 
-    assert has_element?(view, "#home > #home-hero + #home-learning-story + footer")
-    assert has_element?(view, "#home-hero-title", "Learn today. Remember tomorrow.")
+    assert has_element?(
+             view,
+             "#home > #home-hero + #home-grid-story + #home-learning-story + footer"
+           )
+
+    assert has_element?(view, "#home-hero #home-explore-link[href='/community']")
+    assert has_element?(view, "#home-hero #home-example-video #home-example-video-play")
+    refute has_element?(view, "#home-hero #home-grid-preview")
+    assert has_element?(view, "#home-thinking-tools-link[href='/features/thinking-tools']")
+
+    for tool <- ["Clarify Terms", "Source Check", "What If", "Related ideas"] do
+      assert has_element?(view, "#home-grid-preview-branches > li", tool)
+    end
+
+    assert has_element?(view, "#home-grid-preview-synthesis", "Synthesis")
 
     for selector <- [
           "#home-grid-story #home-grid-preview",
@@ -34,8 +47,9 @@ defmodule DialecticWeb.HomeLiveTest do
     end
 
     assert has_element?(view, "#home-preview-bookmark", "AI and independent thinking")
-    assert has_element?(view, "#home-preview-highlight", "a catalyst for deeper inquiry")
-    assert has_element?(view, "#home-recall", "explain from memory when AI helps you think")
+    assert has_element?(view, "#home-preview-highlight", "explain the reasoning on your own")
+    assert has_element?(view, "#home-recall", "explain an idea from memory")
+    assert has_element?(view, "#home-share", "a link to a grid or a highlighted passage")
 
     assert has_element?(
              view,
@@ -77,7 +91,7 @@ defmodule DialecticWeb.HomeLiveTest do
 
     assert has_element?(view, "#home-community-grids-link[href='/community']")
     assert has_element?(view, "#home-footer-guide-link[href='/intro/how']")
-    assert has_element?(view, "#home-footer-ai-link[href='/intro/ai']")
+    assert has_element?(view, "#home-footer-ai-link[href='/intro/ai#faqs']", "FAQs")
     refute has_element?(view, "#home-my-learning-link")
   end
 

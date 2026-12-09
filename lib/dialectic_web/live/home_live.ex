@@ -3,7 +3,7 @@ defmodule DialecticWeb.HomeLive do
 
   alias DialecticWeb.LearningPreview
 
-  @description "Explore a question in a grid of connected ideas. Organise your grids, bookmarks and highlights in My Learning so you can revisit what you learned."
+  @description "Turn a question into a map of ideas. Clarify terms, check sources and make connections, then save what you learn in My Learning or share it with others."
 
   @social_channels [
     %{
@@ -75,28 +75,25 @@ defmodule DialecticWeb.HomeLive do
     ~H"""
     <Layouts.app flash={@flash}>
       <div id="home" class="min-h-screen bg-[#f4f1e9] text-slate-950 antialiased">
-        <section id="home-hero" class="bg-slate-950 text-white" aria-labelledby="home-hero-title">
-          <div class="mx-auto grid w-full max-w-6xl items-center gap-10 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-16 lg:py-16">
-            <div>
-              <p class="flex items-center gap-2.5 text-lg font-semibold text-slate-100">
-                <img
-                  id="home-hero-logo"
-                  src={~p"/images/brandmark.svg"}
-                  alt=""
-                  width="32"
-                  height="32"
-                />
-                <span id="home-hero-brand">RationalGrid</span>
-              </p>
+        <section
+          id="home-hero"
+          class="bg-slate-950 text-white"
+          aria-labelledby="home-hero-title"
+        >
+          <div class="mx-auto grid w-full max-w-6xl items-center gap-8 px-5 py-10 sm:px-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:py-14 lg:gap-12 lg:py-16">
+            <div class="min-w-0">
               <h1
                 id="home-hero-title"
-                class="mt-5 text-[clamp(2.125rem,6vw,3.75rem)] font-semibold leading-[1.08] tracking-tight text-white"
+                class="text-[clamp(2.125rem,1.25rem+3.125vw,4.125rem)] font-semibold leading-[1.04] tracking-tight"
               >
-                <span class="block">Learn today.</span>
-                <span class="block text-teal-200">Remember tomorrow.</span>
+                <span class="block">Ask a question.</span>
+                <span class="block text-teal-200">See where it leads.</span>
               </h1>
-              <p id="home-hero-subheading" class="mt-5 max-w-md text-lg leading-7 text-slate-300">
-                Turn a question into a grid of connected ideas. Save what matters in My Learning so you can find it and build on it later.
+              <p
+                id="home-hero-subheading"
+                class="mt-4 max-w-sm text-pretty text-lg leading-7 text-slate-200"
+              >
+                Get an answer from AI, then turn it into a map of ideas you can explore and come back to.
               </p>
               <div
                 id="start-here"
@@ -122,34 +119,92 @@ defmodule DialecticWeb.HomeLive do
                   <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
                 <.link
-                  id="home-community-grids-link"
+                  id="home-explore-link"
                   navigate={~p"/community"}
                   data-analytics-event="community_clicked"
-                  data-analytics-location="home_community"
-                  class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-200 underline decoration-teal-200/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200"
+                  data-analytics-location="home_hero"
+                  class="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-teal-200 underline decoration-teal-200/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200"
                 >
-                  Explore community grids
+                  Explore Community <.icon name="hero-arrow-right" class="h-3.5 w-3.5" />
                 </.link>
               </div>
             </div>
 
-            <div id="home-grid-story" class="min-w-0">
-              <h2 class="text-lg font-semibold text-white">Follow the question in a grid</h2>
-              <p class="mt-1.5 max-w-prose text-sm leading-6 text-slate-300">
-                Ask a follow-up, check a source or add your own thought. Each branch stays connected to the idea it came from.
-              </p>
-              <LearningPreview.grid />
-              <.link
-                id="home-example-grid-link"
-                href="https://rationalgrid.ai/g/does-ai-make-us-better-thinkers-9bbf4e"
-                data-analytics-event="case_study_clicked"
-                data-analytics-location="home_grid_story"
-                class="mt-2 inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-200 underline decoration-teal-200/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200"
+            <div
+              id="home-example-video"
+              class="relative mx-auto aspect-video w-full max-w-[32rem] overflow-hidden rounded-xl border border-slate-700 bg-slate-900"
+              phx-hook="YouTubeFacade"
+              phx-update="ignore"
+              data-video-id="nZOqbspGPfY"
+              data-video-title="RationalGrid product video"
+            >
+              <img
+                src={~p"/images/rationalgrid-video-preview-768.webp"}
+                srcset={"#{~p"/images/rationalgrid-video-preview-768.webp"} 768w, #{~p"/images/rationalgrid-video-preview.webp"} 1280w"}
+                sizes="(min-width: 1152px) 480px, (min-width: 768px) 45vw, 100vw"
+                alt=""
+                width="768"
+                height="432"
+                class="h-full w-full object-cover"
+                decoding="async"
+              />
+              <button
+                id="home-example-video-play"
+                type="button"
+                class="absolute inset-0 flex items-center justify-center bg-slate-950/30 text-white transition hover:bg-slate-950/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300"
+                aria-label="Play RationalGrid product video"
               >
-                Read Maya Darmon’s grid <.icon name="hero-arrow-right" class="h-4 w-4" />
-              </.link>
-              <details id="home-more-examples" class="text-sm text-slate-300">
-                <summary class="w-fit cursor-pointer rounded py-2 font-medium hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200">
+                <span class="flex size-16 items-center justify-center rounded-full bg-teal-300 text-slate-950 shadow-xl">
+                  <.icon name="hero-play-solid" class="ml-1 size-8" />
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section id="home-grid-story" aria-labelledby="home-explore-title" class="scroll-mt-16">
+          <div class="mx-auto grid w-full max-w-6xl gap-6 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-y-0 lg:gap-x-16">
+            <div class="md:self-end">
+              <h2
+                id="home-explore-title"
+                class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
+              >
+                Explore a question
+              </h2>
+              <p
+                id="home-exploration-tools"
+                class="mt-4 max-w-prose text-pretty text-base leading-7 text-slate-700"
+              >
+                The first answer gets you started. Pick a word to find out exactly what it means. Ask for evidence, try a what-if or compare different points of view.
+              </p>
+              <p class="mt-3 max-w-prose text-pretty text-base leading-7 text-slate-700">
+                Each discovery becomes a branch in your grid. Follow a related idea or bring two branches together when you spot a connection.
+              </p>
+            </div>
+            <div class="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
+              <LearningPreview.grid />
+            </div>
+            <div class="md:self-start">
+              <div class="mt-3 flex flex-wrap items-center gap-x-4">
+                <.link
+                  id="home-example-grid-link"
+                  href="https://rationalgrid.ai/g/does-ai-make-us-better-thinkers-9bbf4e"
+                  data-analytics-event="case_study_clicked"
+                  data-analytics-location="home_grid_story"
+                  class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                >
+                  Read Maya Darmon’s grid <.icon name="hero-arrow-right" class="h-4 w-4" />
+                </.link>
+                <.link
+                  id="home-thinking-tools-link"
+                  href={~p"/features/thinking-tools"}
+                  class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                >
+                  Explore the thinking tools
+                </.link>
+              </div>
+              <details id="home-more-examples" class="text-sm text-slate-700">
+                <summary class="min-h-11 w-fit cursor-pointer rounded py-3 font-medium hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800">
                   More example grids
                 </summary>
                 <ul class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
@@ -157,14 +212,14 @@ defmodule DialecticWeb.HomeLive do
                     <.link
                       id="home-example-borges-link"
                       href="https://rationalgrid.ai/g/borges-and-infinity-9d9c28"
-                      class="inline-flex min-h-11 items-center text-teal-200 underline underline-offset-4 hover:text-white"
+                      class="inline-flex min-h-11 items-center text-teal-900 underline underline-offset-4 hover:text-teal-950"
                     >Borges and infinity</.link>
                   </li>
                   <li>
                     <.link
                       id="home-example-experts-link"
                       href="https://rationalgrid.ai/g/how-can-you-trust-experts-without-surrendering-you-2aa336"
-                      class="inline-flex min-h-11 items-center text-teal-200 underline underline-offset-4 hover:text-white"
+                      class="inline-flex min-h-11 items-center text-teal-900 underline underline-offset-4 hover:text-teal-950"
                     >When should you trust experts?</.link>
                   </li>
                 </ul>
@@ -173,29 +228,68 @@ defmodule DialecticWeb.HomeLive do
           </div>
         </section>
 
-        <section id="home-learning-story" aria-labelledby="home-learning-title">
-          <div class="mx-auto grid w-full max-w-6xl items-center gap-7 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1fr] lg:gap-16">
+        <section
+          id="home-learning-story"
+          class="border-t border-indigo-100 bg-[#eeeffa]"
+          aria-labelledby="home-learning-title"
+        >
+          <div class="mx-auto grid w-full max-w-6xl items-center gap-7 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-2 lg:gap-16">
             <div>
               <h2
                 id="home-learning-title"
-                class="max-w-md font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl"
+                class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
               >
-                Come back to what you learned
+                Remember and share
               </h2>
-              <p class="mt-4 max-w-prose text-base leading-7 text-slate-700">
-                Group your grids by topic or organise them into collections and folders in My Learning. Bookmark an idea or highlight a passage to return to it in context.
-              </p>
-              <p id="home-recall" class="mt-3 max-w-prose text-base leading-7 text-slate-700">
-                A few days later, explain from memory when AI helps you think and when it replaces practice. Reopen what you saved to check what you missed, then add your own example to the grid.
-              </p>
-              <.link
-                :if={@current_user}
-                id="home-my-learning-link"
-                href={~p"/my/learning"}
-                class="mt-2 inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-800 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
-              >
-                Open My Learning <.icon name="hero-arrow-right" class="h-4 w-4" />
-              </.link>
+              <div class="mt-5 space-y-4">
+                <div class="flex items-start gap-3">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-950">
+                    <.icon name="hero-bookmark" class="size-4" />
+                  </span>
+                  <div>
+                    <h3 class="font-semibold leading-6">See what stuck</h3>
+                    <p
+                      id="home-recall"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                    >
+                      Organise grids, bookmarks and highlights in My Learning. A few days later, explain an idea from memory, then reopen your grid to see what you missed.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-200 text-violet-950">
+                    <.icon name="hero-share" class="size-4" />
+                  </span>
+                  <div>
+                    <h3 class="font-semibold leading-6">Share what you found</h3>
+                    <p
+                      id="home-share"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                    >
+                      Send someone a link to a grid or a highlighted passage. Make a grid public to let others discover it in Community.
+                    </p>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 flex flex-wrap items-center gap-x-4">
+                <.link
+                  :if={@current_user}
+                  id="home-my-learning-link"
+                  href={~p"/my/learning"}
+                  class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                >
+                  Open My Learning <.icon name="hero-arrow-right" class="h-4 w-4" />
+                </.link>
+                <.link
+                  id="home-community-grids-link"
+                  navigate={~p"/community"}
+                  data-analytics-event="community_clicked"
+                  data-analytics-location="home_community"
+                  class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                >
+                  Explore community grids
+                </.link>
+              </div>
             </div>
 
             <LearningPreview.library />
@@ -218,9 +312,9 @@ defmodule DialecticWeb.HomeLive do
               >About</.link>
               <.link
                 id="home-footer-ai-link"
-                href={~p"/intro/ai"}
+                href={~p"/intro/ai#faqs"}
                 class="inline-flex min-h-11 items-center hover:underline"
-              >AI &amp; data use</.link>
+              >FAQs</.link>
               <.link
                 id="home-ai-assistants-link"
                 href={~p"/features/ai-assistants"}

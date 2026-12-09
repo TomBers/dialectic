@@ -93,6 +93,14 @@ defmodule DialecticWeb.PageControllerTest do
     conn = get(conn, ~p"/intro/ai")
 
     html = html_response(conn, 200)
+    document = LazyHTML.from_document(html)
+
+    assert document |> LazyHTML.query("#faqs-heading") |> LazyHTML.text() =~
+             "Frequently asked questions"
+
+    for id <- ~w(sources thinking-tools organise-learning privacy cost notion-obsidian) do
+      refute Enum.empty?(LazyHTML.query(document, "#faqs #faq-#{id} > summary"))
+    end
 
     assert html =~ ~s(id="ai-exploration-hero")
     assert html =~ "Use AI to open a question—not close it."

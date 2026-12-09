@@ -735,10 +735,7 @@ defmodule DialecticWeb.CommunityLive do
             </span>
           </div>
           <p
-            :if={
-              match.search_preview_label != "Title" &&
-                match.search_preview && match.search_preview != match.full_title
-            }
+            :if={show_match_preview?(match)}
             class="mt-1 line-clamp-2 text-sm leading-5 text-slate-600"
           >
             {Map.get(match, :search_preview)}
@@ -748,6 +745,19 @@ defmodule DialecticWeb.CommunityLive do
     </article>
     """
   end
+
+  defp show_match_preview?(%{search_preview: nil}), do: false
+
+  defp show_match_preview?(%{
+         search_preview_label: "Title",
+         search_preview: preview,
+         title: title
+       }) do
+    excerpt = preview |> String.trim("…") |> String.trim()
+    not String.contains?(title, excerpt)
+  end
+
+  defp show_match_preview?(%{search_preview: preview, full_title: title}), do: preview != title
 
   defp mark_tags_generating(socket, title, pid) do
     monitor_ref = if is_pid(pid), do: Process.monitor(pid)
