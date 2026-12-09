@@ -134,6 +134,15 @@ defmodule DialecticWeb.AboutLive do
                 </dd>
               </div>
             </dl>
+            <.link
+              id="about-start-grid-link"
+              href={start_grid_path(@current_user)}
+              data-analytics-event="start_grid_clicked"
+              data-analytics-location="about"
+              class="mcp-primary-button mt-6"
+            >
+              Start a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
+            </.link>
           </section>
         </div>
       </div>

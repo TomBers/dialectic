@@ -42,6 +42,11 @@ defmodule DialecticWeb.ComparisonControllerTest do
            |> LazyHTML.query("#comparison-index-start-link")
            |> LazyHTML.attribute("data-analytics-comparison") == ["index"]
 
+    assert document
+           |> LazyHTML.query("#comparison-index-start-link")
+           |> LazyHTML.attribute("href") ==
+             [~p"/users/register?#{%{return_to: "/my/learning?new=true"}}"]
+
     assert document |> LazyHTML.query("title") |> LazyHTML.text() |> String.trim() ==
              "Compare Research and Argument-Mapping Tools | RationalGrid"
 
@@ -63,11 +68,16 @@ defmodule DialecticWeb.ComparisonControllerTest do
 
       cta = LazyHTML.query(document, "##{unquote(cta_id)}")
 
-      assert LazyHTML.attribute(cta, "href") == ["/?focus=grid#start-here"]
+      start_path = ~p"/users/register?#{%{return_to: "/my/learning?new=true"}}"
+      assert LazyHTML.attribute(cta, "href") == [start_path]
 
       assert LazyHTML.attribute(cta, "data-analytics-event") == [
                "comparison_start_grid_clicked"
              ]
+
+      assert document
+             |> LazyHTML.query(~s(a[data-analytics-event="comparison_start_grid_clicked"]))
+             |> LazyHTML.attribute("href") == [start_path, start_path]
 
       assert document
              |> LazyHTML.query("##{unquote(slug)}-related-comparisons a")

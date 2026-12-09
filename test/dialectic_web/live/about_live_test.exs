@@ -30,5 +30,6 @@ defmodule DialecticWeb.AboutLiveTest do
 
     refute has_element?(view, "#about-faq")
     refute has_element?(view, "#feedback-form")
+    assert has_element?(view, "#about-key-facts #about-start-grid-link", "Start a grid")
   end
 end

@@ -20,7 +20,7 @@
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           id="kialo-start-cta"
-          href="/?focus=grid#start-here"
+          href={start_grid_path(@current_user)}
           data-analytics-event="comparison_start_grid_clicked"
           data-analytics-comparison="kialo"
           data-analytics-placement="hero"
@@ -182,7 +182,7 @@
         Build a free grid and follow the questions, challenges, and evidence that emerge.
       </p><a
         id="kialo-final-cta-link"
-        href="/?focus=grid#start-here"
+        href={start_grid_path(@current_user)}
         data-analytics-event="comparison_start_grid_clicked"
         data-analytics-comparison="kialo"
         data-analytics-placement="final_cta"

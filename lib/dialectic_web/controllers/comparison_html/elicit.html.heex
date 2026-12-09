@@ -19,7 +19,7 @@
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           id="elicit-start-cta"
-          href="/?focus=grid#start-here"
+          href={start_grid_path(@current_user)}
           data-analytics-event="comparison_start_grid_clicked"
           data-analytics-comparison="elicit"
           data-analytics-placement="hero"
@@ -204,7 +204,7 @@
       </p>
       <a
         id="elicit-final-cta-link"
-        href="/?focus=grid#start-here"
+        href={start_grid_path(@current_user)}
         data-analytics-event="comparison_start_grid_clicked"
         data-analytics-comparison="elicit"
         data-analytics-placement="final_cta"

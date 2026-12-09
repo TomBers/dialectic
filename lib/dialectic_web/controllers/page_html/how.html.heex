@@ -14,7 +14,7 @@
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           id="guide-start-grid-link"
-          href={~p"/my/learning?new=true"}
+          href={start_grid_path(@current_user)}
           class="inline-flex items-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
           Create a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
@@ -143,7 +143,7 @@
         </div>
         <a
           id="guide-own-question-link"
-          href={~p"/my/learning?new=true"}
+          href={start_grid_path(@current_user)}
           class="mt-4 inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 sm:mt-0"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Ask your own question
@@ -622,7 +622,7 @@
       </p>
       <div class="mt-5 flex flex-wrap gap-3">
         <a
-          href={~p"/my/learning?new=true"}
+          href={start_grid_path(@current_user)}
           class="inline-flex items-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Create a grid

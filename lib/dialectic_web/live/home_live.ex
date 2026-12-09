@@ -103,11 +103,7 @@ defmodule DialecticWeb.HomeLive do
                   id={
                     if(@current_user, do: "home-hero-start-grid-link", else: "home-hero-sign-up-link")
                   }
-                  href={
-                    if @current_user,
-                      do: ~p"/my/learning?new=true",
-                      else: ~p"/users/register?#{%{return_to: ~p"/my/learning?new=true"}}"
-                  }
+                  href={start_grid_path(@current_user)}
                   data-preserve-auth-return="false"
                   data-analytics-event={
                     if @current_user, do: "start_grid_clicked", else: "sign_up_cta_clicked"
@@ -175,34 +171,20 @@ defmodule DialecticWeb.HomeLive do
                 id="home-exploration-tools"
                 class="mt-4 max-w-prose text-pretty text-base leading-7 text-slate-700"
               >
-                The first answer gets you started. Pick a word to find out exactly what it means. Ask for evidence, try a what-if or compare different points of view.
-              </p>
-              <p class="mt-3 max-w-prose text-pretty text-base leading-7 text-slate-700">
-                Each discovery becomes a branch in your grid. Follow a related idea or bring two branches together when you spot a connection.
+                Select a phrase in an answer and follow the questions it raises. The grid keeps each branch connected to the passage that sparked it.
               </p>
             </div>
             <div class="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
               <LearningPreview.grid />
             </div>
             <div class="md:self-start">
-              <div class="mt-3 flex flex-wrap items-center gap-x-4">
-                <.link
-                  id="home-example-grid-link"
-                  href="https://rationalgrid.ai/g/does-ai-make-us-better-thinkers-9bbf4e"
-                  data-analytics-event="case_study_clicked"
-                  data-analytics-location="home_grid_story"
-                  class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
-                >
-                  Read Maya Darmon’s grid <.icon name="hero-arrow-right" class="h-4 w-4" />
-                </.link>
-                <.link
-                  id="home-thinking-tools-link"
-                  href={~p"/features/thinking-tools"}
-                  class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
-                >
-                  Explore the thinking tools
-                </.link>
-              </div>
+              <.link
+                id="home-thinking-tools-link"
+                href={~p"/features/thinking-tools"}
+                class="mt-3 inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+              >
+                Explore the thinking tools
+              </.link>
               <details id="home-more-examples" class="text-sm text-slate-700">
                 <summary class="min-h-11 w-fit cursor-pointer rounded py-3 font-medium hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800">
                   More example grids
@@ -210,10 +192,10 @@ defmodule DialecticWeb.HomeLive do
                 <ul class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
                   <li>
                     <.link
-                      id="home-example-borges-link"
-                      href="https://rationalgrid.ai/g/borges-and-infinity-9d9c28"
+                      id="home-example-ai-thinking-link"
+                      href="https://rationalgrid.ai/g/does-ai-make-us-better-thinkers-9bbf4e"
                       class="inline-flex min-h-11 items-center text-teal-900 underline underline-offset-4 hover:text-teal-950"
-                    >Borges and infinity</.link>
+                    >Does AI make us better thinkers?</.link>
                   </li>
                   <li>
                     <.link

@@ -14,8 +14,8 @@
         <div class="mt-8 flex flex-wrap gap-3">
           <a
             id="ai-exploration-start-link"
-            href="/?focus=grid#start-here"
-            class="inline-flex items-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+            href={start_grid_path(@current_user)}
+            class="mcp-primary-button"
           >
             Explore a question <.icon name="hero-arrow-right" class="h-4 w-4" />
           </a>
@@ -89,6 +89,15 @@
           </details>
         <% end %>
       </div>
+      <.link
+        id="faq-start-grid-link"
+        href={start_grid_path(@current_user)}
+        data-analytics-event="start_grid_clicked"
+        data-analytics-location="faqs"
+        class="mcp-primary-button mt-5"
+      >
+        Start a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
+      </.link>
     </section>
 
     <section
@@ -374,8 +383,9 @@
       </p>
       <div class="mt-5 flex flex-wrap gap-3">
         <a
-          href="/?focus=grid#start-here"
-          class="inline-flex items-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+          id="ai-exploration-final-start-link"
+          href={start_grid_path(@current_user)}
+          class="mcp-primary-button"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Start a grid
         </a>

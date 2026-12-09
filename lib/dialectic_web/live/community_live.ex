@@ -53,8 +53,11 @@ defmodule DialecticWeb.CommunityLive do
     tag = resolve_tag(params["tag"])
 
     category_param =
-      if params["category"] in ["curated", "partners", "all"],
-        do: params["category"]
+      case params["category"] do
+        "partners" -> "all"
+        category when category in ["curated", "all"] -> category
+        _ -> nil
+      end
 
     legacy_size = %{"seedlings" => "small", "deep_dives" => "large"}[params["category"]]
     size = normalize_size(params["size"] || legacy_size)
@@ -233,7 +236,7 @@ defmodule DialecticWeb.CommunityLive do
               aria-label="Grid collections"
               class="mt-3 flex flex-wrap items-center gap-1.5"
             >
-              <%= for {category, label} <- [{"curated", "Curated grids"}, {"all", "All grids"}, {"partners", "Partner grids"}] do %>
+              <%= for {category, label} <- [{"curated", "Curated grids"}, {"all", "All grids"}] do %>
                 <.link
                   id={"community-format-#{category}"}
                   patch={browse_path(@browse_params, %{"category" => category})}
@@ -466,7 +469,7 @@ defmodule DialecticWeb.CommunityLive do
                 <p class="text-sm text-slate-600">Have a question of your own?</p>
                 <.link
                   id="community-contribute-create-grid"
-                  navigate={~p"/my/learning?new=true"}
+                  href={start_grid_path(@current_user)}
                   class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
                 >Create a grid<.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
               </div>
@@ -851,7 +854,6 @@ defmodule DialecticWeb.CommunityLive do
 
     noindex =
       socket.assigns.search_term != "" or
-        socket.assigns.active_category not in ["curated", "all"] or
         socket.assigns.active_size != "all" or
         (socket.assigns.active_category == "curated" and not is_nil(socket.assigns.active_tag)) or
         socket.assigns.sort != "newest" or
@@ -942,7 +944,6 @@ defmodule DialecticWeb.CommunityLive do
       search != "" -> "Search results for \"#{search}\""
       tag -> "Ideas tagged with \"#{tag_label(tag)}\""
       category == "curated" -> "Curated grids"
-      category == "partners" -> "Partner grids"
       size == "large" -> "Large grids"
       size == "medium" -> "Medium grids"
       size == "small" -> "Small grids"
@@ -977,12 +978,7 @@ defmodule DialecticWeb.CommunityLive do
   end
 
   defp search_scope(category, topic) do
-    label =
-      case category do
-        "curated" -> "Search curated grids"
-        "partners" -> "Search partner grids"
-        _ -> "Search all grids"
-      end
+    label = if category == "curated", do: "Search curated grids", else: "Search all grids"
 
     if topic, do: "#{label} about #{tag_label(topic)}", else: label
   end
@@ -1032,7 +1028,6 @@ defmodule DialecticWeb.CommunityLive do
     cond do
       is_binary(tag) and tag != "" -> "Tagged: #{tag_label(tag)} · Community"
       category == "curated" -> "Curated Grids · Community"
-      category == "partners" -> "Partner Grids · Community"
       is_binary(search) and search != "" -> "Search · Community"
       size == "large" -> "Large Grids · Community"
       size == "medium" -> "Medium Grids · Community"

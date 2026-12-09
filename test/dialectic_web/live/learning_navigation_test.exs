@@ -132,7 +132,7 @@ defmodule DialecticWeb.LearningNavigationTest do
              "/my/learning"
            ]
 
-    assert has_element?(view, "#community-contribute-create-grid")
+    assert has_element?(view, "#community-contribute-create-grid[href='/my/learning?new=true']")
     refute has_element?(view, "#community-search-my-learning")
     refute has_element?(view, "#community-create-grid")
   end

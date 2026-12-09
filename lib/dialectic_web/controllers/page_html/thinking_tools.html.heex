@@ -151,5 +151,27 @@
         AI-generated arguments and source suggestions need your judgement. Check important claims against their sources, and distinguish facts, interpretations and hypothetical cases.
       </p>
     </section>
+    <section
+      class="mcp-panel mt-8 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-teal-700"
+      aria-labelledby="thinking-tools-get-started-heading"
+    >
+      <div>
+        <h2 id="thinking-tools-get-started-heading" class="font-serif text-2xl font-semibold">
+          Try a tool on your own question
+        </h2>
+        <p class="mt-1 text-sm leading-6 text-slate-600">
+          Start a grid, then use a thinking tool on the first answer.
+        </p>
+      </div>
+      <.link
+        id="thinking-tools-get-started-link"
+        href={start_grid_path(@current_user)}
+        data-analytics-event="start_grid_clicked"
+        data-analytics-location="thinking_tools"
+        class="mcp-primary-button"
+      >
+        Get started <.icon name="hero-arrow-right" class="h-4 w-4" />
+      </.link>
+    </section>
   </div>
 </article>

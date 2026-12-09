@@ -44,6 +44,27 @@ defmodule DialecticWeb.ThinkingToolsTest do
 
     assert page |> LazyHTML.query("#thinking-tools-assistants") |> LazyHTML.attribute("href") ==
              ["/features/ai-assistants"]
+
+    assert page
+           |> LazyHTML.query("#thinking-tools-get-started-link")
+           |> LazyHTML.attribute("href") ==
+             [~p"/users/register?#{%{return_to: "/my/learning?new=true"}}"]
+  end
+
+  test "get started opens the grid form for signed-in readers", %{conn: conn} do
+    user = Dialectic.AccountsFixtures.user_fixture()
+    conn = conn |> log_in_user(user) |> get(~p"/features/thinking-tools")
+    page = conn |> html_response(200) |> LazyHTML.from_document()
+
+    assert [path] =
+             page
+             |> LazyHTML.query("#thinking-tools-get-started-link")
+             |> LazyHTML.attribute("href")
+
+    assert path == ~p"/my/learning?new=true"
+
+    creation = conn |> recycle() |> get(path) |> html_response(200) |> LazyHTML.from_document()
+    refute Enum.empty?(LazyHTML.query(creation, "#learning-new-grid-form"))
   end
 
   test "editorial mentions link directly to the tool guide", %{conn: conn} do

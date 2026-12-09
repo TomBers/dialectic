@@ -32,8 +32,7 @@ defmodule DialecticWeb.CommunityBrowsingTest do
 
     for {category, label, position} <- [
           {"curated", "Curated grids", 1},
-          {"all", "All grids", 2},
-          {"partners", "Partner grids", 3}
+          {"all", "All grids", 2}
         ] do
       assert has_element?(
                view,
@@ -42,7 +41,7 @@ defmodule DialecticWeb.CommunityBrowsingTest do
              )
     end
 
-    refute has_element?(view, "#community-format-filters > a:nth-child(4)")
+    refute has_element?(view, "#community-format-filters > a:nth-child(3)")
     refute has_element?(view, "#community-size-input")
 
     render_patch(view, ~p"/community?category=curated")
@@ -50,10 +49,6 @@ defmodule DialecticWeb.CommunityBrowsingTest do
     assert has_element?(view, "#community-grid-#{curated.slug}")
     refute has_element?(view, "#community-grid-#{partner.slug}")
     refute has_element?(view, "#community-grid-#{other.slug}")
-
-    render_patch(view, ~p"/community?category=partners")
-    assert has_element?(view, "#community-grid-#{partner.slug}")
-    refute has_element?(view, "#community-grid-#{curated.slug}")
 
     assert has_element?(view, ~s(#community-format-all[href="/community?category=all"]))
     render_patch(view, ~p"/community?category=all")
@@ -204,16 +199,12 @@ defmodule DialecticWeb.CommunityBrowsingTest do
   test "size stays selected across collections and can be cleared independently", %{conn: conn} do
     curated_small = sized_graph("Learning in a curated grid", 4)
     curated_medium = sized_graph("Learning in a medium grid", 5)
-    partner_small = sized_graph("Learning in a small partner grid", 4)
-    partner_large = sized_graph("Learning in a large partner grid", 21)
+    other_small = sized_graph("Learning in a small community grid", 4)
+    other_large = sized_graph("Learning in a large community grid", 21)
 
-    for {section, grids} <- [
-          {"curated", [curated_small, curated_medium]},
-          {"featured", [partner_small, partner_large]}
-        ],
-        grid <- grids do
+    for grid <- [curated_small, curated_medium] do
       {:ok, _} =
-        Graphs.add_curated_grid(%{graph_title: grid.title, section: section, position: 0})
+        Graphs.add_curated_grid(%{graph_title: grid.title, section: "curated", position: 0})
     end
 
     {:ok, view, _} =
@@ -226,43 +217,44 @@ defmodule DialecticWeb.CommunityBrowsingTest do
 
     assert has_element?(view, "#community-grid-#{curated_small.slug}")
     refute has_element?(view, "#community-grid-#{curated_medium.slug}")
-    refute has_element?(view, "#community-grid-#{partner_small.slug}")
+    refute has_element?(view, "#community-grid-#{other_small.slug}")
 
-    partner_path =
+    all_path =
       view
-      |> element("#community-format-partners")
+      |> element("#community-format-all")
       |> render()
       |> LazyHTML.from_fragment()
       |> LazyHTML.query("a")
       |> LazyHTML.attribute("href")
       |> hd()
 
-    assert URI.decode_query(URI.parse(partner_path).query) == %{
-             "category" => "partners",
+    assert URI.decode_query(URI.parse(all_path).query) == %{
+             "category" => "all",
              "tag" => "sociology",
              "search" => "Learning",
              "sort" => "updated",
              "size" => "small"
            }
 
-    render_patch(view, partner_path)
-    assert has_element?(view, "#community-grid-#{partner_small.slug}")
-    refute has_element?(view, "#community-grid-#{partner_large.slug}")
-    refute has_element?(view, "#community-grid-#{curated_small.slug}")
+    render_patch(view, all_path)
+    assert has_element?(view, "#community-grid-#{other_small.slug}")
+    assert has_element?(view, "#community-grid-#{curated_small.slug}")
+    refute has_element?(view, "#community-grid-#{other_large.slug}")
+    refute has_element?(view, "#community-grid-#{curated_medium.slug}")
 
     render_patch(
       view,
-      ~p"/community?category=partners&tag=sociology&search=Learning&sort=updated&size=large"
+      ~p"/community?category=all&tag=sociology&search=Learning&sort=updated&size=large"
     )
 
-    assert has_element?(view, "#community-grid-#{partner_large.slug}")
-    refute has_element?(view, "#community-grid-#{partner_small.slug}")
+    assert has_element?(view, "#community-grid-#{other_large.slug}")
+    refute has_element?(view, "#community-grid-#{other_small.slug}")
 
     render_patch(view, size_clear_path(view))
-    assert has_element?(view, "#community-grid-#{partner_small.slug}")
-    assert has_element?(view, "#community-grid-#{partner_large.slug}")
-    refute has_element?(view, "#community-grid-#{curated_small.slug}")
-    assert has_element?(view, ~s(#community-format-partners[aria-current="page"]))
+    assert has_element?(view, "#community-grid-#{other_small.slug}")
+    assert has_element?(view, "#community-grid-#{other_large.slug}")
+    assert has_element?(view, "#community-grid-#{curated_small.slug}")
+    assert has_element?(view, ~s(#community-format-all[aria-current="page"]))
     refute has_element?(view, "#community-sort-input")
     assert has_element?(view, "#community-clear-topic", "Sociology")
   end

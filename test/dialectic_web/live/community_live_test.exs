@@ -21,7 +21,7 @@ defmodule DialecticWeb.CommunityLiveTest do
   end
 
   describe "community page" do
-    test "partner grids remain available through the format filter", %{conn: conn} do
+    test "old partner links open the all-grids collection", %{conn: conn} do
       unique = System.unique_integer([:positive])
 
       graphs =
@@ -57,16 +57,17 @@ defmodule DialecticWeb.CommunityLiveTest do
 
       {:ok, view, _html} = live(conn, ~p"/community?category=partners")
 
-      assert has_element?(view, ~s(#community-format-partners[aria-current="page"]))
+      assert has_element?(view, ~s(#community-format-all[aria-current="page"]))
+      refute has_element?(view, "#community-format-partners")
       refute has_element?(view, "#community-featured-section")
-      refute has_element?(view, "#community-grid-#{curated_graph.slug}")
+      assert has_element?(view, "#community-grid-#{curated_graph.slug}")
 
       for graph <- graphs do
         assert has_element?(view, "#community-grid-#{graph.slug}")
       end
     end
 
-    test "partner results show a title link without date metadata", %{conn: conn} do
+    test "results show a title link without date metadata", %{conn: conn} do
       graph =
         insert_owned_graph(%{
           title: "Dated partner grid #{System.unique_integer([:positive])}",
@@ -85,7 +86,7 @@ defmodule DialecticWeb.CommunityLiveTest do
           position: 0
         })
 
-      {:ok, view, _html} = live(conn, ~p"/community?category=partners")
+      {:ok, view, _html} = live(conn, ~p"/community?category=all")
       selector = "#community-grid-#{graph.slug}"
 
       assert has_element?(view, selector <> "-title")

@@ -33,32 +33,44 @@ defmodule DialecticWeb.HomeLiveTest do
     refute has_element?(view, "#home-hero #home-grid-preview")
     assert has_element?(view, "#home-thinking-tools-link[href='/features/thinking-tools']")
 
-    for tool <- ["Clarify Terms", "Source Check", "What If", "Related ideas"] do
-      assert has_element?(view, "#home-grid-preview-branches > li", tool)
-    end
+    assert has_element?(
+             view,
+             "#home-grid-preview-answer mark",
+             "every possible book of a fixed length"
+           )
 
-    assert has_element?(view, "#home-grid-preview-synthesis", "Synthesis")
+    assert has_element?(
+             view,
+             "#home-grid-preview-maths",
+             "Are some infinities bigger than others?"
+           )
+
+    assert has_element?(
+             view,
+             "#home-grid-preview-internet",
+             "Is the internet like the Library of Babel?"
+           )
 
     for selector <- [
           "#home-grid-story #home-grid-preview",
           "#home-learning-story #home-library-preview"
         ] do
-      assert has_element?(view, selector, "Does AI make us better thinkers?")
+      assert has_element?(view, selector, "Borges and infinity")
     end
 
-    assert has_element?(view, "#home-preview-bookmark", "AI and independent thinking")
-    assert has_element?(view, "#home-preview-highlight", "explain the reasoning on your own")
+    assert has_element?(view, "#home-preview-bookmark", "The Library of Babel")
+    assert has_element?(view, "#home-preview-highlight", "every possible book of a fixed length")
     assert has_element?(view, "#home-recall", "explain an idea from memory")
     assert has_element?(view, "#home-share", "a link to a grid or a highlighted passage")
 
     assert has_element?(
              view,
-             "#home-example-grid-link[href='https://rationalgrid.ai/g/does-ai-make-us-better-thinkers-9bbf4e']",
-             "Read Maya Darmon’s grid"
+             "#home-example-grid-link[href='https://rationalgrid.ai/g/borges-and-infinity-9d9c28/graph?node=1']",
+             "Open the Borges grid"
            )
 
     assert has_element?(view, "#home-more-examples:not([open]) > summary")
-    assert has_element?(view, "#home-more-examples #home-example-borges-link")
+    assert has_element?(view, "#home-more-examples #home-example-ai-thinking-link")
     assert has_element?(view, "#home-more-examples #home-example-experts-link")
   end
 

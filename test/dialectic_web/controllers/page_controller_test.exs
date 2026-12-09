@@ -59,7 +59,7 @@ defmodule DialecticWeb.PageControllerTest do
 
     for id <- ~w(guide-start-grid-link guide-own-question-link) do
       assert document |> LazyHTML.query("##{id}") |> LazyHTML.attribute("href") ==
-               ["/my/learning?new=true"]
+               [~p"/users/register?#{%{return_to: "/my/learning?new=true"}}"]
     end
 
     assert Enum.empty?(LazyHTML.query(document, "a[href*='focus=grid']"))
@@ -100,6 +100,15 @@ defmodule DialecticWeb.PageControllerTest do
 
     for id <- ~w(sources thinking-tools organise-learning privacy cost notion-obsidian) do
       refute Enum.empty?(LazyHTML.query(document, "#faqs #faq-#{id} > summary"))
+    end
+
+    for selector <- [
+          "#faqs #faq-start-grid-link",
+          "#ai-exploration-start-link",
+          "#ai-exploration-final-start-link"
+        ] do
+      assert document |> LazyHTML.query(selector) |> LazyHTML.attribute("href") ==
+               [~p"/users/register?#{%{return_to: "/my/learning?new=true"}}"]
     end
 
     assert html =~ ~s(id="ai-exploration-hero")

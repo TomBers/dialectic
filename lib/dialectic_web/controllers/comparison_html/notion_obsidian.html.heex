@@ -15,7 +15,7 @@
       <div class="mt-8 flex flex-wrap gap-3">
         <a
           id="notion-obsidian-start-cta"
-          href="/?focus=grid#start-here"
+          href={start_grid_path(@current_user)}
           data-analytics-event="comparison_start_grid_clicked"
           data-analytics-comparison="notion_obsidian"
           data-analytics-placement="hero"
@@ -225,7 +225,7 @@
       </p>
       <a
         id="notion-obsidian-final-cta-link"
-        href="/?focus=grid#start-here"
+        href={start_grid_path(@current_user)}
         data-analytics-event="comparison_start_grid_clicked"
         data-analytics-comparison="notion_obsidian"
         data-analytics-placement="final_cta"
