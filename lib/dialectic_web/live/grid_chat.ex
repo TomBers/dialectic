@@ -15,7 +15,6 @@ defmodule DialecticWeb.GridChat do
       chat_avatar_url: nil,
       chat_avatar_loading?: false,
       chat_avatar_loaded?: false,
-      chat_has_messages?: false,
       chat_message_count: 0,
       chat_message_ids: [],
       chat_history_restored?: false,
@@ -168,8 +167,7 @@ defmodule DialecticWeb.GridChat do
   defp assign_message_ids(socket, ids) do
     Phoenix.Component.assign(socket,
       chat_message_ids: ids,
-      chat_message_count: length(ids),
-      chat_has_messages?: ids != []
+      chat_message_count: length(ids)
     )
   end
 

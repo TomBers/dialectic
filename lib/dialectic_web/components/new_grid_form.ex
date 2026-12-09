@@ -62,17 +62,13 @@ defmodule DialecticWeb.NewGridForm do
   def render(assigns) do
     ~H"""
     <div id={@id <> "-panel"} class="w-full">
-      <div class="flex items-center gap-2 text-teal-800">
-        <.icon name="hero-plus-circle" class="h-5 w-5" />
-        <h2 class="text-xl font-semibold text-slate-950">{@label}</h2>
-      </div>
+      <h2 class="text-xl font-semibold text-slate-950">{@label}</h2>
       <p
         id={@id <> "-privacy"}
         class="mt-2 flex max-w-xl items-start gap-2 text-sm leading-6 text-slate-600"
       >
         <.icon name="hero-lock-closed" class="mt-1 h-4 w-4 shrink-0" />
-        <span><strong class="font-medium text-slate-700">Visibility:</strong>
-        Only you can access it until you choose to share it or make it public.</span>
+        <span>Only you can access it until you share it.</span>
       </p>
       <p :if={@context} id={@id <> "-context"} class="mt-3 text-sm font-medium text-teal-800">
         {@context}
@@ -94,7 +90,7 @@ defmodule DialecticWeb.NewGridForm do
             id="new-idea-input"
             type="textarea"
             value={@content}
-            label="What would you like to learn?"
+            label="Question or topic"
             placeholder={@placeholder}
             rows="3"
             required
@@ -118,12 +114,9 @@ defmodule DialecticWeb.NewGridForm do
               prompt_mode={@selected_mode}
               current_user={@current_user}
               heading="First AI answer"
-              hint="Sets the detail of your first AI answer. You can change it later."
+              hint="You can change the answer level later."
             />
           </div>
-          <p class="text-xs leading-5 text-slate-500">
-            AI will help you get started. You can ask follow-up questions, add your own thoughts and change the answer detail later.
-          </p>
         </fieldset>
       </.form>
       <p

@@ -3,7 +3,6 @@ defmodule DialecticWeb.NodeComp do
 
   alias Dialectic.Responses.GuidedLearningPlan
   alias DialecticWeb.GraphHelpers
-  alias DialecticWeb.GridCardComp
 
   @impl true
   def update(assigns, socket) do
@@ -365,7 +364,9 @@ defmodule DialecticWeb.NodeComp do
                         id={"node-title-type-#{@node.id}"}
                         class={[
                           "text-xs font-semibold",
-                          if(origin_meta?, do: "text-teal-200", else: "text-teal-900")
+                          origin_meta? && "inline-flex items-center gap-2 text-teal-200",
+                          !origin_meta? && "rounded-full px-2.5 py-1",
+                          !origin_meta? && DialecticWeb.ColUtils.badge_class(@node.class)
                         ]}
                       >
                         <%= if !origin_meta? && ThinkingTools.key(@node.class) do %>
@@ -373,6 +374,13 @@ defmodule DialecticWeb.NodeComp do
                             @node.class
                           )}</.tool_link>
                         <% else %>
+                          <img
+                            :if={origin_meta?}
+                            src={~p"/images/favicon-32.png"}
+                            alt=""
+                            width="20"
+                            height="20"
+                          />
                           {if(origin_meta?,
                             do: "Starting question",
                             else: DialecticWeb.ColUtils.node_type_label(@node.class)
@@ -417,29 +425,14 @@ defmodule DialecticWeb.NodeComp do
                     data-role="node-content"
                   >
                     <%!-- Client-side Markdown rendering via Markdown hook --%>
-                    <div
-                      :if={origin_meta?}
+                    <p
+                      :if={origin_meta? && graph_tags(@graph_struct) != []}
                       id={"origin-intro-subheading-#{@node.id}"}
-                      class="not-prose mb-5 rounded-xl border border-slate-200 bg-slate-50/80 px-4 py-3.5"
+                      class="not-prose mb-4 text-sm leading-6 text-slate-600"
                     >
-                      <p class="text-[11px] font-semibold uppercase tracking-[0.16em] text-teal-700">
-                        About this grid
-                      </p>
-                      <p class="mt-1.5 text-[15px] leading-6 text-slate-700">
-                        {graph_preview(@graph_struct)}
-                      </p>
-
-                      <div class="mt-3 flex flex-wrap gap-2">
-                        <%= for tag <- graph_tags(@graph_struct) do %>
-                          <span class={[
-                            "inline-flex items-center rounded-md px-2.5 py-1 text-xs font-semibold ring-1 ring-inset",
-                            GridCardComp.tag_pill_classes(tag)
-                          ]}>
-                            #{tag_label(tag)}
-                          </span>
-                        <% end %>
-                      </div>
-                    </div>
+                      <span class="font-semibold text-slate-700">Topics</span>
+                      {Enum.map_join(graph_tags(@graph_struct), ", ", &tag_label/1)}
+                    </p>
 
                     <div
                       class={[
@@ -454,14 +447,11 @@ defmodule DialecticWeb.NodeComp do
                         id={"branch-from-text-hint-#{@node.id}"}
                         phx-hook="DismissibleHint"
                         data-dismiss-key="rg:dismissed:branch-from-text:v1"
-                        class="not-prose relative mb-5 mt-3 overflow-hidden rounded-xl border border-teal-200/90 bg-gradient-to-r from-teal-50 via-white to-amber-50/80 p-3.5 pr-11 shadow-[0_14px_32px_-24px_rgba(15,118,110,0.9)] ring-1 ring-teal-100/70"
+                        class="not-prose relative my-4 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 pr-11"
                         hidden
                       >
                         <div class="flex items-center gap-2.5">
-                          <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-700 text-white shadow-sm ring-1 ring-teal-800/10">
-                            <.icon name="hero-cursor-arrow-rays" class="h-3.5 w-3.5" />
-                          </span>
-                          <p class="min-w-0 text-sm font-semibold leading-5 text-slate-800">
+                          <p class="min-w-0 text-sm leading-5 text-teal-950">
                             Select a phrase to ask about it.
                           </p>
                         </div>
@@ -539,27 +529,39 @@ defmodule DialecticWeb.NodeComp do
                   </article>
 
                   <%= if GraphHelpers.origin_branching_disabled?(@node) do %>
+                    <% first_branch = Enum.find(@node.children || [], &(&1 && !Map.get(&1, :deleted))) %>
                     <div
                       id={"origin-intro-#{@node.id}"}
-                      class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_14px_32px_rgba(15,23,42,0.05)]"
+                      class="mt-3 border-t border-stone-200 pt-3"
                       data-external="true"
                       data-role="origin-intro"
                     >
-                      <div class="px-4 py-4 text-sm leading-6 text-slate-600 sm:px-5">
-                        <p>
-                          Open a connected box to read an answer, then ask a follow-up to explore further.
-                        </p>
+                      <div class="flex flex-wrap items-center gap-x-4">
+                        <button
+                          :if={first_branch}
+                          id="origin-first-response"
+                          type="button"
+                          phx-click={JS.push("node_clicked") |> JS.focus(to: "#side-drawer-scroll")}
+                          phx-value-id={first_branch.id}
+                          class="inline-flex min-h-11 items-center gap-2 rounded-md bg-teal-800 px-3 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                        >
+                          {if(first_branch.class == "answer",
+                            do: "Open first answer",
+                            else: "Open first branch"
+                          )}
+                          <.icon name="hero-arrow-right" class="h-4 w-4" />
+                        </button>
                         <button
                           id="origin-quick-help"
                           type="button"
                           phx-click="open_help_modal"
-                          class="mt-2 min-h-11 font-semibold text-teal-800 hover:underline"
+                          class="min-h-11 text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950"
                         >How it works</button>
-                        <DialecticWeb.WorkspaceBarComp.contribution_sign_in
-                          :if={!@current_user}
-                          id={"node-inquiry-actions-#{@node.id}-sign-in"}
-                        />
                       </div>
+                      <DialecticWeb.WorkspaceBarComp.contribution_sign_in
+                        :if={!@current_user}
+                        id={"node-inquiry-actions-#{@node.id}-sign-in"}
+                      />
                     </div>
                   <% else %>
                     <.live_component
@@ -634,8 +636,4 @@ defmodule DialecticWeb.NodeComp do
   end
 
   defp graph_tags(_graph), do: []
-
-  defp graph_preview(%{} = graph), do: GridCardComp.preview_sentence(graph)
-
-  defp graph_preview(_graph), do: "A connected grid of ideas."
 end

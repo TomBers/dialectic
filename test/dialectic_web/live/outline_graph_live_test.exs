@@ -657,7 +657,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#reading-node-1 h2.reader-heading")
     assert has_element?(view, "#reading-node-1", "Starting question")
     refute has_element?(view, "#outline-reading-node-1-ask")
-    assert has_element?(view, "#reading-node-2 span.bg-sky-50.text-sky-700", "Question")
+    assert has_element?(view, "#reading-node-2 #reader-contributor-2", "Question")
     assert has_element?(view, "#outline-next-choices")
     assert has_element?(view, "#next-choice-3[data-path-action-card]")
     assert has_element?(view, "#next-choice-4[data-path-action-card]")
@@ -1056,7 +1056,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     share_url = "#{DialecticWeb.Endpoint.url()}/g/#{graph.slug}?node=5&highlight=#{highlight.id}"
 
     assert has_element?(view, "#share-modal-hook")
-    assert render(view) =~ "Share Quote"
+    assert has_element?(view, "#share-modal-title-outline-share-modal", "Share quote")
     assert has_element?(view, ~s(#share-url-input[value="#{share_url}"]))
 
     assert has_element?(view, "#share-social-whatsapp")

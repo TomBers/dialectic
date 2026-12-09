@@ -632,7 +632,6 @@ defmodule DialecticWeb.LearningLive do
 
   attr :id, :string, required: true
   attr :title, :string, required: true
-  attr :hint, :string, required: true
   attr :empty_message, :string, required: true
   attr :icon, :string, required: true
   attr :items, :any, required: true
@@ -644,11 +643,10 @@ defmodule DialecticWeb.LearningLive do
     <section aria-labelledby={@id <> "-heading"}>
       <h2
         id={@id <> "-heading"}
-        class="mb-1 mt-6 px-3 text-xs font-bold uppercase tracking-wider text-slate-500"
+        class="mb-1 mt-6 px-3 text-sm font-semibold text-slate-700"
       >
         {@title}
       </h2>
-      <p class="mb-2 px-3 text-xs text-slate-500">{@hint}</p>
       <div id={@id} phx-update="stream" class="space-y-1">
         <p
           id={@id <> "-empty"}
@@ -851,7 +849,7 @@ defmodule DialecticWeb.LearningLive do
                     if(is_nil(@collection), do: "bg-slate-950 text-white", else: "hover:bg-white")
                   ]}
                 >
-                  <.icon name="hero-squares-2x2" class="h-5 w-5" /> All grids
+                  <.icon name="hero-squares-2x2" class="h-5 w-5" /> All of My Learning
                 </.link>
                 <LearningComponents.folder_tree
                   items={@streams.collections}
@@ -898,7 +896,6 @@ defmodule DialecticWeb.LearningLive do
                 <.learning_group_list
                   id="learning-topics"
                   title="Topics"
-                  hint="Started from your grid tags"
                   empty_message="Topics appear when your grids have tags."
                   icon="hero-tag"
                   items={@streams.topics}
@@ -958,11 +955,11 @@ defmodule DialecticWeb.LearningLive do
                   <p
                     id="learning-collection-origin"
                     data-origin={@collection.origin}
-                    class="mt-2 text-xs font-semibold text-teal-800"
+                    class="mt-2 text-sm text-slate-600"
                   >
                     {if(@collection.origin == :tags,
                       do: "Topic · From your grid tags",
-                      else: "#{String.capitalize(group_kind(@collection))} · Created by you"
+                      else: String.capitalize(group_kind(@collection))
                     )}
                   </p>
                   <p
@@ -1009,7 +1006,7 @@ defmodule DialecticWeb.LearningLive do
                 <.link
                   :for={
                     {kind, label} <- [
-                      {"all", "All grids"},
+                      {"all", "Grids"},
                       {"bookmarks", "Bookmarks"},
                       {"highlights", "Highlights"}
                     ]
@@ -1056,7 +1053,12 @@ defmodule DialecticWeb.LearningLive do
                     aria-label={
                       if(@collection, do: "Search #{@collection.name}", else: "Search My Learning")
                     }
-                    placeholder="Search"
+                    placeholder={
+                      if(@collection,
+                        do: "Search this #{group_kind(@collection)}",
+                        else: "Search My Learning"
+                      )
+                    }
                     phx-debounce="300"
                     maxlength="200"
                     class="block h-9 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-slate-950 shadow-sm placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
@@ -1129,7 +1131,7 @@ defmodule DialecticWeb.LearningLive do
                   label="Create a grid"
                   context={@collection && "Added to #{group_kind(@collection)}: #{@collection.name}"}
                   busy={@creating_grid?}
-                  placeholder="Ask a question or name a topic"
+                  placeholder="e.g. Why do cities get hotter at night?"
                   resume_draft={@resume_grid_draft?}
                 />
               </div>
@@ -1215,43 +1217,46 @@ defmodule DialecticWeb.LearningLive do
                   class="mt-4 divide-y divide-stone-200 overflow-hidden rounded-md border border-stone-300 bg-white"
                 >
                   <div id="learning-no-grids" class="hidden px-6 py-12 text-center only:block">
-                    <.icon name="hero-folder-open" class="mx-auto h-8 w-8 text-teal-700" />
                     <%= cond do %>
                       <% @search != "" -> %>
-                        <h3 class="mt-4 text-lg font-semibold">No matching grids</h3>
+                        <h3 class="text-lg font-semibold">No matching grids</h3>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
                           Try a different title, topic or phrase from an answer or highlight.
                         </p>
                       <% @adding? -> %>
-                        <h3 class="mt-4 text-lg font-semibold">No more grids to add</h3>
+                        <h3 class="text-lg font-semibold">No more grids to add</h3>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
                           Create a new grid, or bookmark a community grid to find it here.
                         </p>
                       <% @saved_kind != "all" -> %>
-                        <h3 class="mt-4 text-lg font-semibold">No {@saved_kind} here yet</h3>
+                        <h3 class="text-lg font-semibold">No {@saved_kind} here yet</h3>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
-                          Open a grid and save an answer or highlight a passage. You’ll find it here with that grid.
+                          {if(@saved_kind == "bookmarks",
+                            do: "Open a grid and bookmark an answer to find it here.",
+                            else: "Select a passage in a grid and highlight it to find it here."
+                          )}
                         </p>
                       <% @folder_count > 0 && !@include_subfolders? -> %>
-                        <h3 id="learning-folder-empty-title" class="mt-4 text-lg font-semibold">
+                        <h3 id="learning-folder-empty-title" class="text-lg font-semibold">
                           Browse a folder above
                         </h3>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
                           Select Include subfolders to see their grids together.
                         </p>
                       <% @collection -> %>
-                        <h3 class="mt-4 text-lg font-semibold">
-                          Start building this {group_kind(@collection)}
+                        <h3 class="text-lg font-semibold">
+                          No grids in this {group_kind(@collection)}
                         </h3>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
                           Add an existing grid or start a new one on this subject.
                         </p>
                       <% true -> %>
-                        <h3 class="mt-4 text-lg font-semibold">
-                          Your learning starts with a question
-                        </h3>
+                        <h3 class="text-lg font-semibold">No grids yet</h3>
                         <p class="mt-2 text-sm leading-6 text-slate-600">
-                          Choose New grid, or bookmark a grid from the community.
+                          Create a grid or bookmark an answer in a <.link
+                            navigate={~p"/community"}
+                            class="font-medium text-teal-800 underline underline-offset-4"
+                          >community grid</.link>.
                         </p>
                     <% end %>
                   </div>

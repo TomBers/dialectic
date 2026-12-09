@@ -79,15 +79,15 @@ defmodule DialecticWeb.OutlineGraphLive do
 
   @impl true
   def handle_params(params, _uri, socket) do
-    socket = DialecticWeb.LearningNavigation.assign_return(socket, params)
+    socket = DialecticWeb.GridNavigation.assign_return(socket, params)
 
     socket =
       assign(
         socket,
         :nav_params,
-        DialecticWeb.LearningNavigation.with_return(
+        DialecticWeb.GridNavigation.with_return(
           socket.assigns.nav_params,
-          socket.assigns.learning_return
+          socket.assigns.grid_return
         )
       )
 
@@ -1522,9 +1522,6 @@ defmodule DialecticWeb.OutlineGraphLive do
     |> String.downcase()
   end
 
-  defp pluralize(1, singular, _plural), do: singular
-  defp pluralize(_count, _singular, plural), do: plural
-
   defp serialize_highlights(highlights) do
     Enum.map(highlights, fn highlight ->
       %{
@@ -1539,14 +1536,6 @@ defmodule DialecticWeb.OutlineGraphLive do
           end)
       }
     end)
-  end
-
-  defp next_choices_message(reading_terminal, selected_node) do
-    if reading_terminal.id == selected_node.id do
-      "This point splits the conversation. Pick the direction you want to read next."
-    else
-      "The thread above leads to another split here. Pick the direction you want to read next."
-    end
   end
 
   defp finish_selection_action(socket, %{kind: :highlight}), do: {:noreply, socket}
@@ -1625,18 +1614,6 @@ defmodule DialecticWeb.OutlineGraphLive do
   defp response_level_label("university"), do: "Expanded"
   defp response_level_label("expert"), do: "In-depth"
   defp response_level_label(_response_level), do: nil
-
-  defp response_level_badge_class("simple"), do: "bg-sky-50 text-sky-700 ring-sky-600/15"
-  defp response_level_badge_class("high_school"), do: "bg-sky-50 text-sky-700 ring-sky-600/15"
-
-  defp response_level_badge_class("university"),
-    do: "bg-indigo-50 text-indigo-700 ring-indigo-600/15"
-
-  defp response_level_badge_class("expert"),
-    do: "bg-amber-50 text-amber-800 ring-amber-600/20"
-
-  defp response_level_badge_class(_response_level),
-    do: "bg-slate-100 text-slate-700 ring-slate-600/10"
 
   defp sort_key(id) do
     case Integer.parse(to_string(id)) do

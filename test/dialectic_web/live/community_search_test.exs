@@ -104,7 +104,7 @@ defmodule DialecticWeb.CommunitySearchTest do
 
     assert has_element?(
              view,
-             "#community-grid-#{slug}-node-8[href='/g/#{slug}?node=8']",
+             "#community-grid-#{slug}-node-8[href*='node=8']",
              "Source"
            )
 
@@ -112,7 +112,7 @@ defmodule DialecticWeb.CommunitySearchTest do
 
     assert has_element?(
              view,
-             "#community-grid-#{slug}-node-7[href='/g/#{slug}?node=7']",
+             "#community-grid-#{slug}-node-7[href*='node=7']",
              "Orbital detail"
            )
   end

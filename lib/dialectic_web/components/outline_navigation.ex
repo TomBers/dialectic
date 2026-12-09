@@ -44,7 +44,13 @@ defmodule DialecticWeb.OutlineNavigation do
             ]}
           >
             <.icon
-              name={if(row.class == "user", do: "hero-chat-bubble-left", else: "hero-document-text")}
+              name={
+                cond do
+                  row.class == "question" -> "hero-question-mark-circle"
+                  row.class == "user" -> "hero-chat-bubble-left"
+                  true -> "hero-document-text"
+                end
+              }
               class={[
                 "mt-0.5 h-4 w-4 shrink-0",
                 if(@selected_id == row.id, do: "text-teal-100", else: "text-slate-600")
@@ -53,16 +59,12 @@ defmodule DialecticWeb.OutlineNavigation do
             <span class="min-w-0 flex-1">
               <span class="line-clamp-2">{row.full_title}</span>
               <span
-                :if={@selected_id == row.id}
-                class="mt-0.5 block text-[10px] font-semibold uppercase tracking-wide text-teal-100"
-              >You are here</span>
-              <span
                 :if={row.branch?}
                 class={[
                   "mt-0.5 block text-[11px] font-normal",
                   if(@selected_id == row.id, do: "text-stone-200", else: "text-slate-600")
                 ]}
-              >{row.directions} directions to explore</span>
+              >{row.directions} paths</span>
             </span>
           </.link>
           <button

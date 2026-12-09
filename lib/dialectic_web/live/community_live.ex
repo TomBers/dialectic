@@ -76,7 +76,6 @@ defmodule DialecticWeb.CommunityLive do
 
     {:noreply,
      socket
-     |> assign_new(:topic_count, &Graphs.count_public_tags/0)
      |> assign(
        search_term: search,
        active_tag: tag,
@@ -159,7 +158,6 @@ defmodule DialecticWeb.CommunityLive do
     {:noreply,
      socket
      |> clear_tag_generation(title)
-     |> assign(:topic_count, Graphs.count_public_tags())
      |> load_results(%{title => tags})
      |> stream_topics()}
   end
@@ -200,46 +198,70 @@ defmodule DialecticWeb.CommunityLive do
     <Layouts.app flash={@flash}>
       <div class="min-h-screen bg-[#f4f1e9] text-slate-950">
         <div class="mx-auto w-full max-w-7xl px-4 py-7 sm:px-6 lg:px-8">
-          <header id="community-page-header" class="border-b border-stone-300 pb-5">
-            <div class="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h1
-                  id="community-page-title"
-                  class="font-serif text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl"
-                >
-                  {if @active_tag, do: "#{tag_label(@active_tag)} grids", else: "Community grids"}
-                </h1>
-                <p
-                  :if={@active_tag}
-                  id="community-topic-description"
-                  class="sr-only"
-                >
-                  {@page_description}
-                </p>
-                <p
-                  :if={!@active_tag}
-                  id="community-introduction"
-                  class="sr-only"
-                >
-                  See what others are exploring in the AI workshop. Share a grid and build on each other’s ideas.
-                </p>
-              </div>
-            </div>
+          <header id="community-page-header" class="border-b border-stone-300 pb-4">
+            <h1
+              id="community-page-title"
+              class="font-serif text-3xl font-semibold tracking-tight sm:text-4xl"
+            >
+              {if @active_tag, do: "#{tag_label(@active_tag)} grids", else: "Community grids"}
+            </h1>
+            <p :if={@active_tag} id="community-topic-description" class="sr-only">
+              {@page_description}
+            </p>
+            <.form
+              for={@search_form}
+              id="community-search-form"
+              role="search"
+              aria-label="Search community grids"
+              phx-change="search"
+              phx-submit="search"
+              class="mt-4 max-w-2xl"
+            >
+              <.input
+                id="community-search-input"
+                field={@search_form[:search]}
+                type="search"
+                label={search_scope(@browse_params["category"], @active_tag)}
+                placeholder="Question, phrase or source"
+                phx-debounce="300"
+                class="block min-h-11 w-full rounded-md border border-stone-400 bg-white px-3 text-base text-slate-950 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                autocomplete="off"
+              />
+            </.form>
+            <nav
+              id="community-format-filters"
+              aria-label="Grid collections"
+              class="mt-3 flex flex-wrap items-center gap-1.5"
+            >
+              <%= for {category, label} <- [{"curated", "Curated grids"}, {"all", "All grids"}, {"partners", "Partner grids"}] do %>
+                <.link
+                  id={"community-format-#{category}"}
+                  patch={browse_path(@browse_params, %{"category" => category})}
+                  aria-current={if @active_category == category, do: "page"}
+                  class={category_class(@active_category == category)}
+                >{label}</.link>
+              <% end %>
+            </nav>
           </header>
 
           <div
             id="community-browser"
-            class="mt-6 grid items-start gap-6 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"
+            class="mt-4 grid items-start gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-8"
           >
-            <aside aria-label="Browse topics" class="min-w-0 lg:sticky lg:top-14">
+            <aside aria-label="Topics" class="min-w-0 lg:sticky lg:top-14">
+              <div
+                id="community-topic-controller"
+                phx-hook="CommunityTopicDisclosure"
+                phx-update="ignore"
+              >
+              </div>
               <details
                 id="community-topic-panel"
-                open
+                phx-mounted={JS.ignore_attributes("open")}
                 class="group rounded-lg border border-stone-300 bg-white"
               >
                 <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 text-sm font-semibold">
-                  <span>Browse topics
-                  <span class="ml-1 text-xs font-normal text-slate-500">{@topic_count}</span></span>
+                  <span>Browse topics</span>
                   <.icon
                     name="hero-chevron-down"
                     class="h-4 w-4 text-slate-500 transition group-open:rotate-180"
@@ -292,7 +314,7 @@ defmodule DialecticWeb.CommunityLive do
                             else: "text-slate-600 hover:bg-stone-50 hover:text-teal-900"
                           )
                         ]}
-                      ><span class="truncate">{tag_label(topic.tag)}</span><span class="text-xs tabular-nums text-slate-400">{topic.count}</span></.link>
+                      >{tag_label(topic.tag)}</.link>
                     <% end %>
                   </div>
                   <button
@@ -315,25 +337,99 @@ defmodule DialecticWeb.CommunityLive do
                   </p>
                 </div>
               </details>
+            </aside>
+
+            <section id="community-search" aria-label="Community grid results" class="min-w-0">
+              <div id="community-results-heading" class="mb-3 scroll-mt-14">
+                <h2 class="sr-only">
+                  {results_heading(@search_term, @active_tag, @active_category, @active_size)}
+                </h2>
+                <p id="community-result-count" role="status" class="text-sm text-slate-600">
+                  {result_count_label(@total_count, @page, @page_size)}
+                </p>
+              </div>
+              <div
+                :if={@active_tag || @search_term != "" || @active_size != "all"}
+                id="community-active-filters"
+                class="mb-4 flex flex-wrap items-center gap-2 text-xs"
+              >
+                <.link
+                  :if={@active_tag}
+                  id="community-clear-topic"
+                  patch={browse_path(@browse_params, %{"tag" => nil})}
+                  class="inline-flex items-center gap-1 rounded-full bg-teal-100 px-3 py-1.5 font-medium text-teal-900"
+                >{tag_label(@active_tag)}<.icon name="hero-x-mark" class="h-3.5 w-3.5" /><span class="sr-only">Remove topic filter</span></.link>
+                <.link
+                  :if={@active_size != "all"}
+                  id="community-clear-size"
+                  patch={browse_path(@browse_params, %{"size" => nil})}
+                  class="inline-flex items-center gap-1 rounded-full bg-teal-100 px-3 py-1.5 font-medium text-teal-900"
+                >{String.capitalize(@active_size)} grids<.icon name="hero-x-mark" class="h-3.5 w-3.5" /><span class="sr-only">Remove size filter</span></.link>
+                <.link
+                  id="community-clear-filters"
+                  patch={browse_path(@browse_params, %{"tag" => nil, "search" => nil, "size" => nil})}
+                  class="px-1 py-1.5 font-medium text-slate-600 underline underline-offset-2 hover:text-teal-800"
+                >Clear filters</.link>
+              </div>
+              <div
+                :if={@total_count == 0}
+                id="community-empty-results"
+                class="rounded-lg border border-stone-300 bg-white px-6 py-12 text-center"
+              >
+                <p class="font-semibold text-slate-800">No matching grids</p>
+                <p class="mt-1 text-sm text-slate-600">Try a different search or topic.</p>
+                <.link
+                  :if={@active_category != "all"}
+                  id="community-empty-reset"
+                  patch={browse_path(@browse_params, %{"category" => "all"})}
+                  class="mt-4 inline-flex text-sm font-semibold text-teal-800 underline underline-offset-4"
+                >Search all grids</.link>
+              </div>
+              <div
+                id="community-grid-list"
+                phx-update="stream"
+                class={[
+                  "divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-300 bg-white",
+                  @total_count == 0 && "hidden"
+                ]}
+              >
+                <%= for {id, item} <- @streams.graphs do %>
+                  <.community_grid_row
+                    id={id}
+                    graph={item.graph}
+                    author_name={item.author_name}
+                    author_avatar_url={item.author_avatar_url}
+                    matches={Map.get(item, :matches, [])}
+                    selected_tag={@active_tag}
+                    browse_params={@browse_params}
+                    grid_nav_params={@grid_nav_params}
+                    can_generate_tags={admin?(@current_user)}
+                    generating_tags={@generating_tags}
+                  />
+                <% end %>
+              </div>
+              <.result_pagination
+                :if={@page_count > 1}
+                id="community"
+                page={@page}
+                page_count={@page_count}
+                params={@browse_params}
+                class="mt-5"
+              />
               <section
+                :if={@has_creators?}
                 id="community-people"
                 aria-labelledby="community-people-heading"
-                class="mt-5 rounded-lg border border-stone-300 bg-white p-4"
+                class="mt-6 border-t border-stone-300 pt-4"
               >
                 <h2 id="community-people-heading" class="text-sm font-semibold">
-                  People to explore with
+                  Creators in {tag_label(@active_tag)}
                 </h2>
-                <p class="mt-1 text-xs leading-5 text-slate-500">
-                  <%= if @active_tag do %>
-                    Creators sharing public grids about {tag_label(@active_tag)}. Visit a profile to follow or connect through their links.
-                  <% else %>
-                    Choose a topic to find people exploring the same interests.
-                  <% end %>
-                </p>
-                <div id="community-creators" phx-update="stream" class="mt-3 space-y-3">
-                  <div id="community-creators-empty" class="hidden only:block text-xs text-slate-500">
-                    <span :if={@active_tag}>No other creators with public profiles in this topic yet.</span>
-                  </div>
+                <div
+                  id="community-creators"
+                  phx-update="stream"
+                  class="mt-3 grid gap-3 sm:grid-cols-2"
+                >
                   <.link
                     :for={{id, creator} <- @streams.creators}
                     id={id}
@@ -363,144 +459,15 @@ defmodule DialecticWeb.CommunityLive do
                   </.link>
                 </div>
               </section>
-            </aside>
-
-            <section id="community-search" aria-label="Community grid results" class="min-w-0">
-              <nav
-                id="community-format-filters"
-                aria-label="Browse grid collections"
-                class="mb-4 flex flex-wrap items-center gap-2 border-b border-stone-300 pb-3"
-              >
-                <%= for {category, label} <- [{"curated", "Curated grids"}, {"all", "All grids"}, {"partners", "Partner grids"}] do %>
-                  <.link
-                    id={"community-format-#{category}"}
-                    patch={browse_path(@browse_params, %{"category" => category})}
-                    aria-current={if @active_category == category, do: "page"}
-                    class={category_class(@active_category == category)}
-                  >{label}</.link>
-                <% end %>
-                <div
-                  id="community-search-controls"
-                  class="w-full min-w-0 sm:ml-auto sm:w-64"
-                >
-                  <.form
-                    for={@search_form}
-                    id="community-search-form"
-                    role="search"
-                    aria-label="Search community grids"
-                    phx-change="search"
-                    phx-submit="search"
-                    class="relative"
-                  >
-                    <.input
-                      id="community-search-input"
-                      field={@search_form[:search]}
-                      type="search"
-                      aria-label="Search community grids"
-                      phx-debounce="300"
-                      placeholder={
-                        if @active_tag,
-                          do: "Search within #{tag_label(@active_tag)}…",
-                          else: "Search"
-                      }
-                      class="block h-9 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-slate-950 shadow-sm placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
-                      autocomplete="off"
-                    />
-                  </.form>
-                </div>
-              </nav>
-              <div id="community-results-heading" class="scroll-mt-14">
-                <div aria-live="polite" class="sr-only">
-                  <h2>
-                    {results_heading(@search_term, @active_tag, @active_category, @active_size)}
-                  </h2>
-                  <p id="community-result-count">
-                    {result_count_label(@total_count, @page, @page_size)}
-                  </p>
-                </div>
-              </div>
-              <div
-                :if={
-                  @active_tag || @search_term != "" || @active_category not in ["curated", "all"] ||
-                    @active_size != "all"
-                }
-                id="community-active-filters"
-                class="mb-4 flex flex-wrap items-center gap-2 text-xs"
-              >
-                <.link
-                  :if={@active_tag}
-                  id="community-clear-topic"
-                  patch={browse_path(@browse_params, %{"tag" => nil})}
-                  class="inline-flex items-center gap-1 rounded-full bg-teal-100 px-3 py-1.5 font-medium text-teal-900"
-                >{tag_label(@active_tag)}<.icon name="hero-x-mark" class="h-3.5 w-3.5" /><span class="sr-only">Remove topic filter</span></.link>
-                <.link
-                  :if={@active_size != "all"}
-                  id="community-clear-size"
-                  patch={browse_path(@browse_params, %{"size" => nil})}
-                  class="inline-flex items-center gap-1 rounded-full bg-teal-100 px-3 py-1.5 font-medium text-teal-900"
-                >{String.capitalize(@active_size)} grids<.icon name="hero-x-mark" class="h-3.5 w-3.5" /><span class="sr-only">Remove size filter</span></.link>
-                <.link
-                  id="community-clear-filters"
-                  patch={~p"/community"}
-                  class="px-1 py-1.5 font-medium text-slate-600 underline underline-offset-2 hover:text-teal-800"
-                >Clear filters</.link>
-              </div>
-              <div
-                :if={@total_count == 0}
-                id="community-empty-results"
-                class="rounded-lg border border-stone-300 bg-white px-6 py-12 text-center"
-              >
-                <.icon name="hero-magnifying-glass" class="mx-auto h-7 w-7 text-stone-400" />
-                <p class="mt-3 font-semibold text-slate-800">No grids match these filters.</p>
-                <p class="mt-1 text-sm text-slate-500">
-                  Try another question or browse all community grids.
-                </p>
-                <.link
-                  id="community-empty-reset"
-                  patch={~p"/community?category=all"}
-                  class="mt-4 inline-flex text-sm font-semibold text-teal-800 underline underline-offset-4"
-                >Browse all grids</.link>
-              </div>
-              <div
-                id="community-grid-list"
-                phx-update="stream"
-                class={[
-                  "divide-y divide-stone-200 overflow-hidden rounded-lg border border-stone-300 bg-white",
-                  @total_count == 0 && "hidden"
-                ]}
-              >
-                <%= for {id, item} <- @streams.graphs do %>
-                  <.community_grid_row
-                    id={id}
-                    graph={item.graph}
-                    author_name={item.author_name}
-                    author_avatar_url={item.author_avatar_url}
-                    matches={Map.get(item, :matches, [])}
-                    selected_tag={@active_tag}
-                    can_generate_tags={admin?(@current_user)}
-                    generating_tags={@generating_tags}
-                  />
-                <% end %>
-              </div>
-              <.result_pagination
-                :if={@page_count > 1}
-                id="community"
-                page={@page}
-                page_count={@page_count}
-                params={@browse_params}
-                class="mt-5"
-              />
               <div
                 id="community-contribute"
-                class="mt-8 border-t border-stone-300 px-4 py-8 text-center"
+                class="mt-8 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-stone-300 py-4"
               >
-                <h2 class="font-serif text-lg font-semibold text-slate-950 sm:text-xl">
-                  Something missing? Share your thinking. Give the community something to build on.
-                </h2>
+                <p class="text-sm text-slate-600">Have a question of your own?</p>
                 <.link
                   id="community-contribute-create-grid"
                   navigate={~p"/my/learning?new=true"}
-                  class="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-teal-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                  class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
                 >Create a grid<.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
               </div>
             </section>
@@ -662,6 +629,8 @@ defmodule DialecticWeb.CommunityLive do
   attr :author_avatar_url, :string, default: nil
   attr :matches, :list, default: []
   attr :selected_tag, :string, default: nil
+  attr :browse_params, :map, required: true
+  attr :grid_nav_params, :list, required: true
   attr :can_generate_tags, :boolean, default: false
   attr :generating_tags, :any, required: true
 
@@ -684,7 +653,7 @@ defmodule DialecticWeb.CommunityLive do
       <h3>
         <.link
           id={@id <> "-title"}
-          navigate={graph_path(@graph)}
+          navigate={graph_path(@graph, nil, @grid_nav_params)}
           class="font-serif text-lg font-medium leading-7 text-slate-900 transition hover:text-teal-800 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700 sm:text-xl"
         >
           {@title}
@@ -721,8 +690,11 @@ defmodule DialecticWeb.CommunityLive do
       >
         <.link
           :for={tag <- @tags}
-          patch={~p"/community?tag=#{Graphs.normalize_tag(tag)}"}
-          class="transition hover:text-teal-800 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          patch={browse_path(@browse_params, %{"tag" => Graphs.normalize_tag(tag)})}
+          class={[
+            "inline-flex min-h-6 items-center rounded-md px-2 font-medium ring-1 ring-inset hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700",
+            DialecticWeb.GridCardComp.tag_pill_classes(tag)
+          ]}
         >
           {tag_label(tag)}
         </.link>
@@ -748,21 +720,24 @@ defmodule DialecticWeb.CommunityLive do
         <.link
           :for={match <- @matches}
           id={@id <> "-node-#{Map.get(match, :id) || Map.get(match, "id")}"}
-          navigate={graph_path(@graph, Map.get(match, :id) || Map.get(match, "id"))}
+          navigate={graph_path(@graph, Map.get(match, :id) || Map.get(match, "id"), @grid_nav_params)}
           class="group block rounded-r-md border-l-2 border-stone-300 bg-stone-50 px-3 py-2.5 transition hover:border-teal-700 hover:bg-teal-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
         >
           <div class="flex items-start justify-between gap-3">
             <span class="text-sm font-semibold leading-5 text-slate-800 group-hover:text-teal-900">
               {Map.get(match, :title)}
             </span>
-            <span class="shrink-0 text-xs font-medium text-slate-500">
-              {passage_label(Map.get(match, :search_preview_label))}
+            <span
+              :if={match.search_preview_label == "Source"}
+              class="shrink-0 text-xs font-medium text-slate-600"
+            >
+              Source
             </span>
           </div>
           <p
             :if={
-              Map.get(match, :search_preview) &&
-                Map.get(match, :search_preview) != Map.get(match, :full_title)
+              match.search_preview_label != "Title" &&
+                match.search_preview && match.search_preview != match.full_title
             }
             class="mt-1 line-clamp-2 text-sm leading-5 text-slate-600"
           >
@@ -773,10 +748,6 @@ defmodule DialecticWeb.CommunityLive do
     </article>
     """
   end
-
-  defp passage_label("Source"), do: "Source"
-  defp passage_label("Title"), do: "Heading"
-  defp passage_label(_), do: "Passage"
 
   defp mark_tags_generating(socket, title, pid) do
     monitor_ref = if is_pid(pid), do: Process.monitor(pid)
@@ -877,6 +848,14 @@ defmodule DialecticWeb.CommunityLive do
         (not is_nil(socket.assigns.active_tag) and result.total_count == 0) or
         socket.assigns.page != result.page
 
+    creators =
+      Graphs.list_public_creators(socket.assigns.active_tag,
+        exclude_user_id: socket.assigns.current_user && socket.assigns.current_user.id
+      )
+
+    return_path = browse_path(socket.assigns.browse_params, %{"page" => result.page})
+    grid_nav_params = if return_path == "/community", do: [], else: [community: return_path]
+
     title =
       page_title(
         socket.assigns.search_term,
@@ -888,6 +867,8 @@ defmodule DialecticWeb.CommunityLive do
     socket
     |> assign(
       total_count: result.total_count,
+      has_creators?: creators != [],
+      grid_nav_params: grid_nav_params,
       page: result.page,
       page_count: result.page_count,
       page_size: result.page_size,
@@ -897,13 +878,7 @@ defmodule DialecticWeb.CommunityLive do
       noindex: noindex
     )
     |> stream(:graphs, entries, reset: true)
-    |> stream(
-      :creators,
-      Graphs.list_public_creators(socket.assigns.active_tag,
-        exclude_user_id: socket.assigns.current_user && socket.assigns.current_user.id
-      ),
-      reset: true
-    )
+    |> stream(:creators, creators, reset: true)
   end
 
   defp stream_topics(socket, opts \\ []) do
@@ -920,8 +895,8 @@ defmodule DialecticWeb.CommunityLive do
     )
     |> stream(
       :topics,
-      Enum.map(result.topics, fn {tag, count} ->
-        %{id: Graphs.normalize_tag(tag), tag: tag, count: count}
+      Enum.map(result.topics, fn {tag, _count} ->
+        %{id: Graphs.normalize_tag(tag), tag: tag}
       end),
       reset: reset?
     )
@@ -968,6 +943,8 @@ defmodule DialecticWeb.CommunityLive do
   defp result_count_label(0, _page, _size), do: "0 grids"
   defp result_count_label(1, _page, _size), do: "1 grid"
 
+  defp result_count_label(count, _page, size) when count <= size, do: "#{count} grids"
+
   defp result_count_label(count, page, size),
     do: "#{(page - 1) * size + 1}–#{min(page * size, count)} of #{count} grids"
 
@@ -989,12 +966,24 @@ defmodule DialecticWeb.CommunityLive do
     "Explore community grids about #{tag_label(tag)}. Follow questions, compare perspectives, and examine sources shared by the RationalGrid community."
   end
 
+  defp search_scope(category, topic) do
+    label =
+      case category do
+        "curated" -> "Search curated grids"
+        "partners" -> "Search partner grids"
+        _ -> "Search all grids"
+      end
+
+    if topic, do: "#{label} about #{tag_label(topic)}", else: label
+  end
+
   defp category_class(true),
-    do: "shrink-0 rounded-md bg-slate-950 px-3.5 py-2 text-sm font-semibold text-white"
+    do:
+      "inline-flex min-h-11 shrink-0 items-center rounded-md bg-slate-950 px-3.5 text-sm font-semibold text-white"
 
   defp category_class(false),
     do:
-      "shrink-0 rounded-md px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-950"
+      "inline-flex min-h-11 shrink-0 items-center rounded-md px-3.5 text-sm font-medium text-slate-600 transition hover:bg-white hover:text-slate-950"
 
   defp graph_dom_id(graph, prefix) do
     suffix = graph.slug || Integer.to_string(:erlang.phash2(graph.title || "graph"))

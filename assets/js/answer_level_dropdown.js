@@ -58,10 +58,6 @@ export default {
     this.el.dataset.promptMode = mode;
     if (this.input) this.input.value = mode;
     this.el.querySelector("[data-answer-level-label]").textContent = labels[mode];
-    this.trigger.setAttribute("aria-label", `Change AI answer level. Current level: ${labels[mode]}`);
-    this.el.querySelectorAll("[data-answer-level-icon]").forEach(icon => {
-      icon.hidden = icon.dataset.answerLevelIcon !== mode;
-    });
     this.options.forEach(option => {
       const selected = option.dataset.answerLevelChoice === mode;
       option.setAttribute("aria-selected", String(selected));

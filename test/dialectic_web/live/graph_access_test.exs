@@ -95,7 +95,7 @@ defmodule DialecticWeb.GraphAccessTest do
     refute Sharing.can_edit?(owner, deleted, graph.share_token)
   end
 
-  test "reader and grid headers keep compact controls and a close action", %{
+  test "reader and grid headers keep compact controls and a back link", %{
     conn: conn,
     owner: owner,
     graph: graph
@@ -111,7 +111,7 @@ defmodule DialecticWeb.GraphAccessTest do
 
       assert has_element?(
                view,
-               "##{prefix}-top-menu > a:last-child[aria-label='Close grid and return to Community'][href='/community']"
+               "##{prefix}-top-menu > a:first-child[aria-label='Back to Community'][href='/community']"
              )
 
       assert has_element?(

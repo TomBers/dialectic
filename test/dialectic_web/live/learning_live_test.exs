@@ -68,7 +68,7 @@ defmodule DialecticWeb.LearningLiveTest do
       assert has_element?(
                view,
                "#learning-collection-origin[data-origin='manual']",
-               "Created by you"
+               "Collection"
              )
 
       assert has_element?(

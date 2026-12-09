@@ -5,7 +5,6 @@ defmodule DialecticWeb.ActivityLive do
   import DialecticWeb.ActivityComponents, only: [activity_actor: 1]
 
   alias Dialectic.Accounts.{Graph, User}
-  alias Dialectic.Accounts.ProfileBanner
   alias Dialectic.Follows
   alias Dialectic.Follows.Follow
   alias Dialectic.GridActivity
@@ -26,10 +25,9 @@ defmodule DialecticWeb.ActivityLive do
     {:ok,
      socket
      |> assign(:page_title, "Activity")
-     |> assign(:profile_banner_url, effective_banner_url(user))
      |> assign(:activity_tab, "feed")
      |> assign(:activity_filter, "all")
-     |> assign_activity(user)}
+     |> assign_activity(user), layout: false}
   end
 
   @impl true
@@ -38,24 +36,6 @@ defmodule DialecticWeb.ActivityLive do
     {:noreply, assign(socket, :activity_tab, tab)}
   end
 
-  @impl true
-  def handle_event("show_area", %{"area" => "feed"}, socket) do
-    {:noreply,
-     socket
-     |> assign(:activity_tab, "feed")
-     |> assign(:activity_filter, "all")
-     |> assign_activity(socket.assigns.current_user)}
-  end
-
-  def handle_event("show_area", %{"area" => "my_grids"}, socket) do
-    {:noreply, assign(socket, :activity_tab, "my_grids")}
-  end
-
-  def handle_event("show_area", %{"area" => "following"}, socket) do
-    {:noreply, assign(socket, :activity_tab, "following")}
-  end
-
-  @impl true
   def handle_event("set_filter", %{"filter" => filter}, socket) do
     {:noreply,
      socket
@@ -382,28 +362,15 @@ defmodule DialecticWeb.ActivityLive do
   defp filter_items(items, filter), do: Enum.filter(items, &(&1.category == filter))
 
   defp activity_stats(feed_items, owned_grid_items, follows) do
-    since = DateTime.add(DateTime.utc_now(), -7, :day)
-    all_items = feed_items ++ owned_grid_items
-
     %{
       followed_grids: Enum.count(follows, &(&1.target_type == "graph")),
       followed_users: Enum.count(follows, &(&1.target_type == "user")),
-      updates_this_week:
-        Enum.reduce(all_items, 0, fn item, total ->
-          total + item_event_count_since(item, since)
-        end),
       new_following:
         feed_items
         |> Enum.filter(&(&1.category == "following"))
         |> Enum.reduce(0, fn item, total -> total + Map.get(item, :new_count, 0) end),
       feed_count: length(feed_items),
-      owned_grid_count: length(owned_grid_items),
-      owned_update_count: Enum.reduce(owned_grid_items, 0, &(&2 + Map.get(&1, :count, 0))),
-      last_update:
-        all_items
-        |> Enum.sort_by(& &1.occurred_at, {:desc, DateTime})
-        |> List.first()
-        |> then(&(&1 && &1.occurred_at))
+      owned_grid_count: length(owned_grid_items)
     }
   end
 
@@ -426,16 +393,6 @@ defmodule DialecticWeb.ActivityLive do
       |> Map.put(:new_count, Map.get(new_counts, filter.id, 0))
     end)
   end
-
-  defp item_event_count_since(%{logs: logs}, since) do
-    Enum.count(logs, &(DateTime.compare(&1.inserted_at, since) in [:gt, :eq]))
-  end
-
-  defp item_event_count_since(%{occurred_at: occurred_at}, since) when not is_nil(occurred_at) do
-    if DateTime.compare(occurred_at, since) in [:gt, :eq], do: 1, else: 0
-  end
-
-  defp item_event_count_since(_item, _since), do: 0
 
   defp new_item_count(items) do
     Enum.reduce(items, 0, fn item, total -> total + Map.get(item, :new_count, 0) end)
@@ -460,9 +417,6 @@ defmodule DialecticWeb.ActivityLive do
 
   defp activity_datetime(%DateTime{} = inserted_at), do: DateTime.to_iso8601(inserted_at)
   defp activity_datetime(_inserted_at), do: nil
-
-  defp last_update_label(nil), do: "No updates"
-  defp last_update_label(inserted_at), do: Calendar.strftime(inserted_at, "%d %b, %H:%M")
 
   defp follow_label(%{target_type: "graph", graph: %Graph{title: title}}), do: title
   defp follow_label(%{target_type: "user", target_user: %User{} = user}), do: display_name(user)
@@ -492,26 +446,6 @@ defmodule DialecticWeb.ActivityLive do
 
   defp display_name(%User{} = user), do: User.display_name(user)
   defp display_name(_user), do: "Someone"
-
-  defp effective_banner_url(%User{banner_path: path}) when is_binary(path) and path != "",
-    do: path
-
-  defp effective_banner_url(%User{profile_banner: banner}), do: ProfileBanner.url(banner)
-  defp effective_banner_url(_user), do: nil
-
-  defp profile_initials(%User{} = user) do
-    user
-    |> display_name()
-    |> String.split(~r/\s+/, trim: true)
-    |> case do
-      [first, last | _] -> String.slice(first, 0, 1) <> String.slice(last, 0, 1)
-      [name] -> String.slice(name, 0, 2)
-      _ -> "DI"
-    end
-    |> String.upcase()
-  end
-
-  defp profile_initials(_user), do: "DI"
 
   defp update_count_label(1), do: "1 update"
   defp update_count_label(count), do: "#{count} updates"
@@ -692,176 +626,65 @@ defmodule DialecticWeb.ActivityLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div
-      id="activity-page"
-      class="min-h-screen bg-[linear-gradient(180deg,#eef2ff_0%,#f8fafc_20rem,#f8fafc_100%)] px-4 py-5 sm:px-6 sm:py-6"
-    >
-      <div class="mx-auto max-w-6xl">
-        <header class="relative overflow-hidden rounded-[2rem] border border-slate-900/10 bg-slate-950 text-white">
-          <div class="relative h-28 overflow-hidden sm:h-36 lg:h-40">
-            <%= if @profile_banner_url do %>
-              <img
-                src={@profile_banner_url}
-                alt={"#{display_name(@current_user)}'s profile banner"}
-                class="absolute inset-0 h-full w-full object-cover"
-              />
-            <% else %>
-              <div class="absolute inset-0 bg-gradient-to-br from-indigo-600 via-indigo-700 to-violet-800">
-              </div>
-            <% end %>
-            <div class="absolute inset-x-0 bottom-0 h-px bg-white/10"></div>
-          </div>
+    <Layouts.app flash={@flash}>
+      <.activity_content {assigns} />
+    </Layouts.app>
+    """
+  end
 
-          <div class="relative px-5 pb-5 pt-4 sm:px-7 sm:pb-6 sm:pt-5">
-            <div class="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full bg-white/10 blur-3xl">
-            </div>
-            <div class="pointer-events-none absolute -bottom-24 left-1/3 h-48 w-48 rounded-full bg-violet-300/20 blur-3xl">
-            </div>
-
-            <div class="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div class="flex items-center gap-2.5">
-                <div class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-white bg-indigo-100 text-2xl font-bold text-indigo-600 sm:h-24 sm:w-24">
-                  <%= if @current_user && @current_user.avatar_path do %>
-                    <img
-                      src={@current_user.avatar_path}
-                      alt={"#{display_name(@current_user)}'s avatar"}
-                      class="h-full w-full object-cover"
-                    />
-                  <% else %>
-                    <span>{profile_initials(@current_user)}</span>
-                  <% end %>
-                </div>
-                <div>
-                  <p class="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-200">
-                    Your network
-                  </p>
-                  <h1 class="mt-1 break-words text-3xl font-semibold leading-tight sm:text-4xl">
-                    {display_name(@current_user)}
-                  </h1>
-                  <p class="mt-1 text-sm font-medium text-slate-300">Activity</p>
-                </div>
-              </div>
-
-              <button
-                :if={@activity_stats.new_following > 0}
-                id="activity-mark-seen-button"
-                type="button"
-                phx-click="mark_seen"
-                class="relative inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-sm font-semibold text-white transition hover:bg-white/15"
-              >
-                <.icon name="hero-check" class="h-4 w-4" /> Mark seen
-                <span
-                  :if={@activity_stats.new_following > 0}
-                  class="ml-1 rounded-full bg-white/15 px-2 py-0.5 text-xs text-white"
-                >
-                  {@activity_stats.new_following}
-                </span>
-              </button>
-              <.link
-                navigate={~p"/users/settings"}
-                id="activity-settings-link"
-                class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-slate-950 transition hover:bg-cyan-50"
-              >
-                <.icon name="hero-cog-6-tooth" class="h-4 w-4" /> Settings
-              </.link>
-            </div>
-
-            <section
-              id="activity-summary"
-              class="relative mt-5 grid grid-cols-2 gap-1 rounded-2xl border border-white/10 bg-white/10 p-3 backdrop-blur sm:grid-cols-4"
+  defp activity_content(assigns) do
+    ~H"""
+    <div id="activity-page" class="min-h-screen bg-[#f4f1e9] px-4 py-6 sm:px-8">
+      <div class="mx-auto max-w-7xl">
+        <header class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-stone-300 pb-4">
+          <h1
+            id="activity-title"
+            class="font-serif text-3xl font-semibold tracking-tight text-slate-950"
+          >
+            Activity
+          </h1>
+          <div class="flex flex-wrap items-center gap-4">
+            <button
+              :if={@activity_stats.new_following > 0}
+              id="activity-mark-seen-button"
+              type="button"
+              phx-click="mark_seen"
+              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-teal-800 px-3 text-sm font-semibold text-teal-800 hover:bg-teal-50"
             >
-              <button
-                id="activity-summary-feed"
-                type="button"
-                phx-click="show_area"
-                phx-value-area="feed"
-                class="group inline-flex min-w-0 items-center gap-1.5 rounded-xl px-2 py-1.5 text-left font-medium text-white transition hover:bg-white/10 sm:gap-2"
-              >
-                <.icon name="hero-rss" class="h-4 w-4 shrink-0 text-sky-200" />
-                <span class="min-w-0 truncate">
-                  <strong class="block text-xl font-semibold leading-6">
-                    {@activity_stats.feed_count}
-                  </strong>
-                  <span class="text-[10px] font-semibold uppercase text-slate-300">Feed events</span>
-                </span>
-              </button>
-              <button
-                id="activity-summary-my-grids"
-                type="button"
-                phx-click="show_area"
-                phx-value-area="my_grids"
-                class="group inline-flex min-w-0 items-center gap-1.5 rounded-xl px-2 py-1.5 text-left font-medium text-white transition hover:bg-white/10 sm:gap-2"
-              >
-                <.icon name="hero-squares-2x2" class="h-4 w-4 shrink-0 text-amber-200" />
-                <span class="min-w-0 truncate">
-                  <strong class="text-sm font-bold sm:text-base">
-                    {@activity_stats.owned_update_count}
-                  </strong>
-                  <span class="text-[10px] font-semibold uppercase text-slate-300">Grid updates</span>
-                </span>
-              </button>
-              <button
-                id="activity-summary-following"
-                type="button"
-                phx-click="show_area"
-                phx-value-area="following"
-                class="group inline-flex min-w-0 items-center gap-1.5 rounded-xl px-2 py-1.5 text-left font-medium text-white transition hover:bg-white/10 sm:gap-2"
-              >
-                <.icon name="hero-user-group" class="h-4 w-4 shrink-0 text-emerald-200" />
-                <span class="min-w-0 truncate">
-                  <strong class="text-sm font-bold sm:text-base">
-                    {@activity_stats.followed_grids + @activity_stats.followed_users}
-                  </strong>
-                  <span class="text-[10px] font-semibold uppercase text-slate-300">Following</span>
-                </span>
-              </button>
-              <span class="inline-flex min-w-0 items-center gap-1.5 rounded-xl px-2 py-1.5 font-medium text-white sm:gap-2">
-                <.icon name="hero-clock" class="h-4 w-4 shrink-0 text-indigo-200" />
-                <span class="min-w-0 truncate">
-                  <strong class="block text-[10px] font-semibold uppercase leading-6 text-slate-300">
-                    Latest activity
-                  </strong>
-                  <span class="text-xs">{last_update_label(@activity_stats.last_update)}</span>
-                </span>
-              </span>
-            </section>
+              <.icon name="hero-check" class="h-4 w-4" />
+              Mark {update_count_label(@activity_stats.new_following)} as seen
+            </button>
+            <.link
+              navigate={~p"/users/settings"}
+              id="activity-settings-link"
+              class="inline-flex min-h-11 items-center text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950"
+            >Settings</.link>
           </div>
         </header>
 
-        <section id="activity-content" class="mt-10 border-t border-slate-200 pt-6 sm:pt-8">
-          <div class="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.14em] text-cyan-700">
-                Stay in the loop
-              </p>
-              <h2 class="mt-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-                Your activity
-              </h2>
-              <p class="mt-1 max-w-xl text-sm leading-6 text-slate-600">
-                Follow the conversations, grids, and people shaping your thinking.
-              </p>
-            </div>
-          </div>
-
-          <div class="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <section id="activity-content">
+          <div class="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div
               id="activity-tabs"
-              class="inline-flex w-full rounded-lg border border-slate-200 bg-white p-1 sm:w-auto"
+              role="group"
+              aria-label="Activity views"
+              class="flex w-full flex-wrap gap-1 sm:w-auto"
             >
               <button
                 id="activity-tab-feed"
                 type="button"
                 phx-click="set_tab"
                 phx-value-tab="feed"
+                aria-pressed={to_string(@activity_tab == "feed")}
                 class={[
-                  "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition sm:flex-none",
+                  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold sm:flex-none",
                   if(@activity_tab == "feed",
-                    do: "bg-cyan-700 text-white",
+                    do: "bg-slate-950 text-white",
                     else: "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                   )
                 ]}
               >
-                <.icon name="hero-rss" class="h-4 w-4" /> Feed
+                Feed
                 <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs">
                   {@activity_stats.feed_count}
                 </span>
@@ -871,15 +694,16 @@ defmodule DialecticWeb.ActivityLive do
                 type="button"
                 phx-click="set_tab"
                 phx-value-tab="my_grids"
+                aria-pressed={to_string(@activity_tab == "my_grids")}
                 class={[
-                  "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition sm:flex-none",
+                  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold sm:flex-none",
                   if(@activity_tab == "my_grids",
-                    do: "bg-cyan-700 text-white",
+                    do: "bg-slate-950 text-white",
                     else: "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                   )
                 ]}
               >
-                <.icon name="hero-squares-2x2" class="h-4 w-4" /> My grids
+                My grids
                 <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs">
                   {@activity_stats.owned_grid_count}
                 </span>
@@ -889,15 +713,16 @@ defmodule DialecticWeb.ActivityLive do
                 type="button"
                 phx-click="set_tab"
                 phx-value-tab="following"
+                aria-pressed={to_string(@activity_tab == "following")}
                 class={[
-                  "flex flex-1 items-center justify-center gap-2 rounded-md px-3 py-2 text-sm font-semibold transition sm:flex-none",
+                  "inline-flex min-h-11 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-semibold sm:flex-none",
                   if(@activity_tab == "following",
-                    do: "bg-cyan-700 text-white",
+                    do: "bg-slate-950 text-white",
                     else: "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
                   )
                 ]}
               >
-                <.icon name="hero-user-group" class="h-4 w-4" /> Following
+                Following
                 <span class="rounded-full bg-white/15 px-2 py-0.5 text-xs">
                   {@activity_stats.followed_grids + @activity_stats.followed_users}
                 </span>
@@ -907,6 +732,8 @@ defmodule DialecticWeb.ActivityLive do
             <div
               :if={@activity_tab == "feed"}
               id="activity-filter-list"
+              role="group"
+              aria-label="Feed filters"
               class="flex flex-wrap gap-2 sm:justify-end"
             >
               <%= for filter <- @activity_filters do %>
@@ -915,10 +742,11 @@ defmodule DialecticWeb.ActivityLive do
                   type="button"
                   phx-click="set_filter"
                   phx-value-filter={filter.id}
+                  aria-pressed={to_string(@activity_filter == filter.id)}
                   class={[
                     "inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-semibold transition",
                     if(@activity_filter == filter.id,
-                      do: "border-cyan-200 bg-cyan-50 text-cyan-700",
+                      do: "border-teal-200 bg-teal-50 text-teal-800",
                       else:
                         "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-950"
                     )
@@ -928,7 +756,7 @@ defmodule DialecticWeb.ActivityLive do
                   <span>{filter.label}</span>
                   <span
                     :if={filter.new_count > 0}
-                    class="rounded-full bg-cyan-700 px-2 py-0.5 text-[11px] text-white"
+                    class="rounded-full bg-teal-800 px-2 py-0.5 text-[11px] text-white"
                   >
                     {filter.new_count} new
                   </span>
@@ -940,7 +768,7 @@ defmodule DialecticWeb.ActivityLive do
             </div>
           </div>
 
-          <main class="mt-4">
+          <div class="mt-4">
             <section :if={@activity_tab == "feed"} id="activity-feed-panel">
               <%= if @activity_feed_items == [] do %>
                 <div
@@ -1241,7 +1069,7 @@ defmodule DialecticWeb.ActivityLive do
                 </div>
               <% end %>
             </section>
-          </main>
+          </div>
         </section>
       </div>
     </div>

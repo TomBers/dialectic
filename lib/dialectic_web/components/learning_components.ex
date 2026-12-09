@@ -39,11 +39,10 @@ defmodule DialecticWeb.LearningComponents do
       <h2
         id="learning-collections-heading"
         data-learning-folder-drop="root"
-        class="mb-1 mt-6 rounded px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-500 data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500"
+        class="mb-1 mt-6 rounded px-3 text-sm font-semibold text-slate-700 data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500"
       >
         Collections
       </h2>
-      <p class="mb-2 px-3 text-xs text-slate-500">Created by you</p>
       <div id="learning-collections" phx-update="stream" class="space-y-1">
         <p id="learning-collections-empty" class="hidden px-3 py-2 text-sm text-slate-600 only:block">
           Create a collection to group your grids.

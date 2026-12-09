@@ -76,7 +76,9 @@ defmodule DialecticWeb.SiteNavigation do
             "inline-flex"
           ]}
         >
-          <.icon name="hero-plus" class="h-4 w-4" /> Grid
+          <.icon name="hero-plus" class="h-4 w-4" />
+          <span class="sm:hidden">Create</span>
+          <span class="hidden sm:inline">Create a grid</span>
         </.link>
 
         <.nav_link

@@ -29,7 +29,7 @@ defmodule DialecticWeb.LearningNavigationTest do
     path = href(library, match_selector)
     assert URI.decode_query(URI.parse(path).query)["node"] == "1"
     {:ok, reader, _} = live(conn, path)
-    assert has_element?(reader, "#reader-header-close-link", "Close grid and return to Economics")
+    assert has_element?(reader, "#reader-header-close-link", "Back to Economics")
     back = href(reader, "#reader-header-close-link")
 
     assert URI.decode_query(URI.parse(back).query) ==
@@ -57,7 +57,7 @@ defmodule DialecticWeb.LearningNavigationTest do
     assert has_element?(
              direct_view,
              "#reader-header-close-link",
-             "Close grid and return to Community"
+             "Back to Community"
            )
 
     assert href(direct_view, "#reader-header-close-link") == "/community"
@@ -69,7 +69,7 @@ defmodule DialecticWeb.LearningNavigationTest do
           "/my/learning?collection=#{foreign.id}"
         ] do
       {:ok, view, _} = live(conn, ~p"/g/#{grid.slug}?#{%{learning: path}}")
-      assert has_element?(view, "#reader-header-close-link", "Close grid and return to Community")
+      assert has_element?(view, "#reader-header-close-link", "Back to Community")
       assert href(view, "#reader-header-close-link") == "/community"
     end
   end
@@ -135,6 +135,30 @@ defmodule DialecticWeb.LearningNavigationTest do
     assert has_element?(view, "#community-contribute-create-grid")
     refute has_element?(view, "#community-search-my-learning")
     refute has_element?(view, "#community-create-grid")
+  end
+
+  test "opening a grid from a filtered topic preserves the Community return in both views", %{
+    conn: conn,
+    user: user
+  } do
+    graph = learning_grid_fixture(user, %{title: "Orbital resonance", tags: ["Astronomy"]})
+
+    {:ok, community, _html} = live(conn, ~p"/community?category=all&search=orbital")
+
+    community
+    |> element("#community-grid-#{graph.slug} [data-role='community-grid-meta'] a", "Astronomy")
+    |> render_click()
+
+    result_path = ~p"/community?category=all&search=orbital&tag=astronomy"
+    assert_patch(community, result_path)
+
+    {:ok, reader, _html} = live(conn, href(community, "#community-grid-#{graph.slug}-title"))
+    assert href(reader, "#reader-header-close-link") == result_path
+
+    {:ok, grid, _html} = live(conn, href(reader, "#reader-workspace-bar-graph"))
+    assert has_element?(grid, "#cy[data-node='1']")
+    assert href(grid, "#graph-header-close-link") == result_path
+    assert href(grid, "#graph-workspace-bar-reader") =~ "node=1"
   end
 
   defp href(view, selector) do
