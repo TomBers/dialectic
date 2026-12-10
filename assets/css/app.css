@@ -526,7 +526,11 @@
     }
 
     .workspace-action:is([aria-current="page"], [aria-expanded="true"]) {
-        @apply bg-[#e1eee9] text-teal-900 ring-1 ring-inset ring-teal-700 hover:bg-teal-100;
+        @apply bg-[#e1eee9] text-teal-900 hover:bg-teal-100;
+    }
+
+    .workspace-action[aria-expanded="true"] {
+        @apply ring-1 ring-inset ring-teal-700;
     }
 
     .workspace-action-label {
