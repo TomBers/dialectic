@@ -90,7 +90,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
           <.icon name="hero-bars-3-bottom-left" class="h-4 w-4" />
           <span class="workspace-action-label">Outline</span>
         </button>
-        <div class="workspace-context-actions">
+        <div class="workspace-context-actions" role="group" aria-label="Grid tools">
           <.grid_history_button id={@prefix <> "-grid-history"} layout_target={@layout_target} />
           <DialecticWeb.GridChatComp.grid_chat_toggle
             message_count={@chat_message_count}
@@ -249,14 +249,14 @@ defmodule DialecticWeb.WorkspaceBarComp do
       >
         <span
           id={"#{@id}-views-label"}
-          class="sr-only text-xs font-medium text-slate-600 lg:not-sr-only"
+          class="sr-only text-xs text-slate-600 lg:not-sr-only"
         >
           View as
         </span>
         <span id={"#{@id}-views-description"} class="sr-only">
           Document and Grid show the same discussion.
         </span>
-        <div class="inline-flex items-center gap-1 rounded-lg border border-stone-300 bg-stone-200 p-0.5">
+        <div class="workspace-view-switch">
           <.link
             id={"#{@id}-reader"}
             navigate={@reader_path}
@@ -287,7 +287,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
         </div>
       </div>
 
-      <div class={divider_classes(@compact)}></div>
+      <div :if={!@compact} class="hidden h-6 w-px bg-slate-300 sm:block" aria-hidden="true"></div>
 
       <div class="ml-auto flex shrink-0 flex-nowrap items-center gap-1 sm:ml-0">
         <button
@@ -661,7 +661,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
     ]
   end
 
-  defp mode_link_classes(_active, true), do: "workspace-action workspace-mode-link"
+  defp mode_link_classes(_active, true), do: "workspace-action"
 
   defp mode_link_classes(true, false) do
     [
@@ -679,14 +679,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
 
   defp mode_label_classes(true), do: "workspace-action-label"
   defp mode_label_classes(false), do: "inline"
-
-  defp divider_classes(true) do
-    "hidden h-4 w-px bg-slate-300 sm:block"
-  end
-
-  defp divider_classes(false) do
-    "hidden h-6 w-px bg-slate-300 sm:block"
-  end
 
   defp search_button_classes(true) do
     "workspace-action"
