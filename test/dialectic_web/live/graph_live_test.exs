@@ -173,13 +173,13 @@ defmodule DialecticWeb.GraphLiveTest do
   end
 
   describe "source status during generation" do
-    for {status, grounding} <- [
-          {"no_links", nil},
-          {"links_returned",
+    for {scenario, grounding} <- [
+          {"without source links", nil},
+          {"with source links",
            %{google: %{groundingChunks: [%{web: %{uri: "https://example.org/study"}}]}}}
         ] do
-      test "waits for completion before showing #{status}", %{conn: conn} do
-        {:ok, view, _html} = setup_live_for_graph(conn, "Source Status #{unquote(status)}")
+      test "renders source status during and after generation #{scenario}", %{conn: conn} do
+        {:ok, view, _html} = setup_live_for_graph(conn, "Source Status #{unquote(scenario)}")
         graph_id = :sys.get_state(view.pid).socket.assigns.graph_id
         node = GraphManager.add_node(graph_id, %Vertex{class: "answer", content: ""})
 
@@ -209,10 +209,8 @@ defmodule DialecticWeb.GraphLiveTest do
         send(view.pid, {:llm_request_complete, node.id})
         assert has_element?(view, "#node-menu-#{node.id}[data-streaming='false']")
 
-        assert has_element?(
-                 view,
-                 "#node-source-status-#{node.id}[data-source-status='#{unquote(status)}']"
-               )
+        assert has_element?(view, "#node-source-status-#{node.id}") ==
+                 unquote(not is_nil(grounding))
       end
     end
   end
@@ -548,6 +546,8 @@ defmodule DialecticWeb.GraphLiveTest do
 
       assert has_element?(view, "#node-title-header-1 #node-title-type-1", "Starting question")
       assert has_element?(view, "#origin-quick-help", "How it works")
+      refute has_element?(view, "#graph-bookmark-node-1")
+      refute has_element?(view, "#graph-node-1-highlights")
       refute has_element?(view, "#origin-onboarding-1")
 
       render_hook(view, "open_prompt_settings", %{})
@@ -1933,20 +1933,15 @@ defmodule DialecticWeb.GraphLiveTest do
 
   describe "handle_event \"note\"" do
     test "note event updates the graph", %{conn: conn} do
-      {:ok, view, _html} = setup_live_for_graph(conn, "What is ethics?")
+      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data(), "2")
 
-      assert has_element?(view, "#graph-bookmark-node-1[aria-pressed='false']")
-      assert has_element?(view, "#graph-bookmark-node-1 .hero-bookmark")
+      assert has_element?(view, "#graph-bookmark-node-2[aria-pressed='false']")
+      assert has_element?(view, "#graph-bookmark-node-2 .hero-bookmark")
 
-      # Simulate a note event on node "1". (In a real test you might stub
-      # GraphActions.change_noted_by/3 to return a predictable updated graph/node.)
-      render_click(view, "note", %{"node" => "1"})
-      _state = :sys.get_state(view.pid).socket
+      view |> element("#graph-bookmark-node-2") |> render_click()
 
-      assert has_element?(view, "#graph-bookmark-node-1[aria-pressed='true']")
-      assert has_element?(view, "#graph-bookmark-node-1 .hero-bookmark-solid")
-
-      # Additional assertions (e.g. on assigns.graph or assigns.node) depend on your implementation.
+      assert has_element?(view, "#graph-bookmark-node-2[aria-pressed='true']")
+      assert has_element?(view, "#graph-bookmark-node-2 .hero-bookmark-solid")
     end
   end
 

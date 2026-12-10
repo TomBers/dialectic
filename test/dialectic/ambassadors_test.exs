@@ -79,6 +79,7 @@ defmodule Dialectic.AmbassadorsTest do
     assert "should be at most 254 character(s)" in errors_on(changeset).email
   end
 
+  @tag capture_log: true
   test "failed responses and redirects are not treated as success or retried" do
     for status <- [302, 400, 500] do
       Req.Test.expect(Ambassadors, fn conn -> Plug.Conn.resp(conn, status, "Not recorded") end)
@@ -88,6 +89,7 @@ defmodule Dialectic.AmbassadorsTest do
     end
   end
 
+  @tag capture_log: true
   test "transport errors allow the caller to show a recoverable error" do
     Req.Test.expect(Ambassadors, fn conn -> Req.Test.transport_error(conn, :timeout) end)
 

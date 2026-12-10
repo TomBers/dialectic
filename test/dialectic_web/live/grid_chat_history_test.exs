@@ -6,6 +6,37 @@ defmodule DialecticWeb.GridChatHistoryTest do
 
   alias DialecticWeb.GridChat
 
+  test "reader and grid viewers share a chat room and browser storage key", %{conn: conn} do
+    graph = insert_graph(%{title: "Reader and grid chat"})
+    {:ok, grid, _} = live(conn, ~p"/g/#{graph.slug}/graph")
+    {:ok, reader, _} = live(conn, ~p"/g/#{graph.slug}")
+
+    assert has_element?(reader, "#reader-top-menu #grid-chat-toggle[aria-controls='chat-drawer']")
+    assert has_element?(reader, "#grid-chat-viewer-count", "2 viewers")
+
+    storage_key = GridChat.storage_key(graph.title, nil)
+
+    for view <- [reader, grid] do
+      assert has_element?(view, "#grid-chat-history-status[data-storage-key='#{storage_key}']")
+    end
+
+    for {sender, recipient, body} <- [
+          {reader, grid, "Hello from the reader"},
+          {grid, reader, "Hello from the grid"}
+        ] do
+      sender
+      |> element("#grid-chat-form")
+      |> render_submit(%{"grid_chat" => %{"message" => body}})
+
+      assert_push_event(recipient, "grid_chat_message", %{
+        storage_key: ^storage_key,
+        message: %{id: id, body: ^body}
+      })
+
+      assert has_element?(recipient, "#grid-chat-messages #chat_messages-#{id}", body)
+    end
+  end
+
   test "restores local history in order without broadcasting, deduplicates it and clears it", %{
     conn: conn
   } do

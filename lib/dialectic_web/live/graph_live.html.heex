@@ -46,6 +46,7 @@
       highlights_count={length(@highlights)}
       prompt_mode={@prompt_mode}
       return_context={@grid_return}
+      chat_message_count={@chat_message_count}
     />
     <p id="reader-appearance-status" role="status" class="sr-only">{@reader_appearance_status}</p>
     <% slides = slides(@graph_id, @presentation_slide_ids) %>
@@ -246,7 +247,7 @@
             if(@mobile_inquiry?,
               do: "relative z-0 flex min-h-0 flex-1 md:flex-none",
               else:
-                "hidden md:flex fixed inset-x-0 bottom-16 z-90 max-h-[min(72vh,44rem)] rounded-t-[1.75rem] border p-4 shadow-[0_-24px_48px_-30px_rgba(15,23,42,0.35)]"
+                "hidden md:flex fixed inset-x-0 bottom-16 z-40 max-h-[min(72vh,44rem)] rounded-t-[1.75rem] border p-4 shadow-[0_-24px_48px_-30px_rgba(15,23,42,0.35)]"
             )
           ]}
         >
@@ -397,29 +398,6 @@
           phx-hook="Graph"
         >
           <%= if @presentation_mode != :presenting do %>
-            <div class="absolute left-3 top-3 z-20 flex items-center gap-1.5">
-              <button
-                id="graph-map-details"
-                type="button"
-                phx-click={JS.dispatch("toggle-explore", to: "#graph-layout")}
-                data-explore-toggle
-                aria-label="Hide details"
-                title="Hide details"
-                aria-controls="side-drawer"
-                aria-expanded="true"
-                class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white text-slate-700 shadow-sm hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 sm:inline-flex"
-              >
-                <span data-explore-hide-icon><.icon
-                  name="hero-chevron-double-left"
-                  class="h-4 w-4"
-                /></span>
-                <span data-explore-show-icon class="hidden"><.icon
-                  name="hero-chevron-double-right"
-                  class="h-4 w-4"
-                /></span>
-              </button>
-              <.grid_chat_toggle graph_id={@graph_id} message_count={@chat_message_count} />
-            </div>
             <div
               id="graph-zoom-toolbar"
               role="group"
@@ -508,10 +486,6 @@
             </div>
           </div>
         </div>
-
-        <%= if @graph_id do %>
-          <span phx-window-keydown={show_modal("modal-graph-live-modal-comp")} phx-key="Enter"></span>
-        <% end %>
 
         <.modal
           :if={@show_explore_modal}
@@ -610,6 +584,7 @@
         </div>
 
         <.grid_chat_drawer
+          layout_target="#graph-layout"
           graph_id={@graph_id}
           presences={@streams.presences}
           messages={@streams.chat_messages}
@@ -827,24 +802,24 @@
         aria-expanded="false"
         aria-label="Show details"
       >
-        <span data-explore-hide-icon aria-hidden="true" class="hidden"><.icon
-          name="hero-chevron-double-left"
-          class="h-5 w-5"
-        /></span>
-        <span data-explore-show-icon aria-hidden="true"><.icon
-          name="hero-bars-3-bottom-left"
-          class="h-5 w-5"
-        /></span>
+        <span aria-hidden="true" class="inline-flex">
+          <.icon name="hero-bars-3-bottom-left" class="h-5 w-5" />
+        </span>
         <span data-explore-label>Show details</span>
       </button>
-      <.link navigate={
-        graph_path(
-          @graph_struct,
-          Map.get(@node || %{}, :id),
-          graph_nav_params(@token, @reader_path_endpoint, @grid_return)
-        )
-      }>
-        <.icon name="hero-document-text" class="h-5 w-5" /><span>Read</span>
+      <.link
+        id="graph-mobile-document"
+        navigate={
+          graph_path(
+            @graph_struct,
+            Map.get(@node || %{}, :id),
+            graph_nav_params(@token, @reader_path_endpoint, @grid_return)
+          )
+        }
+        aria-label="Document view"
+      >
+        <.icon name="hero-document-text" class="h-5 w-5" />
+        <span class="max-[359px]:text-[11px]">Document</span>
       </.link>
       <button id="graph-mobile-search" type="button" phx-click="open_search_overlay_click">
         <.icon name="hero-magnifying-glass" class="h-5 w-5" /><span>Search</span>

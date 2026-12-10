@@ -120,6 +120,13 @@ defmodule DialecticWeb.GraphAccessTest do
              )
 
       assert has_element?(view, "##{prefix}-workspace-bar-share")
+
+      assert has_element?(
+               view,
+               "##{prefix}-workspace-bar-views[aria-describedby='#{prefix}-workspace-bar-views-description'] ##{prefix}-workspace-bar-reader[aria-label='Document view']",
+               "Document"
+             )
+
       assert has_element?(view, "##{prefix}-workspace-bar-graph[aria-label='Grid view']", "Grid")
       refute has_element?(view, "##{prefix}-header [popovertarget]")
       refute has_element?(view, "##{prefix}-header #graph-help-button")
@@ -136,6 +143,8 @@ defmodule DialecticWeb.GraphAccessTest do
     assert has_element?(reader, "#reader-workspace-bar-reader[aria-current='page']")
     assert has_element?(grid, "#graph-workspace-bar-graph[aria-current='page']")
     refute has_element?(grid, "#graph-workspace-bar-outline-desktop")
+    refute has_element?(grid, "#graph-map-details")
+    assert has_element?(grid, "#graph-top-menu #grid-chat-toggle[aria-controls='chat-drawer']")
     assert has_element?(grid, "#graph-mobile-explore[aria-controls='side-drawer']")
     refute has_element?(grid, "#grid-tools-reading-style")
     assert has_element?(grid, "#reading-style-options #reader-style-screen")

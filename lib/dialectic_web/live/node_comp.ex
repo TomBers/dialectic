@@ -340,14 +340,14 @@ defmodule DialecticWeb.NodeComp do
                       Clear
                     </button>
                   </div>
-                  <% origin_meta? =
-                    GraphHelpers.origin_branching_disabled?(@node) && is_map(@graph_struct) %>
+                  <% starting_question? = GraphHelpers.origin_node?(@node) %>
                   <header
                     id={"node-title-header-#{@node.id}"}
                     class={[
                       "relative",
-                      if(origin_meta?,
-                        do: "mb-5 rounded-xl bg-slate-950 px-4 py-4 shadow-sm",
+                      if(starting_question?,
+                        do:
+                          "mb-5 rounded-xl border border-teal-200 border-l-4 border-l-teal-600 bg-teal-50 px-4 py-4 sm:px-5",
                         else: "mb-5 border-b border-stone-300 pb-5"
                       )
                     ]}
@@ -359,35 +359,37 @@ defmodule DialecticWeb.NodeComp do
                         noted? -> "Remove bookmark"
                         true -> "Bookmark this node"
                       end %>
-                    <div class="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <div class={[
+                      "flex flex-wrap items-center gap-x-2 gap-y-1",
+                      if(starting_question?, do: "mb-3", else: "mb-2")
+                    ]}>
                       <p
                         id={"node-title-type-#{@node.id}"}
                         class={[
                           "text-xs font-semibold",
-                          origin_meta? && "inline-flex items-center gap-2 text-teal-200",
-                          !origin_meta? && "rounded-full px-2.5 py-1",
-                          !origin_meta? && DialecticWeb.ColUtils.badge_class(@node.class)
+                          starting_question? && "inline-flex items-center gap-2 text-teal-900",
+                          !starting_question? && "rounded-full px-2.5 py-1",
+                          !starting_question? && DialecticWeb.ColUtils.badge_class(@node.class)
                         ]}
                       >
-                        <%= if !origin_meta? && ThinkingTools.key(@node.class) do %>
-                          <.tool_link tool={@node.class} new_tab>{DialecticWeb.ColUtils.node_type_label(
-                            @node.class
-                          )}</.tool_link>
-                        <% else %>
-                          <img
-                            :if={origin_meta?}
-                            src={~p"/images/favicon-32.png"}
-                            alt=""
-                            width="20"
-                            height="20"
-                          />
-                          {if(origin_meta?,
-                            do: "Starting question",
-                            else: DialecticWeb.ColUtils.node_type_label(@node.class)
-                          )}
+                        <%= cond do %>
+                          <% starting_question? -> %>
+                            <img
+                              src={~p"/images/favicon-32.png"}
+                              alt=""
+                              width="20"
+                              height="20"
+                            /> Starting question
+                          <% ThinkingTools.key(@node.class) -> %>
+                            <.tool_link tool={@node.class} new_tab>{DialecticWeb.ColUtils.node_type_label(
+                              @node.class
+                            )}</.tool_link>
+                          <% true -> %>
+                            {DialecticWeb.ColUtils.node_type_label(@node.class)}
                         <% end %>
                       </p>
                       <DialecticWeb.NodeReadingTools.node_actions
+                        :if={!starting_question?}
                         prefix="graph"
                         node_id={@node.id}
                         bookmarked?={noted?}
@@ -395,21 +397,13 @@ defmodule DialecticWeb.NodeComp do
                         highlight_count={length(@node_highlights)}
                         open?={@node_highlights_open}
                         toggle_target={@myself}
-                        dark={origin_meta?}
                         shortcut
                       />
                     </div>
-                    <DialecticWeb.NodeReadingTools.node_highlights
-                      prefix="graph"
-                      node_id={@node.id}
-                      graph_id={@graph_id}
-                      highlights={@node_highlights}
-                      open?={@node_highlights_open}
-                    />
                     <div class="min-w-0">
                       <h2 class={[
-                        "reader-heading reader-title break-words font-semibold leading-[1.15] tracking-tight",
-                        if(origin_meta?, do: "reader-title-origin text-white", else: "text-slate-950")
+                        "reader-heading reader-title break-words font-semibold leading-[1.15] tracking-tight text-slate-950",
+                        starting_question? && "reader-title-origin text-balance"
                       ]}>
                         <span
                           phx-hook="Markdown"
@@ -419,6 +413,14 @@ defmodule DialecticWeb.NodeComp do
                         ></span>
                       </h2>
                     </div>
+                    <DialecticWeb.NodeReadingTools.node_highlights
+                      :if={!starting_question?}
+                      prefix="graph"
+                      node_id={@node.id}
+                      graph_id={@graph_id}
+                      highlights={@node_highlights}
+                      open?={@node_highlights_open}
+                    />
                   </header>
                   <article
                     class="reader-prose prose prose-slate max-w-none w-full prose-headings:font-serif prose-headings:tracking-tight prose-a:break-words"
@@ -426,7 +428,7 @@ defmodule DialecticWeb.NodeComp do
                   >
                     <%!-- Client-side Markdown rendering via Markdown hook --%>
                     <p
-                      :if={origin_meta? && graph_tags(@graph_struct) != []}
+                      :if={starting_question? && graph_tags(@graph_struct) != []}
                       id={"origin-intro-subheading-#{@node.id}"}
                       class="not-prose mb-4 text-sm leading-6 text-slate-600"
                     >
@@ -437,7 +439,7 @@ defmodule DialecticWeb.NodeComp do
                     <div
                       class={[
                         "w-full pb-2",
-                        origin_meta? && "px-1 sm:px-2"
+                        starting_question? && "px-1 sm:px-2"
                       ]}
                       data-children={length(@node.children)}
                       id={"list-detector-" <> @node.id}
