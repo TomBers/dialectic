@@ -58,7 +58,7 @@ defmodule Dialectic.MixProject do
       {:postgrex, ">= 0.0.0"},
       {:phoenix_html, "~> 4.1"},
       {:phoenix_live_reload, "~> 1.7.0", only: :dev},
-      {:phoenix_live_view, "~> 1.2.15"},
+      {:phoenix_live_view, "~> 1.2.16"},
       {:floki, ">= 0.30.0", only: :test},
       {:lazy_html, "~> 0.1.13", only: :test},
       {:phoenix_live_dashboard, "~> 0.9.0"},
