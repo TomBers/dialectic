@@ -36,7 +36,7 @@ defmodule DialecticWeb.AmbassadorLiveTest do
     refute has_element?(view, "#userHeader")
   end
 
-  test "submitting interest sends it to Google Forms and displays confirmation", %{conn: conn} do
+  test "submitting interest posts to the stubbed form and displays confirmation", %{conn: conn} do
     {:ok, view, _html} = live(conn, ~p"/ambassadors")
 
     view
@@ -113,6 +113,7 @@ defmodule DialecticWeb.AmbassadorLiveTest do
                      }}
   end
 
+  @tag capture_log: true
   test "Google Form failure preserves the form and allows a retry", %{conn: conn} do
     Req.Test.stub(Ambassadors, fn conn -> Plug.Conn.resp(conn, 503, "Unavailable") end)
     {:ok, view, _html} = live(conn, ~p"/ambassadors")

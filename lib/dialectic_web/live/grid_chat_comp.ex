@@ -2,27 +2,29 @@ defmodule DialecticWeb.GridChatComp do
   @moduledoc false
   use DialecticWeb, :html
 
-  attr :graph_id, :any, required: true
+  attr :layout_target, :string, required: true
   attr :message_count, :integer, default: 0
 
   def grid_chat_toggle(assigns) do
     ~H"""
     <button
-      :if={@graph_id}
       id="grid-chat-toggle"
       type="button"
-      phx-click={JS.dispatch("toggle-panel", to: "#graph-layout", detail: %{id: "chat-drawer"})}
+      phx-click={JS.dispatch("toggle-panel", to: @layout_target, detail: %{id: "chat-drawer"})}
       data-panel-toggle="chat-drawer"
-      class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+      class="workspace-action"
       aria-controls="chat-drawer"
+      aria-expanded="false"
       aria-label={chat_toggle_label(@message_count)}
       title="Grid chat"
     >
-      <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
-      <span>Chat</span>
-      <span :if={@message_count > 0} aria-hidden="true" class="text-xs tabular-nums text-slate-600">
-        {@message_count}
+      <span class="inline-flex items-center gap-1" aria-hidden="true">
+        <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
+        <span :if={@message_count > 0} class="text-[10px] tabular-nums lg:text-xs">
+          {@message_count}
+        </span>
       </span>
+      <span class="workspace-action-label">Chat</span>
     </button>
     """
   end
@@ -33,23 +35,33 @@ defmodule DialecticWeb.GridChatComp do
   attr :chat_form, :any, required: true
   attr :presence_count, :integer, default: 0
   attr :current_user, :any, default: nil
+  attr :layout_target, :string, required: true
+  attr :position_class, :string, default: "absolute inset-y-0"
 
   def grid_chat_drawer(assigns) do
     ~H"""
     <div
       id="chat-drawer"
       data-right-drawer
-      class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-slate-200/90 bg-white opacity-0 shadow-[-28px_0_50px_-40px_rgba(15,23,42,0.42)] transform translate-x-full transition-all duration-300 ease-in-out"
+      role="region"
+      aria-labelledby="grid-chat-title"
+      class={[
+        "right-0 z-50 w-0 overflow-hidden border-l border-slate-200/90 bg-white opacity-0 shadow-[-28px_0_50px_-40px_rgba(15,23,42,0.42)] transform translate-x-full transition-all duration-300 ease-in-out",
+        @position_class
+      ]}
     >
       <div class="flex h-full min-h-0 flex-col">
         <div class="border-b border-slate-200/90 bg-white/92 px-4 py-3 backdrop-blur">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 class="text-lg font-semibold text-slate-950">Chat</h2>
-              <p class="text-xs text-slate-600">{viewer_count_label(@presence_count)}</p>
+              <h2 id="grid-chat-title" class="text-lg font-semibold text-slate-950">Chat</h2>
+              <p id="grid-chat-viewer-count" class="text-xs text-slate-600">
+                {viewer_count_label(@presence_count)}
+              </p>
             </div>
             <div class="flex shrink-0 items-center gap-1.5">
               <button
+                id="grid-chat-invite"
                 type="button"
                 phx-click="open_share_modal"
                 class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
@@ -60,9 +72,11 @@ defmodule DialecticWeb.GridChatComp do
                 <span>Invite</span>
               </button>
               <button
+                id="grid-chat-close"
+                data-panel-close
                 type="button"
                 phx-click={
-                  JS.dispatch("toggle-panel", to: "#graph-layout", detail: %{id: "chat-drawer"})
+                  JS.dispatch("toggle-panel", to: @layout_target, detail: %{id: "chat-drawer"})
                 }
                 class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800"
                 aria-label="Close viewer chat"

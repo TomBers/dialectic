@@ -1,6 +1,7 @@
 import Config
 
 config :dialectic, Oban, testing: :manual
+config :req, :default_options, adapter: Dialectic.Test.NoNetwork
 
 config :dialectic, Dialectic.Workers.VisibilityVerificationWorker,
   req_options: [plug: {Req.Test, Dialectic.Workers.VisibilityVerificationWorker}]
@@ -11,6 +12,7 @@ config :dialectic, :sitemap_page_size, 10
 
 # Mock LLM requests
 config :dialectic, :llm_req_options, plug: Dialectic.Test.LLMTestPlug
+config :dialectic, :llm_stream_client, Dialectic.Test.NoNetwork
 
 # Stub Google Forms HTTP calls in tests
 config :dialectic, Dialectic.Feedback, req_plug: {Req.Test, Dialectic.Feedback}

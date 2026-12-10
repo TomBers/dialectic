@@ -153,7 +153,7 @@ defmodule DialecticWeb.SharedComposerTest do
     refute has_element?(view, "#global-chat-form details #global-chat-form-guided-learning")
   end
 
-  test "guest bookmark label and tooltip explain the login requirement", %{
+  test "guest bookmark control describes the login requirement", %{
     conn: conn,
     graph: graph
   } do
@@ -161,9 +161,11 @@ defmodule DialecticWeb.SharedComposerTest do
 
     assert has_element?(
              view,
-             "#graph-bookmark-node-2[aria-label='Log in to bookmark'][title='Log in to bookmark']",
-             "Save for later"
+             "#graph-bookmark-node-2[aria-label='Save for later'][aria-describedby='graph-bookmark-description-2']",
+             "Save"
            )
+
+    assert has_element?(view, "#graph-bookmark-description-2", "Log in to bookmark")
   end
 
   for locked? <- [false, true] do
@@ -191,7 +193,7 @@ defmodule DialecticWeb.SharedComposerTest do
 
       assert has_element?(
                view,
-               "#{button}[aria-label='Bookmark this node'][title='Bookmark this node']"
+               "#{button}[aria-label='Save for later'][title='Bookmark this node']"
              )
 
       unless unquote(locked?) do
@@ -201,11 +203,11 @@ defmodule DialecticWeb.SharedComposerTest do
       end
 
       view |> element(button) |> render_click()
-      assert has_element?(view, "#{button}[aria-pressed='true']", "Saved")
+      assert has_element?(view, "#{button}[aria-pressed='true']")
 
       assert has_element?(
                view,
-               "#{button}[aria-label='Remove bookmark'][title='Remove bookmark']"
+               "#{button}[aria-label='Save for later'][title='Remove bookmark']"
              )
 
       assert has_element?(view, "#{button} .hero-bookmark-solid")
@@ -214,7 +216,7 @@ defmodule DialecticWeb.SharedComposerTest do
       refute_push_event(view, "scroll_to_top", %{})
 
       view |> element(button) |> render_click()
-      assert has_element?(view, "#{button}[aria-pressed='false']", "Save for later")
+      assert has_element?(view, "#{button}[aria-pressed='false']")
       assert Dialectic.DbActions.Notes.list_noted_node_ids(graph.title, user) == []
       refute_push_event(view, "scroll_to_top", %{})
 

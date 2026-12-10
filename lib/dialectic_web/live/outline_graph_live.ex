@@ -15,6 +15,7 @@ defmodule DialecticWeb.OutlineGraphLive do
   alias Dialectic.Linear.ThreadedConv
   alias DialecticWeb.ColUtils
   alias DialecticWeb.GraphHelpers
+  alias DialecticWeb.GridChat
   alias DialecticWeb.HighlightShare
   alias DialecticWeb.NodeSearch
   alias DialecticWeb.Utils.NodeTitleHelper
@@ -802,6 +803,7 @@ defmodule DialecticWeb.OutlineGraphLive do
       json_ld: json_ld,
       noindex: !indexable_graph?(graph_db)
     )
+    |> GridChat.mount(graph_db.title)
     |> schedule_pending_refresh()
   end
 

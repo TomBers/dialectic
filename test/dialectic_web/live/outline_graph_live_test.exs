@@ -394,7 +394,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     })
   end
 
-  test "reader distinguishes recorded source links from unsourced answers", %{conn: conn} do
+  test "reader shows source status only for answers with recorded source links", %{conn: conn} do
     data = sample_graph_data()
 
     nodes =
@@ -424,7 +424,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#reader-source-status-3", "not been independently verified")
     refute has_element?(view, "#reader-source-status-2")
     {:ok, other_view, _} = live(conn, ~p"/g/#{graph.slug}?node=5")
-    assert has_element?(other_view, "#reader-source-status-5[data-source-status='no_links']")
+    refute has_element?(other_view, "#reader-source-status-5")
   end
 
   test "follow-up action opens and focuses the existing answer composer", %{conn: conn} do

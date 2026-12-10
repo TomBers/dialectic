@@ -57,7 +57,7 @@ defmodule DialecticWeb.GraphLive do
   alias DialecticWeb.NodeSearch
 
   import DialecticWeb.GraphPresentation
-  import DialecticWeb.GridChatComp, only: [grid_chat_drawer: 1, grid_chat_toggle: 1]
+  import DialecticWeb.GridChatComp, only: [grid_chat_drawer: 1]
   import DialecticWeb.PresentationStageComp, only: [presentation_stage: 1]
 
   alias DialecticWeb.Utils.UserUtils
@@ -180,6 +180,7 @@ defmodule DialecticWeb.GraphLive do
           |> assign(token: params["token"])
           |> subscribe_to_topics(graph_title)
           |> assign_graph_data(graph_db, graph_struct, node, graph_title, user)
+          |> GridChat.mount(graph_title)
           |> handle_initial_highlight(initial_highlight_id)
 
         {:ok, assign(socket, mobile_inquiry?: params["focus"] == "ask"), layout: false}
@@ -199,26 +200,6 @@ defmodule DialecticWeb.GraphLive do
   end
 
   @impl true
-  def handle_event("send_grid_chat", %{"grid_chat" => %{"message" => message}}, socket) do
-    {:noreply, GridChat.send_message(socket, message)}
-  end
-
-  def handle_event("open_grid_chat", _params, socket) do
-    {:noreply, GridChat.open(socket)}
-  end
-
-  def handle_event("restore_grid_chat", %{"messages" => messages}, socket) do
-    {:noreply, GridChat.restore_history(socket, messages)}
-  end
-
-  def handle_event("sync_grid_chat_history", %{"messages" => messages}, socket) do
-    {:noreply, GridChat.sync_history(socket, messages)}
-  end
-
-  def handle_event("clear_grid_chat_history", _params, socket) do
-    {:noreply, GridChat.clear_history(socket)}
-  end
-
   def handle_event("save_reader_appearance", %{"style" => style}, socket)
       when style in ["book", "screen", "large_print", "compact"] do
     {:noreply, DialecticWeb.ReadingStyles.save_appearance(socket, %{"reading_style" => style})}
@@ -1794,18 +1775,6 @@ defmodule DialecticWeb.GraphLive do
 
   # Highlight PubSub (:created, :updated, :deleted) injected by GraphStreaming
 
-  def handle_info({DialecticWeb.Presence, {:join, presence}}, socket) do
-    {:noreply, GridChat.handle_presence_join(socket, presence)}
-  end
-
-  def handle_info({DialecticWeb.Presence, {:leave, presence}}, socket) do
-    {:noreply, GridChat.handle_presence_leave(socket, presence)}
-  end
-
-  def handle_info({:grid_chat_message, message}, socket) do
-    {:noreply, GridChat.insert_message(socket, message)}
-  end
-
   def handle_info({:graph_tags_updated, title, tags}, socket) do
     if socket.assigns.graph_id == title do
       graph_struct = Map.put(socket.assigns.graph_struct, :tags, tags)
@@ -2930,7 +2899,6 @@ defmodule DialecticWeb.GraphLive do
       combine_selected_nodes: [],
       graph_owner_name: nil
     )
-    |> assign(GridChat.default_assigns())
   end
 
   defp subscribe_to_topics(socket, graph_id) do
@@ -2942,13 +2910,10 @@ defmodule DialecticWeb.GraphLive do
       Phoenix.PubSub.subscribe(Dialectic.PubSub, graph_topic)
       Highlights.subscribe(graph_id)
 
-      socket = GridChat.subscribe(socket, graph_id)
-
       # Load highlights asynchronously after connection - doesn't block initial render
       highlights = Highlights.list_highlights_with_links(mudg_id: graph_id)
 
       socket
-      |> GridChat.init_streams(graph_id)
       |> assign(highlights: highlights)
       |> push_event("highlights_loaded", %{
         graph_id: graph_id,
@@ -2958,9 +2923,7 @@ defmodule DialecticWeb.GraphLive do
       # Load highlights even when not connected (e.g., during tests or initial render)
       highlights = Highlights.list_highlights_with_links(mudg_id: graph_id)
 
-      socket
-      |> GridChat.init_streams(graph_id)
-      |> assign(highlights: highlights)
+      assign(socket, highlights: highlights)
     end
   end
 

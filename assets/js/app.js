@@ -313,8 +313,17 @@ hooks.GraphLayout = {
     this._mobileOutlineCloseTimer = null;
     this._askFocusTimer = null;
     this._askFocusApplied = false;
+    const desktopGrid = window.matchMedia("(min-width: 768px)");
+    let wasDesktopGrid = desktopGrid.matches;
+
     this._handleMobileGraphResize = () => {
       this._redirectMobileGraphToReader();
+      if (this.el.id === "graph-layout" && wasDesktopGrid !== desktopGrid.matches) {
+        wasDesktopGrid = desktopGrid.matches;
+        const needsCanvasSpace = ["presentation-drawer", "combine-drawer"].includes(this.activePanelId);
+        const shouldOpen = (wasDesktopGrid || this.el.dataset.mobileInquiry === "true") && !needsCanvasSpace;
+        this._applySideDrawerState(shouldOpen, {dispatchResize: false});
+      }
       if (window.matchMedia("(min-width: 1024px)").matches) this._applyMobileOutlineState(false);
       this._syncExploreState();
       this._syncOutlineDetailForPanel(this.activePanelId);
@@ -322,7 +331,7 @@ hooks.GraphLayout = {
     const graphId = this.el.dataset.graphId;
     syncGraphAppearanceStorage(this.el.dataset);
 
-    this.sideDrawerOpen = window.matchMedia("(min-width: 768px)").matches || this.el.dataset.mobileInquiry === "true";
+    this.sideDrawerOpen = desktopGrid.matches || this.el.dataset.mobileInquiry === "true";
     this._applySideDrawerState(this.sideDrawerOpen, {dispatchResize: false});
     this._syncExploreState();
     this._redirectMobileGraphToReader();
@@ -517,7 +526,7 @@ hooks.GraphLayout = {
     });
 
     this.el.addEventListener("toggle-explore", () => {
-      if (this.el.id === "graph-layout") {
+      if (this.el.id === "graph-layout" && !desktopGrid.matches) {
         this._applySideDrawerState(!this.sideDrawerOpen);
       }
     });

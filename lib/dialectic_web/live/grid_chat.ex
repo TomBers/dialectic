@@ -4,12 +4,51 @@ defmodule DialecticWeb.GridChat do
   alias Dialectic.Accounts.User
   alias DialecticWeb.Presence
   alias Phoenix.PubSub
+  import Phoenix.Component, only: [assign: 2]
+  import Phoenix.LiveView, only: [attach_hook: 4, connected?: 1]
 
   @max_message_length 500
   @message_stream_limit -100
   @message_count_limit abs(@message_stream_limit)
 
-  def default_assigns do
+  def mount(socket, graph_id) do
+    socket = assign(socket, default_assigns())
+    if connected?(socket), do: subscribe(socket, graph_id)
+
+    socket
+    |> init_streams(graph_id)
+    |> attach_hook(:grid_chat_events, :handle_event, &handle_event/3)
+    |> attach_hook(:grid_chat_messages, :handle_info, &handle_info/2)
+  end
+
+  defp handle_event("send_grid_chat", %{"grid_chat" => %{"message" => message}}, socket),
+    do: {:halt, send_message(socket, message)}
+
+  defp handle_event("open_grid_chat", _params, socket), do: {:halt, open(socket)}
+
+  defp handle_event("restore_grid_chat", %{"messages" => messages}, socket),
+    do: {:halt, restore_history(socket, messages)}
+
+  defp handle_event("sync_grid_chat_history", %{"messages" => messages}, socket),
+    do: {:halt, sync_history(socket, messages)}
+
+  defp handle_event("clear_grid_chat_history", _params, socket),
+    do: {:halt, clear_history(socket)}
+
+  defp handle_event(_event, _params, socket), do: {:cont, socket}
+
+  defp handle_info({Presence, {:join, presence}}, socket),
+    do: {:halt, handle_presence_join(socket, presence)}
+
+  defp handle_info({Presence, {:leave, presence}}, socket),
+    do: {:halt, handle_presence_leave(socket, presence)}
+
+  defp handle_info({:grid_chat_message, message}, socket),
+    do: {:halt, insert_message(socket, message)}
+
+  defp handle_info(_message, socket), do: {:cont, socket}
+
+  defp default_assigns do
     %{
       presence_count: 0,
       chat_avatar_url: nil,
@@ -22,7 +61,7 @@ defmodule DialecticWeb.GridChat do
     }
   end
 
-  def empty_form, do: Phoenix.Component.to_form(%{}, as: :grid_chat)
+  defp empty_form, do: Phoenix.Component.to_form(%{}, as: :grid_chat)
 
   def topic(graph_id), do: "grid_chat:#{graph_id}"
 
@@ -31,7 +70,7 @@ defmodule DialecticWeb.GridChat do
     "grid-chat:v1:#{viewer}:#{URI.encode_www_form(graph_id)}"
   end
 
-  def subscribe(socket, graph_id) do
+  defp subscribe(socket, graph_id) do
     PubSub.subscribe(Dialectic.PubSub, topic(graph_id))
 
     presence_key = presence_key(socket)
@@ -44,13 +83,11 @@ defmodule DialecticWeb.GridChat do
     })
 
     Presence.subscribe()
-
-    socket
   end
 
-  def init_streams(socket, graph_id) do
+  defp init_streams(socket, graph_id) do
     presences =
-      if Phoenix.LiveView.connected?(socket) do
+      if connected?(socket) do
         list_online_presences(graph_id)
       else
         []
@@ -62,7 +99,7 @@ defmodule DialecticWeb.GridChat do
     |> Phoenix.Component.assign(:presence_count, length(presences))
   end
 
-  def send_message(socket, message) do
+  defp send_message(socket, message) do
     message = normalize_message(message)
     socket = Phoenix.Component.assign(socket, :chat_form, empty_form())
 
@@ -79,14 +116,14 @@ defmodule DialecticWeb.GridChat do
     end
   end
 
-  def open(socket) do
+  defp open(socket) do
     socket
     |> maybe_load_avatar()
     |> update_presence_avatar()
     |> refresh_presences()
   end
 
-  def handle_presence_join(socket, presence) do
+  defp handle_presence_join(socket, presence) do
     if connected_to_graph?(presence, socket.assigns.graph_id) do
       refresh_presences(socket)
     else
@@ -94,9 +131,9 @@ defmodule DialecticWeb.GridChat do
     end
   end
 
-  def handle_presence_leave(socket, _presence), do: refresh_presences(socket)
+  defp handle_presence_leave(socket, _presence), do: refresh_presences(socket)
 
-  def insert_message(socket, message) do
+  defp insert_message(socket, message) do
     if message.id in socket.assigns.chat_message_ids do
       socket
     else
@@ -115,10 +152,10 @@ defmodule DialecticWeb.GridChat do
     end
   end
 
-  def restore_history(%{assigns: %{chat_history_restored?: true}} = socket, _messages),
+  defp restore_history(%{assigns: %{chat_history_restored?: true}} = socket, _messages),
     do: socket
 
-  def restore_history(socket, messages) when is_list(messages) do
+  defp restore_history(socket, messages) when is_list(messages) do
     messages =
       messages
       |> Enum.take(-@message_count_limit)
@@ -142,9 +179,9 @@ defmodule DialecticWeb.GridChat do
     |> Phoenix.Component.assign(:chat_history_restored?, true)
   end
 
-  def restore_history(socket, _messages), do: socket
+  defp restore_history(socket, _messages), do: socket
 
-  def sync_history(socket, messages) when is_list(messages) do
+  defp sync_history(socket, messages) when is_list(messages) do
     socket
     |> Phoenix.LiveView.stream(:chat_messages, [], reset: true)
     |> assign_message_ids([])
@@ -152,9 +189,9 @@ defmodule DialecticWeb.GridChat do
     |> restore_history(messages)
   end
 
-  def sync_history(socket, _messages), do: socket
+  defp sync_history(socket, _messages), do: socket
 
-  def clear_history(socket) do
+  defp clear_history(socket) do
     socket
     |> Phoenix.LiveView.stream(:chat_messages, [], reset: true)
     |> assign_message_ids([])
@@ -258,7 +295,7 @@ defmodule DialecticWeb.GridChat do
 
   defp update_presence_avatar(%{assigns: %{chat_avatar_url: avatar_url}} = socket)
        when is_binary(avatar_url) and avatar_url != "" do
-    if Phoenix.LiveView.connected?(socket) do
+    if connected?(socket) do
       presence_key = presence_key(socket)
 
       _ =

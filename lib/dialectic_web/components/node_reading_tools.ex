@@ -9,7 +9,6 @@ defmodule DialecticWeb.NodeReadingTools do
   attr :highlight_count, :integer, required: true
   attr :open?, :boolean, required: true
   attr :toggle_target, :any, default: nil
-  attr :dark, :boolean, default: false
   attr :bookmark_description, :string, default: nil
   attr :shortcut, :boolean, default: false
 
@@ -21,7 +20,7 @@ defmodule DialecticWeb.NodeReadingTools do
             do: "reader-reading-tools-#{assigns.node_id}",
             else: "graph-node-actions-#{assigns.node_id}"
           ),
-        bookmark_label:
+        bookmark_title:
           assigns.bookmark_description ||
             if(assigns.bookmarked?, do: "Remove bookmark", else: "Save for later")
       )
@@ -30,9 +29,8 @@ defmodule DialecticWeb.NodeReadingTools do
     <div
       id={@actions_id}
       role="group"
-      aria-label="Node actions"
+      aria-label="Reading tools"
       class="node-reading-actions"
-      data-tone={if(@dark, do: "dark")}
     >
       <button
         id={"#{@prefix}-bookmark-node-#{@node_id}"}
@@ -41,16 +39,24 @@ defmodule DialecticWeb.NodeReadingTools do
         phx-value-node={@node_id}
         data-reader-shortcut={if(@shortcut, do: "b")}
         aria-keyshortcuts={if(@shortcut, do: "Alt+Shift+B")}
-        aria-label={@bookmark_label}
+        aria-label="Save for later"
+        aria-describedby={
+          if(@bookmark_description, do: "#{@prefix}-bookmark-description-#{@node_id}")
+        }
         aria-pressed={to_string(@bookmarked?)}
-        title={@bookmark_label}
+        title={@bookmark_title}
         class="node-menu-action node-save-action"
       >
-        <.icon
-          name={if(@bookmarked?, do: "hero-bookmark-solid", else: "hero-bookmark")}
-          class="h-4 w-4 shrink-0"
-        />
-        <span>{if(@bookmarked?, do: "Saved", else: "Save for later")}</span>
+        <span aria-hidden="true" class="inline-flex">
+          <.icon
+            name={if(@bookmarked?, do: "hero-bookmark-solid", else: "hero-bookmark")}
+            class="h-3.5 w-3.5"
+          />
+        </span>
+        <span>Save</span>
+        <span :if={@bookmark_description} id={"#{@prefix}-bookmark-description-#{@node_id}"} hidden>
+          {@bookmark_description}
+        </span>
       </button>
       <button
         id={"#{@prefix}-node-#{@node_id}-highlights"}
@@ -60,15 +66,14 @@ defmodule DialecticWeb.NodeReadingTools do
         phx-target={@toggle_target}
         aria-expanded={to_string(@open?)}
         aria-controls={"#{@prefix}-node-#{@node_id}-highlight-list"}
-        aria-label={"#{if(@open?, do: "Hide", else: "Show")} #{@highlight_count} highlights"}
+        aria-label={"Highlights (#{@highlight_count})"}
         class="node-menu-action node-highlights-action"
       >
-        <.icon name="hero-pencil" class="h-4 w-4 shrink-0" /> Highlights
-        <span class="node-highlight-count">{@highlight_count}</span>
-        <span class={["inline-flex transition-transform", @open? && "rotate-180"]}><.icon
-          name="hero-chevron-down"
-          class="h-3 w-3"
-        /></span>
+        <span aria-hidden="true" class="inline-flex">
+          <.icon name="hero-pencil" class="h-3.5 w-3.5" />
+        </span>
+        <span>Highlights</span>
+        <span aria-hidden="true" class="tabular-nums opacity-80">{@highlight_count}</span>
       </button>
     </div>
     """

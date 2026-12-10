@@ -9,7 +9,8 @@ defmodule DialecticWeb.SourceStatus do
     count = length(Dialectic.LLM.Grounding.sources(Map.get(assigns.node, :grounding_metadata)))
 
     visible? =
-      Map.get(assigns.node, :class) not in ["origin", "question", "user", "learning_plan"] and
+      count > 0 and
+        Map.get(assigns.node, :class) not in ["origin", "question", "user", "learning_plan"] and
         String.trim(Map.get(assigns.node, :content) || "") != ""
 
     assigns = assign(assigns, count: count, visible?: visible?)
@@ -18,15 +19,11 @@ defmodule DialecticWeb.SourceStatus do
     <p
       :if={@visible?}
       id={@id}
-      data-source-status={if @count > 0, do: "links_returned", else: "no_links"}
+      data-source-status="links_returned"
       class="mt-3 text-xs leading-5 text-slate-600"
     >
-      <%= if @count > 0 do %>
-        <strong>{@count} source {if @count == 1, do: "link", else: "links"} returned.</strong>
-        Claims have not been independently verified.
-      <% else %>
-        <strong>No source links recorded for this answer.</strong>
-      <% end %>
+      <strong>{@count} source {if @count == 1, do: "link", else: "links"} returned.</strong>
+      Claims have not been independently verified.
     </p>
     """
   end

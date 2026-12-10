@@ -34,6 +34,7 @@
       following_graph?={@following_graph?}
       highlights_count={length(@visible_highlights)}
       return_context={@grid_return}
+      chat_message_count={@chat_message_count}
     />
 
     <div id="reader-new-thoughts-status" aria-live="polite" aria-atomic="true" class="shrink-0">
@@ -621,6 +622,17 @@
           </div>
         <% end %>
       </section>
+
+      <DialecticWeb.GridChatComp.grid_chat_drawer
+        layout_target="#outline-layout"
+        position_class="fixed bottom-0 top-10 lg:absolute lg:top-0"
+        graph_id={@graph_id}
+        presences={@streams.presences}
+        messages={@streams.chat_messages}
+        chat_form={@chat_form}
+        presence_count={@presence_count}
+        current_user={@current_user}
+      />
 
       <DialecticWeb.WorkspaceBarComp.tools_drawer
         id="grid-history-panel"

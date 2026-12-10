@@ -9,8 +9,12 @@ defmodule Dialectic.Application do
   def start(_type, _args) do
     require Logger
 
+    production_server? =
+      Application.fetch_env!(:dialectic, :env) == :prod and
+        Application.get_env(:dialectic, DialecticWeb.Endpoint, [])[:server] == true
+
     # Validate required API keys at startup (non-fatal)
-    validate_api_keys()
+    validate_api_keys(production_server?)
 
     # Map GOOGLE_API_KEY to :google_api_key for ReqLLM
     if key = System.get_env("GOOGLE_API_KEY") do
@@ -25,22 +29,7 @@ defmodule Dialectic.Application do
       DialecticWeb.Telemetry,
       {Phoenix.PubSub, name: Dialectic.PubSub},
       {Task.Supervisor, name: Dialectic.TaskSupervisor},
-      # Start the Finch HTTP client with optimized connection pools
-      # HTTP/2 pool for Gemini API reduces connection setup latency (TLS handshake, etc.)
-      {Finch,
-       name: Dialectic.Finch,
-       pools: %{
-         # HTTP/2 connection pool for Google Gemini API - keeps connections warm
-         "https://generativelanguage.googleapis.com" => [
-           protocols: [:http2],
-           count: 2,
-           conn_opts: [
-             transport_opts: [timeout: 30_000]
-           ]
-         ],
-         # Default pool for other requests (emails, etc.)
-         :default => [size: 10]
-       }},
+      {Finch, name: Dialectic.Finch, pools: finch_pools(production_server?)},
       DialecticWeb.Presence,
       {Dialectic.Responses.ModeServer, []},
       {DynamicSupervisor, name: GraphSupervisor},
@@ -57,13 +46,8 @@ defmodule Dialectic.Application do
     opts = [strategy: :one_for_one, name: Dialectic.Supervisor]
     result = Supervisor.start_link(children, opts)
 
-    # Warm up database connections after startup without blocking application start
-    # Use spawn instead of TaskSupervisor to avoid race condition during startup
-    spawn(fn -> warm_up_database() end)
-
-    # Warm up HTTP/2 connections to LLM providers only in server/production mode
-    # to avoid outbound network side effects in development and test environments
-    if System.get_env("PHX_SERVER") do
+    if production_server? and match?({:ok, _pid}, result) do
+      spawn(fn -> warm_up_database() end)
       spawn(fn -> warm_up_llm_connections() end)
     end
 
@@ -78,12 +62,23 @@ defmodule Dialectic.Application do
     :ok
   end
 
-  defp validate_api_keys do
+  defp finch_pools(false), do: %{default: [size: 10]}
+
+  defp finch_pools(true) do
+    %{
+      :default => [size: 10],
+      "https://generativelanguage.googleapis.com" => [
+        protocols: [:http2],
+        count: 2,
+        conn_opts: [transport_opts: [timeout: 30_000]]
+      ]
+    }
+  end
+
+  defp validate_api_keys(production_server?) do
     require Logger
 
-    # Only validate in production to avoid breaking dev/test environments
-    # In production (Fly.io), PHX_SERVER is always set
-    if System.get_env("PHX_SERVER") do
+    if production_server? do
       Logger.info("Running in production mode - validating API keys")
 
       validate_key("GOOGLE_API_KEY", "Google/Gemini")
@@ -124,29 +119,25 @@ defmodule Dialectic.Application do
   end
 
   defp warm_up_database do
-    # Only warm up in production to prevent connection issues on Fly.io
-    # In production (Fly.io), PHX_SERVER is always set
-    if System.get_env("PHX_SERVER") do
-      require Logger
+    require Logger
 
-      try do
-        # Give the repo a moment to fully initialize
-        Process.sleep(100)
+    try do
+      # Give the repo a moment to fully initialize
+      Process.sleep(100)
 
-        case Ecto.Adapters.SQL.query(Dialectic.Repo, "SELECT 1", []) do
-          {:ok, _} ->
-            Logger.info("Database warmup completed successfully")
-            :ok
+      case Ecto.Adapters.SQL.query(Dialectic.Repo, "SELECT 1", []) do
+        {:ok, _} ->
+          Logger.info("Database warmup completed successfully")
+          :ok
 
-          {:error, error} ->
-            Logger.warning("Database warmup failed: #{inspect(error)}")
-            :ok
-        end
-      rescue
-        error ->
-          Logger.warning("Database warmup error: #{inspect(error)}")
+        {:error, error} ->
+          Logger.warning("Database warmup failed: #{inspect(error)}")
           :ok
       end
+    rescue
+      error ->
+        Logger.warning("Database warmup error: #{inspect(error)}")
+        :ok
     end
   end
 
@@ -175,7 +166,7 @@ defmodule Dialectic.Application do
           {"x-goog-api-key", api_key}
         ]
 
-        case Finch.build(:get, url, headers) |> Finch.request(Dialectic.Finch) do
+        case Req.get(url, headers: headers, finch: Dialectic.Finch, redirect: false, retry: false) do
           {:ok, %{status: status}} when status in 200..299 ->
             Logger.info("✓ Gemini HTTP/2 connection warmed up successfully")
 
