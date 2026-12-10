@@ -6,54 +6,25 @@ defmodule DialecticWeb.UserRegistrationLive do
 
   def render(assigns) do
     ~H"""
-    <main id="registration-page" class="bg-[#f4f1e9] px-5 py-10 sm:px-8 sm:py-16">
-      <div class="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-stone-300 bg-white shadow-xl lg:grid-cols-[0.9fr_1.1fr]">
-        <aside class="hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div>
-            <.link navigate={~p"/"} class="inline-flex items-center gap-3">
-              <img src={~p"/images/brandmark.svg"} alt="" class="h-10 w-10" />
-              <span class="text-lg font-semibold">RationalGrid</span>
-            </.link>
-            <p class="mt-12 text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">
-              Keep the path visible
-            </p>
-            <h2 class="mt-3 font-serif text-4xl font-semibold leading-tight">
-              Turn a question into reasoning you can return to.
-            </h2>
-            <ul class="mt-7 space-y-4 text-sm leading-6 text-slate-300">
-              <li class="flex gap-3">
-                <.icon name="hero-check" class="mt-1 h-4 w-4 shrink-0 text-teal-300" />
-                Save and revisit your grids.
-              </li>
-              <li class="flex gap-3">
-                <.icon name="hero-check" class="mt-1 h-4 w-4 shrink-0 text-teal-300" />
-                Unlock expanded and in-depth answers.
-              </li>
-              <li class="flex gap-3">
-                <.icon name="hero-check" class="mt-1 h-4 w-4 shrink-0 text-teal-300" />
-                Control who can view or edit your work.
-              </li>
-            </ul>
-          </div>
-          <p class="mt-12 text-sm text-slate-400">Free to use and not-for-profit.</p>
-        </aside>
-
-        <section class="px-6 py-8 sm:px-10 sm:py-12">
+    <Layouts.app flash={@flash}>
+      <div id="registration-page" class="bg-[#f4f1e9] px-5 py-8 sm:px-8 sm:py-12">
+        <section class="mx-auto max-w-lg rounded-lg border border-stone-300 bg-white px-5 py-7 sm:px-8 sm:py-9">
           <.link
             id="registration-home-link"
             navigate={~p"/"}
-            class="mb-8 inline-flex items-center gap-3 lg:hidden"
+            class="mb-5 inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
-            <img src={~p"/images/brandmark.svg"} alt="" class="h-9 w-9" />
+            <img src={~p"/images/brandmark.svg"} alt="" width="28" height="28" class="h-7 w-7" />
             <span class="font-semibold text-slate-950">RationalGrid</span>
           </.link>
-          <div class="border-b border-stone-200 pb-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-teal-800">
-              Start for free
-            </p>
-            <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-950">
-              Create your RationalGrid account
+          <div class="border-b border-stone-200 pb-5">
+            <h1 class="text-3xl font-semibold tracking-tight text-slate-950">
+              Create an account
             </h1>
+
+            <p id="registration-benefits" class="mt-2 text-sm text-slate-600">
+              Free account. No payment details.
+            </p>
 
             <p class="mt-1 text-sm text-zinc-600">
               Already registered?
@@ -67,16 +38,7 @@ defmodule DialecticWeb.UserRegistrationLive do
             </p>
           </div>
 
-          <div class="pt-7">
-            <div
-              id="registration-benefits"
-              class="mb-6 rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-sm text-teal-950 lg:hidden"
-            >
-              <p class="font-semibold">Free account. No payment details.</p>
-              <p class="mt-1 leading-6">
-                Save and return to your grids, unlock deeper answers, and control who can view or edit them.
-              </p>
-            </div>
+          <div class="pt-5">
             <.simple_form
               for={@form}
               id="registration_form"
@@ -89,13 +51,14 @@ defmodule DialecticWeb.UserRegistrationLive do
               data-analytics-location="registration_page"
             >
               <.error :if={@check_errors}>
-                Oops, something went wrong! Please check the errors below.
+                Check the fields below and try again.
               </.error>
 
               <.input
                 field={@form[:email]}
                 type="email"
                 label="Email"
+                autocomplete="email"
                 required
                 class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6"
               />
@@ -105,6 +68,7 @@ defmodule DialecticWeb.UserRegistrationLive do
                   field={@form[:password]}
                   type="password"
                   label="Password"
+                  autocomplete="new-password"
                   required
                   class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6 pr-10"
                 />
@@ -113,7 +77,7 @@ defmodule DialecticWeb.UserRegistrationLive do
                   id="register-password-toggle"
                   phx-hook="PasswordToggle"
                   phx-update="ignore"
-                  class="absolute right-3 top-[2.35rem] text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
+                  class="absolute right-3 top-[2.35rem] text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
                   aria-label="Show password"
                   aria-pressed="false"
                 >
@@ -177,7 +141,7 @@ defmodule DialecticWeb.UserRegistrationLive do
           </div>
         </section>
       </div>
-    </main>
+    </Layouts.app>
     """
   end
 
@@ -189,7 +153,7 @@ defmodule DialecticWeb.UserRegistrationLive do
       |> assign(trigger_submit: false, check_errors: false)
       |> assign_form(changeset)
 
-    {:ok, socket, temporary_assigns: [form: nil]}
+    {:ok, socket, layout: false, temporary_assigns: [form: nil]}
   end
 
   def handle_event("save", %{"user" => user_params}, socket) do

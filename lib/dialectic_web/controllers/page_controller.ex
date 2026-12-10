@@ -174,9 +174,9 @@ defmodule DialecticWeb.PageController do
 
   def ai_exploration(conn, _params) do
     render(conn, :ai_exploration,
-      page_title: "AI for Topic Exploration",
+      page_title: "FAQs and AI for Topic Exploration",
       page_description:
-        "Use AI to find questions and compare views. Learn where it helps, where it can go wrong, and how RationalGrid keeps people in control."
+        "Find answers about RationalGrid's thinking tools, sources, My Learning, grid privacy and exports, and learn how to use AI to explore a topic."
     )
   end
 end

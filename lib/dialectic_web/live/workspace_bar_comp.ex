@@ -7,9 +7,9 @@ defmodule DialecticWeb.WorkspaceBarComp do
   def contribution_sign_in(assigns) do
     ~H"""
     <section id={@id} class="rounded-xl border border-stone-300 bg-[#f4f1e9] p-4">
-      <h3 class="text-sm font-semibold text-slate-950">Continue your thinking</h3>
+      <h2 class="text-base font-semibold text-slate-950">Log in to contribute</h2>
       <p class="mt-1 text-sm leading-6 text-slate-700">
-        Anyone can read this grid. Sign in to ask questions, post thoughts and use the thinking tools.
+        Ask a follow-up, add a thought or use the thinking tools.
       </p>
       <div class="mt-3 flex flex-wrap items-center gap-4">
         <.link
@@ -21,7 +21,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
           id={@id <> "-login"}
           href={~p"/users/log_in"}
           class="inline-flex min-h-11 items-center text-sm font-semibold text-teal-800 underline underline-offset-4"
-        >Sign in</.link>
+        >Log in</.link>
       </div>
     </section>
     """
@@ -51,6 +51,16 @@ defmodule DialecticWeb.WorkspaceBarComp do
     <header id={@prefix <> "-header"} class="workspace-header">
       <h1 id={@prefix <> "-title"} class="sr-only">{@graph_struct.title}</h1>
       <nav id={@prefix <> "-top-menu"} aria-label="Grid actions" class="workspace-menu">
+        <.link
+          id={@prefix <> "-header-close-link"}
+          navigate={@return_context.path}
+          title={"Back to #{@return_context.label}"}
+          aria-label={"Back to #{@return_context.label}"}
+          class="workspace-action workspace-icon-action"
+        >
+          <.icon name="hero-arrow-left" class="h-4 w-4" />
+          <span class="sr-only">Back to {@return_context.label}</span>
+        </.link>
         <.workspace_bar
           id={@prefix <> "-workspace-bar"}
           mode={@mode}
@@ -63,6 +73,19 @@ defmodule DialecticWeb.WorkspaceBarComp do
           show_share={false}
           compact
         />
+        <button
+          :if={@mode == :reader && @node_id}
+          id="reader-tablet-outline"
+          type="button"
+          phx-click={JS.dispatch("toggle-mobile-outline", to: @layout_target)}
+          class="workspace-action hidden sm:inline-flex lg:hidden"
+          data-explore-toggle
+          aria-controls="outline-mobile-nav-panel"
+          aria-expanded="false"
+        >
+          <.icon name="hero-bars-3-bottom-left" class="h-4 w-4" />
+          <span data-explore-label>Show outline</span>
+        </button>
         <div class="workspace-context-actions">
           <.grid_history_button id={@prefix <> "-grid-history"} layout_target={@layout_target} />
           <button
@@ -89,16 +112,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
             <.icon name="hero-ellipsis-horizontal" class="h-5 w-5" /><span>More</span>
           </button>
         </div>
-        <.link
-          id={@prefix <> "-header-close-link"}
-          navigate={@return_context.path}
-          title={"Close grid and return to #{@return_context.label}"}
-          aria-label={"Close grid and return to #{@return_context.label}"}
-          class="workspace-action workspace-icon-action"
-        >
-          <.icon name="hero-x-mark" class="h-5 w-5" />
-          <span class="sr-only">Close grid and return to {@return_context.label}</span>
-        </.link>
       </nav>
     </header>
     """
@@ -214,13 +227,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
 
     ~H"""
     <div id={@id} class={bar_classes(@compact)}>
-      <div class="sr-only">Workspace actions</div>
-
       <div class={segment_classes(@compact)} role="group" aria-label="Choose grid view">
-        <div class="sr-only">Switch between read and grid views</div>
-        <div class="sr-only">Current view</div>
-        <div class="sr-only">{if @mode == :reader, do: "Read", else: "Grid"}</div>
-
         <div class="inline-flex items-center gap-1">
           <.link
             id={"#{@id}-reader"}
@@ -246,7 +253,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             title="Explore the grid"
             aria-label="Grid view"
           >
-            <img src={~p"/images/favicon-32.png"} alt="" class="h-4 w-4" />
+            <img src={~p"/images/favicon-32.png"} alt="" width="16" height="16" class="h-4 w-4" />
             <span class={mode_label_classes(@compact)}>Grid</span>
           </.link>
         </div>
@@ -422,16 +429,9 @@ defmodule DialecticWeb.WorkspaceBarComp do
         data-answer-level-toggle
         aria-controls={@id <> "-options"}
         aria-expanded="false"
-        aria-label={"Change AI answer level. Current level: #{answer_level_label(@level)}"}
-        class="inline-flex min-h-11 items-center gap-1 rounded-md px-2 text-[11px] font-normal text-slate-600 hover:bg-stone-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+        class="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-slate-700 hover:bg-stone-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
       >
-        <span
-          :for={level <- @levels}
-          data-answer-level-icon={level.mode}
-          hidden={level.mode != @level}
-          class="shrink-0"
-          aria-hidden="true"
-        ><.icon name={level.icon} class="h-3.5 w-3.5" /></span>
+        <span>Answer level:</span>
         <span data-answer-level-label>{answer_level_label(@level)}</span>
         <.icon name="hero-chevron-down" class="h-3 w-3" />
       </button>
@@ -473,7 +473,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
               <span
                 :if={!@current_user && level.mode != "high_school"}
                 class="answer-level-description block text-xs text-slate-600"
-              >Sign in to use</span>
+              >Log in to use</span>
             </span>
             <span data-answer-level-check hidden={level.mode != @level} aria-hidden="true"><.icon
               name="hero-check"
@@ -737,8 +737,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
     "hidden rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline-flex"
   end
 
-  defp search_button_label(:reader), do: "Search topics"
-  defp search_button_label(:graph), do: "Search this grid"
+  defp search_button_label(mode) when mode in [:reader, :graph], do: "Search this grid"
   defp search_button_label(_mode), do: "Search"
 
   defp share_button_label(:reader), do: "Share this reader view"

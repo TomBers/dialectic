@@ -3,42 +3,19 @@ defmodule DialecticWeb.UserLoginLive do
 
   def render(assigns) do
     ~H"""
-    <main id="login-page" class="bg-[#f4f1e9] px-5 py-10 sm:px-8 sm:py-16">
-      <div class="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-stone-300 bg-white shadow-xl lg:grid-cols-[0.9fr_1.1fr]">
-        <aside class="hidden bg-slate-950 p-10 text-white lg:flex lg:flex-col lg:justify-between">
-          <div>
-            <.link navigate={~p"/"} class="inline-flex items-center gap-3">
-              <img src={~p"/images/brandmark.svg"} alt="" class="h-10 w-10" />
-              <span class="text-lg font-semibold">RationalGrid</span>
-            </.link>
-            <p class="mt-12 text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">
-              Return to your reasoning
-            </p>
-            <h2 class="mt-3 font-serif text-4xl font-semibold leading-tight">
-              Pick up the thread where you left it.
-            </h2>
-            <p class="mt-5 leading-7 text-slate-300">
-              Revisit saved grids, develop competing explanations, and keep claims connected to
-              their sources.
-            </p>
-          </div>
-          <p class="mt-12 text-sm text-slate-400">Free to use and not-for-profit.</p>
-        </aside>
-
-        <section class="px-6 py-8 sm:px-10 sm:py-12">
+    <Layouts.app flash={@flash}>
+      <div id="login-page" class="bg-[#f4f1e9] px-5 py-8 sm:px-8 sm:py-12">
+        <section class="mx-auto max-w-lg rounded-lg border border-stone-300 bg-white px-5 py-7 sm:px-8 sm:py-9">
           <.link
             id="login-home-link"
             navigate={~p"/"}
-            class="mb-8 inline-flex items-center gap-3 lg:hidden"
+            class="mb-5 inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
-            <img src={~p"/images/brandmark.svg"} alt="" class="h-9 w-9" />
+            <img src={~p"/images/brandmark.svg"} alt="" width="28" height="28" class="h-7 w-7" />
             <span class="font-semibold text-slate-950">RationalGrid</span>
           </.link>
-          <div class="border-b border-stone-200 pb-6">
-            <p class="text-xs font-semibold uppercase tracking-[0.18em] text-teal-800">
-              Welcome back
-            </p>
-            <h1 class="mt-2 font-serif text-3xl font-semibold tracking-tight text-slate-950">
+          <div class="border-b border-stone-200 pb-5">
+            <h1 class="text-3xl font-semibold tracking-tight text-slate-950">
               Log in to RationalGrid
             </h1>
 
@@ -54,7 +31,7 @@ defmodule DialecticWeb.UserLoginLive do
             </p>
           </div>
 
-          <div class="pt-7">
+          <div class="pt-5">
             <.simple_form
               for={@form}
               id="login_form"
@@ -67,6 +44,7 @@ defmodule DialecticWeb.UserLoginLive do
                 field={@form[:email]}
                 type="email"
                 label="Email"
+                autocomplete="username"
                 required
                 class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6"
               />
@@ -76,6 +54,7 @@ defmodule DialecticWeb.UserLoginLive do
                   field={@form[:password]}
                   type="password"
                   label="Password"
+                  autocomplete="current-password"
                   required
                   class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6 pr-10"
                 />
@@ -84,7 +63,7 @@ defmodule DialecticWeb.UserLoginLive do
                   id="login-password-toggle"
                   phx-hook="PasswordToggle"
                   phx-update="ignore"
-                  class="absolute right-3 top-[2.35rem] text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
+                  class="absolute right-3 top-[2.35rem] text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
                   aria-label="Show password"
                   aria-pressed="false"
                 >
@@ -174,13 +153,13 @@ defmodule DialecticWeb.UserLoginLive do
           </div>
         </section>
       </div>
-    </main>
+    </Layouts.app>
     """
   end
 
   def mount(_params, _session, socket) do
     email = Phoenix.Flash.get(socket.assigns.flash, :email)
     form = to_form(%{"email" => email, "remember_me" => "true"}, as: "user")
-    {:ok, assign(socket, form: form), temporary_assigns: [form: form]}
+    {:ok, assign(socket, form: form), layout: false, temporary_assigns: [form: form]}
   end
 end

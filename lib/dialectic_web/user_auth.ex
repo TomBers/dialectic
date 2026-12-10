@@ -13,6 +13,11 @@ defmodule DialecticWeb.UserAuth do
   @remember_me_cookie "_dialectic_web_user_remember_me"
   @remember_me_options [sign: true, max_age: @max_age, same_site: "Lax"]
 
+  def start_grid_path(current_user) do
+    path = ~p"/my/learning?new=true"
+    if current_user, do: path, else: ~p"/users/register?#{%{return_to: path}}"
+  end
+
   @doc """
   Logs the user in.
 

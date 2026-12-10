@@ -2,8 +2,6 @@ defmodule DialecticWeb.InquiryActionsComp do
   use DialecticWeb, :live_component
   import DialecticWeb.KeyboardComponents
 
-  alias DialecticWeb.ColUtils
-
   @impl true
   def update(assigns, socket) do
     {:ok,
@@ -33,7 +31,11 @@ defmodule DialecticWeb.InquiryActionsComp do
 
   @impl true
   def render(assigns) do
-    assigns = assign(assigns, :critical_tool_sections, ThinkingTools.action_sections())
+    assigns =
+      assign(assigns,
+        critical_tool_sections: ThinkingTools.action_sections(),
+        toolbar_actions: ThinkingTools.toolbar_actions()
+      )
 
     ~H"""
     <div id={"#{@id}-content"} class="min-w-0">
@@ -84,9 +86,7 @@ defmodule DialecticWeb.InquiryActionsComp do
               <%= if @context == :selection do %>
                 <.tool_button
                   id={"selection-action-explain-#{@owner_id}"}
-                  icon="hero-question-mark-circle"
-                  label="Explain"
-                  tone="explain"
+                  {@toolbar_actions["explain"]}
                   shortcut="e"
                   selection_action="explain"
                   disable_if_links="explain"
@@ -113,10 +113,8 @@ defmodule DialecticWeb.InquiryActionsComp do
                 <.tool_button
                   :if={@context == :answer}
                   id={"selection-action-explain-#{@owner_id}"}
-                  icon="hero-question-mark-circle"
-                  label="Explain"
+                  {@toolbar_actions["explain"]}
                   description="Make this idea easier to understand."
-                  tone="explain"
                   shortcut="e"
                   selection_action="explain"
                   disable_if_links="explain"
@@ -125,10 +123,8 @@ defmodule DialecticWeb.InquiryActionsComp do
                 />
                 <.tool_button
                   id={action_id(assigns, "pros-cons")}
-                  icon="hero-scale"
-                  label="Pro | Con"
+                  {@toolbar_actions["pros_cons"]}
                   description="Weigh supporting and opposing arguments."
-                  tone="pros_cons"
                   shortcut="a"
                   selection_action="pros_cons"
                   disable_if_links="pro,con"
@@ -137,10 +133,8 @@ defmodule DialecticWeb.InquiryActionsComp do
                 />
                 <.tool_button
                   id={action_id(assigns, "related")}
-                  icon="hero-light-bulb"
-                  label="Related ideas"
+                  {@toolbar_actions["related_ideas"]}
                   description="Find connections worth exploring."
-                  tone="ideas"
                   shortcut="r"
                   selection_action="related_ideas"
                   disable_if_links="related_idea"
@@ -150,10 +144,8 @@ defmodule DialecticWeb.InquiryActionsComp do
               <% else %>
                 <.tool_button
                   id={action_id(assigns, "pros-cons")}
-                  icon="hero-scale"
-                  label="Pro | Con"
+                  {@toolbar_actions["pros_cons"]}
                   description="Weigh supporting and opposing arguments."
-                  tone="pros_cons"
                   shortcut="a"
                   event="node_branch"
                   node_id={@node.id}
@@ -162,10 +154,8 @@ defmodule DialecticWeb.InquiryActionsComp do
                 />
                 <.tool_button
                   id={action_id(assigns, "connect")}
-                  icon="hero-arrows-pointing-in"
-                  label="Synthesis"
+                  {@toolbar_actions["synthesis"]}
                   description="Connect ideas to build a new understanding."
-                  tone="synthesis"
                   shortcut="c"
                   event={
                     Phoenix.LiveView.JS.dispatch("toggle-panel",
@@ -180,10 +170,8 @@ defmodule DialecticWeb.InquiryActionsComp do
                 />
                 <.tool_button
                   id={action_id(assigns, "related")}
-                  icon="hero-light-bulb"
-                  label="Related ideas"
+                  {@toolbar_actions["related_ideas"]}
                   description="Find connections worth exploring."
-                  tone="ideas"
                   shortcut="r"
                   event="node_related_ideas"
                   node_id={@node.id}
@@ -302,12 +290,7 @@ defmodule DialecticWeb.InquiryActionsComp do
           )
         ]}
       >
-        <span class={[
-          "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg",
-          ColUtils.tool_color_class(@tone)
-        ]}>
-          <.icon name={@icon} class="h-4 w-4" />
-        </span>
+        <ThinkingTools.tool_icon name={@icon} tone={@tone} />
         <span class={[
           "min-w-0 flex-1",
           @compact && !@description && "flex items-center justify-between gap-2"

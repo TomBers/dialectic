@@ -76,7 +76,7 @@ defmodule DialecticWeb.ActivityLiveTest do
            |> LazyHTML.query("#account-activity-link[aria-current='page']")
            |> LazyHTML.attribute("href") == ["/activity"]
 
-    assert has_element?(lv, "#activity-summary")
+    assert has_element?(lv, "#activity-title", "Activity")
     assert has_element?(lv, "#activity-tabs")
     assert has_element?(lv, "#activity-tab-feed")
     assert has_element?(lv, "#activity-tab-my-grids")
@@ -173,7 +173,7 @@ defmodule DialecticWeb.ActivityLiveTest do
     refute has_element?(lv, "#activity-item-followed-grid-log-#{followed_graph_log.id}")
   end
 
-  test "summary chips navigate to related activity areas", %{conn: conn} do
+  test "activity tabs navigate between the feed, owned grids and followed items", %{conn: conn} do
     viewer = named_user("summary-viewer")
     followed_author = named_user("summary-author")
     graph_author = named_user("summary-graph-author")
@@ -204,16 +204,17 @@ defmodule DialecticWeb.ActivityLiveTest do
       |> log_in_user(viewer)
       |> live(~p"/activity")
 
-    lv |> element("#activity-summary-my-grids") |> render_click()
+    lv |> element("#activity-tab-my-grids") |> render_click()
+    assert has_element?(lv, "#activity-tab-my-grids[aria-pressed=true]")
     assert has_element?(lv, "#activity-log-#{owned_log.id}")
 
-    lv |> element("#activity-summary-following") |> render_click()
+    lv |> element("#activity-tab-following") |> render_click()
     assert has_element?(lv, "#activity-following-list")
     assert render(lv) =~ followed_graph.title
     assert render(lv) =~ followed_author.username
     refute has_element?(lv, "#activity-log-#{owned_log.id}")
 
-    lv |> element("#activity-summary-feed") |> render_click()
+    lv |> element("#activity-tab-feed") |> render_click()
     assert has_element?(lv, "#activity-item-followed-grid-log-#{followed_graph_log.id}")
   end
 

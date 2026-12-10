@@ -139,11 +139,20 @@ defmodule DialecticWeb.ShareModalCompTest do
         |> Phoenix.HTML.html_escape()
         |> Phoenix.HTML.safe_to_string()
 
-      assert html =~ "Share Quote"
-      assert html =~ "Quote Share Link"
+      document = LazyHTML.from_fragment(html)
+
+      assert document
+             |> LazyHTML.query("#share-modal-title-share-modal")
+             |> LazyHTML.text()
+             |> String.trim() == "Share quote"
+
+      assert document
+             |> LazyHTML.query("#share-link-section label[for='share-url-input']")
+             |> LazyHTML.text()
+             |> String.trim() == "Link to quote"
+
       assert html =~ ~s(value="#{escaped_expected_url}")
       assert html =~ "Philosophy is a battle against the bewitchment"
-      document = LazyHTML.from_fragment(html)
       assert LazyHTML.query(document, "#share-download-image, canvas") |> Enum.count() == 0
       assert html =~ "Quote link copied to clipboard!"
       refute html =~ "Link to current node"

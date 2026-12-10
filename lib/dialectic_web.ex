@@ -84,6 +84,7 @@ defmodule DialecticWeb do
     quote do
       alias DialecticWeb.ThinkingTools
       import DialecticWeb.ThinkingTools, only: [tool_link: 1]
+      import DialecticWeb.UserAuth, only: [start_grid_path: 1]
       import DialecticWeb.Utils.TagHelpers, only: [tag_label: 1]
       alias DialecticWeb.Layouts
       # Translation

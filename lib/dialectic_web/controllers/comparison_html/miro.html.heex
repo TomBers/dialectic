@@ -13,7 +13,7 @@
       </p>
       <.link
         id="miro-start-cta"
-        href={~p"/?focus=grid#start-here"}
+        href={start_grid_path(@current_user)}
         data-analytics-event="comparison_start_grid_clicked"
         data-analytics-comparison="miro"
         data-analytics-placement="hero"
@@ -84,13 +84,25 @@
         Explore the grid based on Ignacio Gonzalez’s Philosophy Now article. Choose a point,
         follow its questions and challenges, and see where you would take it next.
       </p>
-      <a
-        id="miro-example-link"
-        href="https://rationalgrid.ai/g/inspired-by-the-philosophy-now-article-a-memetic-664759?node=1"
-        data-analytics-event="case_study_clicked"
-        data-analytics-location="miro_comparison"
-        class="mt-4 inline-flex items-center gap-2 font-semibold text-teal-800 underline underline-offset-4"
-      >Explore an idea <.icon name="hero-arrow-up-right" class="h-4 w-4" /></a>
+      <div class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2">
+        <.link
+          id="miro-final-start-cta"
+          href={start_grid_path(@current_user)}
+          data-analytics-event="comparison_start_grid_clicked"
+          data-analytics-comparison="miro"
+          data-analytics-placement="final_cta"
+          class="mcp-primary-button"
+        >
+          Start a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
+        </.link>
+        <a
+          id="miro-example-link"
+          href="https://rationalgrid.ai/g/inspired-by-the-philosophy-now-article-a-memetic-664759?node=1"
+          data-analytics-event="case_study_clicked"
+          data-analytics-location="miro_comparison"
+          class="mcp-text-link"
+        >Explore an idea <.icon name="hero-arrow-up-right" class="h-4 w-4" /></a>
+      </div>
     </section>
 
     <nav

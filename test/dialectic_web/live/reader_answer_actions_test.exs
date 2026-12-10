@@ -274,7 +274,7 @@ defmodule DialecticWeb.ReaderAnswerActionsTest do
 
     {:ok, reloaded, _} = live(conn, ~p"/g/#{graph.slug}?node=#{answer.id}")
     refute has_element?(reloaded, "#reader-generation-status-#{answer.id}")
-    assert has_element?(reloaded, "#reader-generation-#{answer.id}", "does not have content yet")
+    assert has_element?(reloaded, "#reader-generation-#{answer.id}", "No answer text yet")
   end
 
   test "signed-in attendees can request a learning plan", %{conn: conn, graph: graph, user: user} do

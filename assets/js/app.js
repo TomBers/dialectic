@@ -113,6 +113,26 @@ hooks.DismissibleHint = DismissibleHintHook;
 hooks.GenerationStatus = GenerationStatusHook;
 hooks.LearningDrag = LearningDrag;
 hooks.LearningSidebar = LearningSidebar;
+
+hooks.CommunityTopicDisclosure = {
+  mounted() {
+    const panel = document.getElementById("community-topic-panel");
+    if (!panel) return;
+
+    this.desktop = window.matchMedia("(min-width: 1024px)");
+    this.sync = () => {
+      if (!this.desktop.matches && panel.contains(document.activeElement)) {
+        panel.querySelector("summary")?.focus();
+      }
+      panel.open = this.desktop.matches;
+    };
+    this.sync();
+    this.desktop.addEventListener("change", this.sync);
+  },
+  destroyed() {
+    this.desktop?.removeEventListener("change", this.sync);
+  },
+};
 hooks.GlobalModalLayer = {
   mounted() {
     this.opener = document.activeElement;
@@ -885,9 +905,8 @@ hooks.GraphLayout = {
   _applyMobileOutlineState(shouldOpen) {
     this.mobileOutlineOpen = Boolean(shouldOpen);
     const panel = document.getElementById("outline-mobile-nav-panel");
-    const button = document.getElementById("reader-workspace-bar-outline");
 
-    if (!panel || !button) return;
+    if (!panel) return;
 
     if (this._mobileOutlineCloseTimer) {
       clearTimeout(this._mobileOutlineCloseTimer);
@@ -914,7 +933,8 @@ hooks.GraphLayout = {
       panel.inert = true;
       panel.setAttribute("aria-hidden", "true");
       if (returnFocus) {
-        const focusTarget = button.getClientRects().length ? button :
+        const focusTarget = Array.from(this.el.querySelectorAll("[data-explore-toggle]"))
+          .find((button) => button.getClientRects().length) ||
           document.querySelector('#outline-tree [aria-current="location"]') ||
           document.getElementById("reader-header-close-link");
         focusTarget?.focus({preventScroll: true});

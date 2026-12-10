@@ -128,7 +128,7 @@ defmodule DialecticWeb.ShareModalComp do
           )
         }
         class="fixed inset-0 z-[10020] overflow-y-auto overscroll-contain"
-        aria-labelledby="modal-title"
+        aria-labelledby={"share-modal-title-#{@id}"}
         role="dialog"
         aria-modal="true"
       >
@@ -151,8 +151,8 @@ defmodule DialecticWeb.ShareModalComp do
               class="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-teal-800"
             ><.icon name="hero-x-mark" class="h-5 w-5" /></button>
             <div class="pr-10">
-              <h2 id="modal-title" class="text-xl font-semibold">
-                {if(quote_share?(@selected_highlight), do: "Share Quote", else: "Share Grid")}
+              <h2 id={"share-modal-title-#{@id}"} class="text-xl font-semibold">
+                {if(quote_share?(@selected_highlight), do: "Share quote", else: "Share grid")}
               </h2>
               <p class="mt-1 break-words text-sm leading-5 text-slate-600">{@graph_struct.title}</p>
             </div>
@@ -166,10 +166,10 @@ defmodule DialecticWeb.ShareModalComp do
               />
               <span>
                 <%= if @graph_struct.is_public do %>
-                  Anyone can open this link. No account needed.
+                  This grid is public. Anyone can open it without an account.
                 <% else %>
                   <strong class="font-semibold">Anyone with this private link can open the grid.</strong>
-                  Share it with people you trust. It stays out of the public community.
+                  The grid stays out of Community.
                 <% end %>
               </span>
             </p>
@@ -185,22 +185,21 @@ defmodule DialecticWeb.ShareModalComp do
                 |> JS.focus(to: "#share-visibility-public")
               }
               class="mt-1 min-h-11 text-sm font-semibold text-teal-800 underline underline-offset-2"
-            >Make it public for wider discovery</button>
+            >Make the grid public</button>
 
             <div id="share-link-section" class="mt-4">
-              <label for="share-url-input" class="text-xs font-semibold text-slate-600">
-                {if(quote_share?(@selected_highlight), do: "Quote Share Link", else: "Link to share")}
-              </label>
-              <div class="mt-1.5 flex min-w-0 flex-wrap items-end gap-2">
+              <div class="flex min-w-0 flex-wrap items-end gap-2">
                 <div class="min-w-0 flex-1 basis-40">
                   <.input
                     id="share-url-input"
                     name="share_url"
                     type="text"
+                    label={
+                      if(quote_share?(@selected_highlight), do: "Link to quote", else: "Link to grid")
+                    }
                     readonly
                     value={share_url(assigns)}
                     data-share-link-input
-                    aria-label="Link to share"
                     class="block min-h-11 w-full rounded-lg border border-stone-400 bg-stone-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700"
                   />
                 </div>
@@ -248,9 +247,6 @@ defmodule DialecticWeb.ShareModalComp do
             </p>
 
             <div id="share-social-links" class="mt-4">
-              <p class="mb-2 text-xs font-semibold text-slate-600">
-                Send to someone or start a conversation
-              </p>
               <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 <a
                   :for={link <- social_links(assigns)}
@@ -269,10 +265,11 @@ defmodule DialecticWeb.ShareModalComp do
             <details
               :if={!quote_share?(@selected_highlight)}
               id="share-link-options"
+              phx-mounted={JS.ignore_attributes("open")}
               class="mt-5 border-t border-stone-300 pt-1"
             >
               <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-slate-800">
-                Choose where the link starts
+                Where the link opens
               </summary>
               <div class="space-y-3 pb-3">
                 <button
@@ -288,7 +285,7 @@ defmodule DialecticWeb.ShareModalComp do
                   <.icon
                     name={if(@share_node, do: "hero-check-circle-solid", else: "hero-minus-circle")}
                     class="h-5 w-5 shrink-0 text-teal-800"
-                  /> Start at the current answer
+                  /> Start at the selected idea
                 </button>
                 <div :if={@presentation_mode != :presenting}>
                   <p class="mb-2 text-xs font-semibold text-slate-600">Open in</p>
@@ -296,8 +293,8 @@ defmodule DialecticWeb.ShareModalComp do
                     <button
                       :for={
                         {value, label, icon} <- [
-                          {"reader", "Read", "hero-document-text"},
-                          {"grid", "Grid", "hero-squares-2x2"}
+                          {"reader", "Reader", "hero-document-text"},
+                          {"grid", "Grid view", "hero-squares-2x2"}
                         ]
                       }
                       id={"share-view-#{value}"}
@@ -309,9 +306,6 @@ defmodule DialecticWeb.ShareModalComp do
                       class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-400 px-3 py-2 text-sm text-slate-800 aria-pressed:border-teal-800 aria-pressed:bg-teal-800 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-teal-800"
                     ><.icon name={icon} class="h-4 w-4" />{label}</button>
                   </div>
-                  <p class="mt-2 text-xs leading-5 text-slate-600">
-                    Read is a simple starting point. Visitors can switch to Grid at any time.
-                  </p>
                 </div>
               </div>
             </details>
@@ -322,6 +316,7 @@ defmodule DialecticWeb.ShareModalComp do
                   Sharing.can_manage?(@current_user, @graph_struct)
               }
               id="share-access-settings"
+              phx-mounted={JS.ignore_attributes("open")}
               class="border-t border-stone-300"
             >
               <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-slate-800">

@@ -12,8 +12,9 @@ defmodule DialecticWeb.UserRegistrationLiveTest do
       assert html =~ "Log in"
       assert html =~ "Sign up free"
       assert html =~ "Free account. No payment details."
-      assert html =~ "control who can view or edit them"
-      assert has_element?(lv, "#registration-page", "Turn a question into reasoning")
+      assert has_element?(lv, "#main-content #registration-page h1", "Create an account")
+      assert has_element?(lv, "#registration_form #user_email[autocomplete='email']")
+      assert has_element?(lv, "#registration_form #user_password[autocomplete='new-password']")
       assert has_element?(lv, "#registration-home-link")
     end
 

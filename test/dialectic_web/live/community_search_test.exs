@@ -104,7 +104,7 @@ defmodule DialecticWeb.CommunitySearchTest do
 
     assert has_element?(
              view,
-             "#community-grid-#{slug}-node-8[href='/g/#{slug}?node=8']",
+             "#community-grid-#{slug}-node-8[href*='node=8']",
              "Source"
            )
 
@@ -112,7 +112,7 @@ defmodule DialecticWeb.CommunitySearchTest do
 
     assert has_element?(
              view,
-             "#community-grid-#{slug}-node-7[href='/g/#{slug}?node=7']",
+             "#community-grid-#{slug}-node-7[href*='node=7']",
              "Orbital detail"
            )
   end
@@ -141,5 +141,49 @@ defmodule DialecticWeb.CommunitySearchTest do
 
     assert has_element?(view, "#community-empty-results")
     refute has_element?(view, "#community-grid-list article")
+  end
+
+  test "shows title previews when the matching text is beyond the displayed title", %{conn: conn} do
+    user = Dialectic.AccountsFixtures.user_fixture()
+    term = "orbital resonance"
+    slug = "orbital-research"
+
+    GraphFixtures.insert_graph(%{
+      title: "Research notes",
+      slug: slug,
+      data: %{
+        "nodes" => [
+          %{
+            "id" => "7",
+            "content" =>
+              "# A comparison of measurement choices, assumptions, and the effects they have on experimental design for #{term}\n\nBackground detail.",
+            "class" => "answer",
+            "deleted" => false
+          },
+          %{
+            "id" => "8",
+            "content" =>
+              "# An introduction to methods for evaluating #{term}\n\nBackground detail.",
+            "class" => "answer",
+            "deleted" => false
+          }
+        ],
+        "edges" => []
+      }
+    })
+    |> Ecto.Changeset.change(user_id: user.id)
+    |> Dialectic.Repo.update!()
+
+    {:ok, view, _html} = live(conn, ~p"/community?category=all&search=#{term}")
+
+    long_match = "#community-grid-#{slug}-node-7"
+    short_match = "#community-grid-#{slug}-node-8"
+
+    assert has_element?(view, "#{long_match} > div > span", "A comparison of measurement choices")
+    refute has_element?(view, "#{long_match} > div > span", term)
+    assert has_element?(view, "#{long_match} > p", term)
+
+    assert has_element?(view, "#{short_match} > div > span", term)
+    refute has_element?(view, "#{short_match} > p")
   end
 end

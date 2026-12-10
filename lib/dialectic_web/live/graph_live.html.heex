@@ -30,7 +30,7 @@
       graph_path(
         @graph_struct,
         Map.get(@node || %{}, :id),
-        graph_nav_params(@token, @reader_path_endpoint, @learning_return)
+        graph_nav_params(@token, @reader_path_endpoint, @grid_return)
       )
     }
   >
@@ -39,13 +39,13 @@
       mode={:graph}
       graph_struct={@graph_struct}
       node_id={Map.get(@node || %{}, :id)}
-      nav_params={graph_nav_params(@token, @reader_path_endpoint, @learning_return)}
+      nav_params={graph_nav_params(@token, @reader_path_endpoint, @grid_return)}
       layout_target="#graph-layout"
       current_user={@current_user}
       following_graph?={@following_graph?}
       highlights_count={length(@highlights)}
       prompt_mode={@prompt_mode}
-      return_context={@learning_return}
+      return_context={@grid_return}
     />
     <p id="reader-appearance-status" role="status" class="sr-only">{@reader_appearance_status}</p>
     <% slides = slides(@graph_id, @presentation_slide_ids) %>
@@ -204,7 +204,7 @@
           graph_path(
             @graph_struct,
             @node.id,
-            graph_nav_params(@token, @reader_path_endpoint, @learning_return)
+            graph_nav_params(@token, @reader_path_endpoint, @grid_return)
           )
         }
         class="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-600"
@@ -222,14 +222,16 @@
       class={[
         "relative z-0 flex min-h-0 flex-1",
         if(@presentation_mode == :presenting,
-          do:
-            "flex-col md:flex-row gap-0 bg-[radial-gradient(circle_at_top_left,_rgba(99,102,241,0.12),_transparent_35%),radial-gradient(circle_at_bottom_right,_rgba(14,165,233,0.10),_transparent_38%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)] pt-14"
+          do: "flex-col bg-slate-50 pt-14 md:flex-row"
         ),
         if(@presentation_mode != :presenting,
           do: "flex-col md:flex-row"
         )
       ]}
     >
+      <p id="graph-keyboard-hint" class="sr-only">
+        Press Enter from the grid to read the selected idea. Use Shift+Tab to switch between the grid and its details.
+      </p>
       <%= if @presentation_mode == :presenting do %>
         <.presentation_stage
           slides={slides}
@@ -252,7 +254,7 @@
             id="side-drawer-scroll"
             tabindex="0"
             role="region"
-            aria-label="Node content"
+            aria-label="Selected idea"
             aria-describedby="graph-keyboard-hint"
             class="min-h-0 flex-1 overflow-y-auto outline-none"
             phx-hook="ScrollReset"
@@ -372,11 +374,7 @@
 
         <div
           id="cy"
-          class={[
-            "graph-territory-surface relative h-full w-full flex-1",
-            @presentation_mode != :presenting && "block",
-            if(@presentation_mode == :presenting, do: "border-l-0")
-          ]}
+          class="graph-territory-surface relative min-h-0 w-full flex-1"
           data-graph-id={@graph_id}
           data-graph-view-mode={@appearance_preferences.graph_view_mode}
           data-graph-direction={@appearance_preferences.graph_direction}
@@ -399,104 +397,106 @@
           phx-hook="Graph"
         >
           <%= if @presentation_mode != :presenting do %>
-            <.link
-              :if={@node}
-              id="mobile-map-read-selected"
-              navigate={
-                graph_path(
-                  @graph_struct,
-                  @node.id,
-                  graph_nav_params(@token, @reader_path_endpoint, @learning_return)
-                )
-              }
-              class="absolute bottom-5 left-1/2 z-30 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full bg-teal-800 px-5 py-2 text-sm font-semibold text-white shadow-lg md:hidden"
-            >
-              <.icon name="hero-document-text" class="h-4 w-4" /> Read selected idea
-            </.link>
-            <.grid_chat_toggle
-              graph_id={@graph_id}
-              presence_count={@presence_count}
-              has_messages?={@chat_has_messages?}
-              message_count={@chat_message_count}
-              avatar_url={@chat_avatar_url}
-              current_user={@current_user}
-            />
-
-            <div class="pointer-events-none absolute right-4 top-4 z-20 flex flex-col items-end gap-2">
-              <div
-                id="graph-zoom-toolbar"
-                role="group"
-                aria-label="Graph zoom controls"
-                class="pointer-events-auto inline-flex items-center gap-0.5 rounded-xl border border-slate-200 bg-white p-1 text-xs text-slate-700 shadow-sm"
+            <div class="absolute left-3 top-3 z-20 flex items-center gap-1.5">
+              <button
+                id="graph-map-details"
+                type="button"
+                phx-click={JS.dispatch("toggle-explore", to: "#graph-layout")}
+                data-explore-toggle
+                aria-label="Hide details"
+                title="Hide details"
+                aria-controls="side-drawer"
+                aria-expanded="true"
+                class="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-stone-300 bg-white text-slate-700 shadow-sm hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 sm:inline-flex"
               >
-                <button
-                  id="graph-zoom-out"
-                  type="button"
-                  data-zoom-action="out"
-                  class="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-teal-600"
-                  aria-label="Zoom out"
-                  title="Zoom out"
-                >
-                  <.icon name="hero-minus" class="h-4 w-4" />
-                </button>
-                <details id="graph-zoom-options" class="relative">
-                  <summary
-                    class="flex h-9 min-w-[3.25rem] cursor-pointer list-none items-center justify-center rounded-lg px-1 font-semibold tabular-nums hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-teal-600 [&::-webkit-details-marker]:hidden"
-                    aria-label="Fine-tune graph zoom"
-                    title="Fine-tune graph zoom"
-                  >
-                    <span id="graph-zoom-level" data-zoom-level>100%</span>
-                  </summary>
-                  <div class="absolute right-0 top-full mt-2 w-48 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-                    <label for="graph-zoom-slider" class="mb-3 block text-xs font-medium">
-                      Adjust zoom
-                    </label>
-                    <input
-                      id="graph-zoom-slider"
-                      type="range"
-                      min="0"
-                      max="1000"
-                      value="574"
-                      step="1"
-                      data-zoom-slider
-                      class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-slate-800"
-                      aria-label="Adjust graph zoom"
-                    />
-                  </div>
-                </details>
-                <button
-                  id="graph-zoom-in"
-                  type="button"
-                  data-zoom-action="in"
-                  class="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-teal-600"
-                  aria-label="Zoom in"
-                  title="Zoom in"
-                >
-                  <.icon name="hero-plus" class="h-4 w-4" />
-                </button>
-                <span aria-hidden="true" class="mx-1 h-4 w-px bg-slate-200"></span>
-                <button
-                  id="graph-zoom-fit"
-                  type="button"
-                  data-zoom-action="fit"
-                  class="inline-flex h-9 items-center justify-center rounded-lg px-2.5 font-semibold hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-teal-600"
-                  aria-label="Fit graph to screen"
-                  title="Fit graph to screen"
-                >
-                  Fit
-                </button>
-              </div>
-
-              <div
-                id="graph-interaction-hint"
-                data-graph-hint
-                class="max-w-[17rem] rounded-lg bg-white/95 px-2 py-1 text-[11px] text-slate-500"
-              >
-                <span>Choose a box, then Read to explore it.</span>
-              </div>
+                <span data-explore-hide-icon><.icon
+                  name="hero-chevron-double-left"
+                  class="h-4 w-4"
+                /></span>
+                <span data-explore-show-icon class="hidden"><.icon
+                  name="hero-chevron-double-right"
+                  class="h-4 w-4"
+                /></span>
+              </button>
+              <.grid_chat_toggle graph_id={@graph_id} message_count={@chat_message_count} />
             </div>
+            <div
+              id="graph-zoom-toolbar"
+              role="group"
+              aria-label="Grid zoom"
+              class="absolute right-3 top-3 z-20 inline-flex items-center gap-0.5 rounded-lg border border-stone-300 bg-white px-0.5 text-xs text-slate-700 shadow-sm"
+            >
+              <button
+                id="graph-zoom-out"
+                type="button"
+                data-zoom-action="out"
+                class="grid-zoom-button"
+                aria-label="Zoom out"
+                title="Zoom out"
+              >
+                <.icon name="hero-minus" class="h-4 w-4" />
+              </button>
+              <details
+                id="graph-zoom-options"
+                phx-mounted={JS.ignore_attributes("open")}
+                class="relative"
+              >
+                <summary
+                  class="grid-zoom-button min-w-12 cursor-pointer list-none px-1 font-semibold tabular-nums [&::-webkit-details-marker]:hidden"
+                  title="Adjust zoom"
+                >
+                  <span class="sr-only">Zoom level</span>
+                  <span id="graph-zoom-level" data-zoom-level>100%</span>
+                </summary>
+                <div class="absolute right-0 top-full mt-2 w-48 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+                  <label for="graph-zoom-slider" class="mb-3 block text-xs font-medium">
+                    Adjust zoom
+                  </label>
+                  <input
+                    id="graph-zoom-slider"
+                    type="range"
+                    min="0"
+                    max="1000"
+                    value="574"
+                    step="1"
+                    data-zoom-slider
+                    class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-slate-200 accent-slate-800"
+                    aria-label="Adjust graph zoom"
+                  />
+                </div>
+              </details>
+              <button
+                id="graph-zoom-in"
+                type="button"
+                data-zoom-action="in"
+                class="grid-zoom-button"
+                aria-label="Zoom in"
+                title="Zoom in"
+              >
+                <.icon name="hero-plus" class="h-4 w-4" />
+              </button>
+              <span aria-hidden="true" class="mx-1 h-4 w-px bg-slate-200"></span>
+              <button
+                id="graph-zoom-fit"
+                type="button"
+                data-zoom-action="fit"
+                class="grid-zoom-button"
+                aria-label="Fit all ideas on screen"
+                title="Fit all ideas on screen"
+              >
+                <span class="font-semibold">Fit</span>
+              </button>
+            </div>
+            <p
+              :if={@node && GraphHelpers.origin_branching_disabled?(@node)}
+              id="graph-interaction-hint"
+              data-graph-hint
+              class="pointer-events-none absolute right-3 top-16 z-10 hidden rounded-md bg-white/90 px-2 py-1 text-xs text-slate-600 lg:block"
+            >
+              Select an idea in the grid.
+            </p>
           <% end %>
-          <div id="cy-render-boundary" class="relative h-full w-full" phx-update="ignore">
+          <div id="cy-render-boundary" class="absolute inset-0" phx-update="ignore">
             <div
               id="cy-inner"
               tabindex="0"
@@ -616,7 +616,6 @@
           chat_form={@chat_form}
           presence_count={@presence_count}
           current_user={@current_user}
-          avatar_url={@chat_avatar_url}
         />
 
         <DialecticWeb.WorkspaceBarComp.tools_drawer
@@ -842,7 +841,7 @@
         graph_path(
           @graph_struct,
           Map.get(@node || %{}, :id),
-          graph_nav_params(@token, @reader_path_endpoint, @learning_return)
+          graph_nav_params(@token, @reader_path_endpoint, @grid_return)
         )
       }>
         <.icon name="hero-document-text" class="h-5 w-5" /><span>Read</span>
@@ -858,7 +857,7 @@
             @graph_struct,
             Map.get(@node || %{}, :id),
             Keyword.put(
-              graph_nav_params(@token, @reader_path_endpoint, @learning_return),
+              graph_nav_params(@token, @reader_path_endpoint, @grid_return),
               :ask,
               "true"
             )

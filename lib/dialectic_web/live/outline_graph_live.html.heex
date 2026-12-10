@@ -33,7 +33,7 @@
       current_user={@current_user}
       following_graph?={@following_graph?}
       highlights_count={length(@visible_highlights)}
-      return_context={@learning_return}
+      return_context={@grid_return}
     />
 
     <div id="reader-new-thoughts-status" aria-live="polite" aria-atomic="true" class="shrink-0">
@@ -97,7 +97,7 @@
 
         <%= if @outline_nodes == [] do %>
           <div id="outline-empty-state" class="px-4 py-12 text-center text-sm text-slate-500">
-            This graph does not have any visible nodes yet.
+            No ideas to show yet.
           </div>
         <% else %>
           <DialecticWeb.OutlineNavigation.outline_navigation
@@ -131,23 +131,17 @@
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="outline-mobile-nav-title"
-                class="fixed inset-x-0 bottom-0 top-[4.75rem] z-40 hidden overflow-y-auto border-y border-slate-200 bg-white opacity-0 shadow-[0_14px_24px_-20px_rgba(15,23,42,0.25)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-8 pointer-events-none"
+                class="fixed inset-x-0 bottom-0 top-[5.75rem] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-slate-200 bg-white opacity-0 shadow-[0_14px_24px_-20px_rgba(15,23,42,0.25)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-8 pointer-events-none"
               >
                 <div class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 px-5 py-3">
                   <div class="flex items-start justify-between gap-3">
                     <div>
-                      <p class="text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400">
-                        Browse
-                      </p>
                       <h2
                         id="outline-mobile-nav-title"
                         class="mt-1 text-sm font-semibold text-slate-900"
                       >
                         Grid outline
                       </h2>
-                      <p class="mt-1 text-xs text-slate-500">
-                        Follow an idea that interests you.
-                      </p>
                     </div>
                     <button
                       id="outline-mobile-nav-close"
@@ -173,7 +167,7 @@
                 <div class="bg-slate-50/70 px-2 py-3">
                   <%= if @outline_nodes == [] do %>
                     <div id="outline-mobile-empty-state" class="px-4 py-8 text-sm text-slate-500">
-                      This graph does not have any visible nodes yet.
+                      No ideas to show yet.
                     </div>
                   <% else %>
                     <DialecticWeb.OutlineNavigation.outline_navigation
@@ -201,7 +195,7 @@
               data-search-terms={
                 Jason.encode!(if(@search_highlight, do: @search_highlight.terms, else: []))
               }
-              class="-mx-4 overflow-hidden border-y border-stone-300 bg-white shadow-sm sm:mx-0 sm:rounded-xl sm:border"
+              class="-mx-4 overflow-hidden border-y border-stone-300 bg-white sm:mx-0 sm:rounded-lg sm:border"
             >
               <%= for {reading_node, index} <- Enum.with_index(@visible_reading_chain) do %>
                 <% reading_response_level = Map.get(reading_node, :response_level) %>
@@ -253,7 +247,7 @@
                           id={"reading-title-#{reading_node.id}"}
                           class="flex items-center gap-2 text-xs font-medium text-teal-200"
                         >
-                          <img src={~p"/images/favicon-32.png"} alt="" class="h-5 w-5" />
+                          <img src={~p"/images/favicon-32.png"} alt="" width="20" height="20" />
                           Starting question
                         </h2>
                         <div
@@ -295,7 +289,7 @@
                         </div>
                       <% else %>
                         <p class="flex items-center gap-2 text-xs font-medium text-teal-200">
-                          <img src={~p"/images/favicon-32.png"} alt="" class="h-5 w-5" />
+                          <img src={~p"/images/favicon-32.png"} alt="" width="20" height="20" />
                           Starting question
                         </p>
                         <h2
@@ -308,13 +302,23 @@
                     </div>
                   <% else %>
                     <header id={"reader-node-header-#{reading_node.id}"}>
-                      <div class="flex flex-wrap items-center gap-2 text-[13px] font-medium text-slate-500 sm:text-sm">
-                        <span :if={!question?}>Then</span>
-                        <span :if={!question?} class="h-1 w-1 rounded-full bg-slate-300"></span>
+                      <h2
+                        id={"reading-title-#{reading_node.id}"}
+                        class={[
+                          "reader-heading break-words font-semibold text-slate-950",
+                          if(question?,
+                            do: "reader-question-title mt-2 leading-snug",
+                            else: "reader-title mt-3 leading-[1.15] tracking-tight"
+                          )
+                        ]}
+                      >
+                        {reading_node.full_title || reading_node.title}
+                      </h2>
+                      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
                         <span
                           id={"reader-contributor-#{reading_node.id}"}
                           class={[
-                            "inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                            "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
                             DialecticWeb.ColUtils.badge_class(reading_node.class)
                           ]}
                         >
@@ -324,15 +328,11 @@
                           :if={!question? && response_level_label(reading_response_level)}
                           id={"reader-response-level-#{reading_node.id}"}
                           data-response-level={reading_response_level}
-                          class={[
-                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1 ring-inset",
-                            response_level_badge_class(reading_response_level)
-                          ]}
+                          class="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-600/10"
                           title={
                             "Generated using the #{response_level_label(reading_response_level)} answer level"
                           }
                         >
-                          <.icon name="hero-square-3-stack-3d" class="h-3 w-3" />
                           {response_level_label(reading_response_level)} level
                         </span>
                         <DialecticWeb.NodeReadingTools.node_actions
@@ -352,18 +352,6 @@
                         highlights={node_highlights}
                         open?={@node_highlights_open == reading_node.id}
                       />
-                      <h2
-                        id={"reading-title-#{reading_node.id}"}
-                        class={[
-                          "reader-heading break-words font-semibold text-slate-950",
-                          if(question?,
-                            do: "reader-question-title mt-2 leading-snug",
-                            else: "reader-title mt-3 leading-[1.15] tracking-tight"
-                          )
-                        ]}
-                      >
-                        {reading_node.full_title || reading_node.title}
-                      </h2>
                     </header>
 
                     <DialecticWeb.SourceStatus.source_status
@@ -389,7 +377,7 @@
                           role="status"
                           class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500"
                         >
-                          This node does not have content yet.
+                          No answer text yet.
                         </div>
                       <% true -> %>
                         <%= if String.trim(reading_node.body_content || "") != "" do %>
@@ -440,79 +428,74 @@
                         if(question?, do: "mt-1", else: "mt-6 border-t border-slate-200 pt-4")
                       ]}
                     >
-                      <%= if @can_edit && contribution_target?(reading_node) do %>
-                        <% response_label = response_action_label(reading_node) %>
-                        <% drawer_open? = @answer_drawer_node_id == reading_node.id %>
-                        <button
-                          :if={!question?}
-                          id={"outline-reading-node-#{reading_node.id}-ask"}
-                          type="button"
-                          phx-click="toggle_answer_drawer"
-                          phx-value-id={reading_node.id}
-                          aria-expanded={to_string(drawer_open?)}
-                          aria-controls={"reader-answer-drawer-#{reading_node.id}"}
-                          aria-label={
-                            if(drawer_open?, do: "Hide response form", else: response_label)
-                          }
-                          class="inquiry-disclosure group w-full border-stone-300 bg-white py-2 pl-2 pr-3 text-left"
-                        >
-                          <span class="inquiry-disclosure-icon">
-                            <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
+                      <% response_label = response_action_label(reading_node) %>
+                      <% drawer_open? = @answer_drawer_node_id == reading_node.id %>
+                      <button
+                        :if={!question?}
+                        id={"outline-reading-node-#{reading_node.id}-ask"}
+                        type="button"
+                        phx-click="toggle_answer_drawer"
+                        phx-value-id={reading_node.id}
+                        aria-expanded={to_string(drawer_open?)}
+                        aria-controls={"reader-answer-drawer-#{reading_node.id}"}
+                        aria-label={
+                          if(drawer_open?, do: "Hide response form", else: response_label)
+                        }
+                        class="inquiry-disclosure group w-full border-stone-300 bg-white py-2 pl-2 pr-3 text-left"
+                      >
+                        <span class="inquiry-disclosure-icon">
+                          <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
+                        </span>
+                        <span class="min-w-0 flex-1">
+                          <span class="block text-sm font-semibold">
+                            {if(drawer_open?, do: "Hide response form", else: response_label)}
                           </span>
-                          <span class="min-w-0 flex-1">
-                            <span class="block text-sm font-semibold">
-                              {if(drawer_open?, do: "Hide response form", else: response_label)}
-                            </span>
-                            <span class="mt-0.5 block text-xs font-normal leading-5 text-slate-500">
-                              Ask AI a follow-up or post your own thought.
-                            </span>
+                          <span class="mt-0.5 block text-xs font-normal leading-5 text-slate-500">
+                            Ask AI a follow-up or post your own thought.
                           </span>
-                          <.icon
-                            name="hero-chevron-down"
-                            class={[
-                              "h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:text-teal-700 motion-reduce:transition-none",
-                              drawer_open? && "rotate-180 text-teal-700"
-                            ]}
-                          />
-                        </button>
-                      <% end %>
-                      <%= if @can_edit && contribution_target?(reading_node) do %>
-                        <% drawer_open? = @answer_drawer_node_id == reading_node.id %>
+                        </span>
+                        <.icon
+                          name="hero-chevron-down"
+                          class={[
+                            "h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:text-teal-700 motion-reduce:transition-none",
+                            drawer_open? && "rotate-180 text-teal-700"
+                          ]}
+                        />
+                      </button>
+                      <div
+                        id={"reader-answer-drawer-#{reading_node.id}"}
+                        hidden={!drawer_open?}
+                        class="col-span-full"
+                      >
                         <div
-                          id={"reader-answer-drawer-#{reading_node.id}"}
-                          hidden={!drawer_open?}
+                          :if={drawer_open?}
+                          id={"reader-answer-actions-hook-#{reading_node.id}"}
+                          phx-hook="SelectionActions"
                           class="col-span-full"
                         >
-                          <div
-                            :if={drawer_open?}
-                            id={"reader-answer-actions-hook-#{reading_node.id}"}
-                            phx-hook="SelectionActions"
-                            class="col-span-full"
-                          >
-                            <.live_component
-                              module={DialecticWeb.SelectionActionsComp}
-                              prompt_mode={@graph_struct.prompt_mode || "university"}
-                              id={"answer-actions-#{reading_node.id}"}
-                              context={:answer}
-                              presentation={:drawer}
-                              node_id={reading_node.id}
-                              answer_title={
-                                NodeTitleHelper.extract_node_title(reading_node, max_length: 180)
-                              }
-                              bookmarked={MapSet.member?(@bookmarked_node_ids, reading_node.id)}
-                              trigger_id={
-                                if(question?,
-                                  do: "outline-end-follow-up",
-                                  else: "outline-reading-node-#{reading_node.id}-ask"
-                                )
-                              }
-                              current_user={@current_user}
-                              graph_id={@graph_id}
-                              can_edit={@can_edit}
-                            />
-                          </div>
+                          <.live_component
+                            module={DialecticWeb.SelectionActionsComp}
+                            prompt_mode={@graph_struct.prompt_mode || "university"}
+                            id={"answer-actions-#{reading_node.id}"}
+                            context={:answer}
+                            presentation={:drawer}
+                            node_id={reading_node.id}
+                            answer_title={
+                              NodeTitleHelper.extract_node_title(reading_node, max_length: 180)
+                            }
+                            bookmarked={MapSet.member?(@bookmarked_node_ids, reading_node.id)}
+                            trigger_id={
+                              if(question?,
+                                do: "outline-end-follow-up",
+                                else: "outline-reading-node-#{reading_node.id}-ask"
+                              )
+                            }
+                            current_user={@current_user}
+                            graph_id={@graph_id}
+                            can_edit={@can_edit}
+                          />
                         </div>
-                      <% end %>
+                      </div>
                     </div>
                   <% end %>
                 </article>
@@ -524,16 +507,13 @@
               <% @next_choices != [] -> %>
                 <section
                   id="outline-next-choices"
-                  class="rounded-[1.65rem] border border-slate-200 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-6"
+                  class="border-t border-slate-200 pt-5"
                 >
-                  <h3 class="text-xl font-semibold tracking-tight text-slate-950">
-                    Choose a path from here
-                  </h3>
-                  <p class="mt-2 text-sm leading-6 text-slate-500">
-                    {next_choices_message(@reading_terminal, @node)}
-                  </p>
+                  <h2 class="text-xl font-semibold tracking-tight text-slate-950">
+                    Choose what to read next
+                  </h2>
 
-                  <ul class="mt-4 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                  <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
                     <%= for choice <- @next_choices do %>
                       <li>
                         <DialecticWeb.PathActionCardComp.path_action_card
@@ -556,26 +536,16 @@
               <% true -> %>
                 <section
                   id="outline-end-state"
-                  class="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 p-6 text-white shadow-[0_18px_40px_rgba(15,23,42,0.18)]"
+                  class="border-t border-slate-200 pt-5"
                 >
                   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div class="max-w-2xl">
-                      <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-sky-200/80">
-                        Continue this thread
-                      </p>
-                      <h3 class="mt-2 text-xl font-semibold tracking-tight text-white">
-                        This path ends here for now.
-                      </h3>
-                      <%= if @can_edit do %>
-                        <p class="mt-2 text-sm leading-6 text-slate-300">
-                          Share your perspective, offer an example, or ask a follow-up to continue the discussion.
-                        </p>
-                      <% else %>
-                        <p class="mt-3 text-xs font-medium text-amber-200/90">
-                          {if(@graph_struct.is_locked,
-                            do: "The owner has turned off contributions to this grid.",
-                            else: "Sign in or create an account to continue the discussion."
-                          )}
+                      <h2 class="text-xl font-semibold tracking-tight text-slate-950">
+                        End of this path
+                      </h2>
+                      <%= if !@can_edit && @graph_struct.is_locked do %>
+                        <p class="mt-2 text-sm text-slate-600">
+                          The owner has turned off contributions to this grid.
                         </p>
                       <% end %>
                     </div>
@@ -586,7 +556,7 @@
                         type="button"
                         phx-click="open_follow_up"
                         phx-value-id={@reading_terminal.id}
-                        class="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-teal-900 hover:bg-teal-50"
+                        class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 lg:self-auto"
                       >
                         <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
                         Ask a follow-up
@@ -608,21 +578,14 @@
             <%= if !@paths_filtered? && @compare_context && inactive_branches != [] && !compare_section_hidden? do %>
               <section
                 id="outline-branch-compare"
-                class="rounded-[1.65rem] border border-slate-200 bg-white p-4 shadow-sm sm:rounded-2xl sm:p-6"
+                class="border-t border-slate-200 pt-5"
               >
-                <h3 class="text-xl font-semibold tracking-tight text-slate-950">
-                  Other paths you could read
-                </h3>
-                <p class="mt-2 text-sm leading-6 text-slate-500">
-                  Earlier, at <span class="font-medium text-slate-700">{@compare_context.root.title}</span>,
-                  the conversation split. If this is not the thread you want, you can switch to {pluralize(
-                    length(inactive_branches),
-                    " the other path",
-                    " one of the other paths"
-                  )} below.
+                <h2 class="text-xl font-semibold tracking-tight text-slate-950">Other paths</h2>
+                <p class="mt-2 text-sm leading-6 text-slate-600">
+                  These paths branch from <span class="font-medium text-slate-800">{@compare_context.root.title}</span>.
                 </p>
 
-                <ul class="mt-4 divide-y divide-slate-200 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
                   <%= for branch <- inactive_branches do %>
                     <li>
                       <DialecticWeb.PathActionCardComp.path_action_card
@@ -650,9 +613,9 @@
               <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
                 <.icon name="hero-bars-3-bottom-left" class="h-7 w-7 text-slate-500" />
               </div>
-              <h2 class="mt-4 text-lg font-semibold text-slate-900">No node selected</h2>
+              <h2 class="mt-4 text-lg font-semibold text-slate-900">Choose an idea</h2>
               <p class="mt-2 text-sm leading-6 text-slate-500">
-                Pick a node from the outline to inspect its content and nearby branches.
+                Select an idea from the outline to read it and explore related paths.
               </p>
             </div>
           </div>

@@ -82,7 +82,7 @@ defmodule DialecticWeb.GraphLive do
   # presenting mode so shared links open the presentation automatically.
   @impl true
   def handle_params(%{"present" => "true", "slides" => slides_str} = params, _uri, socket) do
-    socket = DialecticWeb.LearningNavigation.assign_return(socket, params)
+    socket = DialecticWeb.GridNavigation.assign_return(socket, params)
 
     slide_ids =
       slides_str
@@ -144,7 +144,7 @@ defmodule DialecticWeb.GraphLive do
 
     {:noreply,
      socket
-     |> DialecticWeb.LearningNavigation.assign_return(params)
+     |> DialecticWeb.GridNavigation.assign_return(params)
      |> assign(:mobile_inquiry?, params["focus"] == "ask")
      |> assign_reader_path(params["path"])}
   end
@@ -2626,7 +2626,7 @@ defmodule DialecticWeb.GraphLive do
               graph_nav_params(
                 socket.assigns.token,
                 socket.assigns.reader_path_endpoint,
-                socket.assigns.learning_return
+                socket.assigns.grid_return
               )
             )
         )
@@ -2878,9 +2878,9 @@ defmodule DialecticWeb.GraphLive do
     end
   end
 
-  defp graph_nav_params(token, path_endpoint, learning_return) do
+  defp graph_nav_params(token, path_endpoint, grid_return) do
     []
-    |> DialecticWeb.LearningNavigation.with_return(learning_return)
+    |> DialecticWeb.GridNavigation.with_return(grid_return)
     |> then(fn params -> if token, do: Keyword.put(params, :token, token), else: params end)
     |> then(fn params ->
       if path_endpoint,

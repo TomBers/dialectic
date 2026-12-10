@@ -258,23 +258,11 @@ defmodule DialecticWeb.SelectionActionsComp do
         aria-labelledby={"selection-sign-in-title-#{@id}"}
         class="mt-5 rounded-xl border border-stone-300 bg-[#f4f1e9] p-4 sm:p-5"
       >
-        <p class="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-teal-800">
-          <.icon name="hero-lock-closed" class="h-4 w-4 shrink-0" /> Continue your thinking
-        </p>
-        <div class="text-slate-950">
-          <h2
-            id={"selection-sign-in-title-#{@id}"}
-            class="font-serif text-2xl font-semibold leading-tight tracking-tight"
-          >
-            You need to be logged in to use this
-          </h2>
-        </div>
-        <p class="mt-3 text-sm leading-6 text-slate-700">
-          <strong class="font-semibold text-teal-800">Accounts are free.</strong>
-          Keep track of your contributions, save highlights and bookmarks, and add personal learning plans.
-        </p>
-        <p :if={@context == :selection} class="mt-2 text-sm leading-6 text-slate-600">
-          Reading and copying text are available without an account.
+        <h2 id={"selection-sign-in-title-#{@id}"} class="text-xl font-semibold text-slate-950">
+          Log in to use this passage
+        </h2>
+        <p class="mt-2 text-sm leading-6 text-slate-700">
+          Highlight it, ask a follow-up or respond with your own thoughts.
         </p>
         <div class="mt-4 flex flex-col gap-2 sm:flex-row">
           <.link
@@ -282,7 +270,7 @@ defmodule DialecticWeb.SelectionActionsComp do
             href={~p"/users/log_in"}
             class="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
           >
-            Log in to continue
+            Log in
           </.link>
           <.link
             id={"selection-sign-up-#{@id}"}

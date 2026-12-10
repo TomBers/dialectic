@@ -3,62 +3,27 @@ defmodule DialecticWeb.GridChatComp do
   use DialecticWeb, :html
 
   attr :graph_id, :any, required: true
-  attr :presence_count, :integer, default: 0
-  attr :has_messages?, :boolean, default: false
   attr :message_count, :integer, default: 0
-  attr :avatar_url, :string, default: nil
-  attr :current_user, :any, default: nil
 
   def grid_chat_toggle(assigns) do
     ~H"""
-    <div class="pointer-events-none absolute left-4 top-4 z-20">
-      <button
-        :if={@graph_id}
-        id="grid-chat-toggle"
-        type="button"
-        phx-click={JS.dispatch("toggle-panel", to: "#graph-layout", detail: %{id: "chat-drawer"})}
-        data-panel-toggle="chat-drawer"
-        class={[
-          "pointer-events-auto inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs font-semibold shadow-[0_18px_30px_-24px_rgba(15,23,42,0.55)] ring-1 backdrop-blur transition",
-          @has_messages? &&
-            "border-amber-300/90 bg-amber-50/96 text-amber-950 ring-amber-200/90 hover:border-amber-400 hover:bg-amber-100/90 hover:text-amber-950",
-          !@has_messages? &&
-            "border-slate-200/90 bg-white/96 text-slate-700 ring-white/80 hover:border-indigo-200/80 hover:bg-indigo-50/80 hover:text-indigo-800"
-        ]}
-        aria-controls="chat-drawer"
-        aria-label={chat_toggle_label(@message_count)}
-        title={chat_toggle_label(@message_count)}
-      >
-        <span class={[
-          "relative inline-flex h-8 w-8 items-center justify-center overflow-visible rounded-full ring-1 shadow-sm",
-          @has_messages? &&
-            "bg-gradient-to-br from-amber-200 via-white to-orange-100 text-amber-800 ring-amber-300/90",
-          !@has_messages? &&
-            "bg-gradient-to-br from-indigo-100 via-white to-violet-100 text-indigo-700 ring-indigo-200/90"
-        ]}>
-          <img
-            :if={avatar_url?(@avatar_url)}
-            src={@avatar_url}
-            alt={chat_avatar_alt(@current_user)}
-            class="h-8 w-8 rounded-full object-cover"
-          />
-          <.icon :if={!avatar_url?(@avatar_url)} name="hero-user-group" class="h-4 w-4" />
-          <span class="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-slate-900 px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white">
-            {@presence_count}
-          </span>
-          <span
-            :if={@has_messages?}
-            class="absolute -bottom-0.5 -right-0.5 inline-flex h-3.5 w-3.5 items-center justify-center rounded-full bg-amber-500 ring-2 ring-white"
-            aria-hidden="true"
-          >
-            <span class="h-1.5 w-1.5 rounded-full bg-white"></span>
-          </span>
-        </span>
-        <span :if={@has_messages?} class="hidden pr-1 text-[11px] font-semibold sm:inline">
-          {message_count_label(@message_count)}
-        </span>
-      </button>
-    </div>
+    <button
+      :if={@graph_id}
+      id="grid-chat-toggle"
+      type="button"
+      phx-click={JS.dispatch("toggle-panel", to: "#graph-layout", detail: %{id: "chat-drawer"})}
+      data-panel-toggle="chat-drawer"
+      class="inline-flex h-9 items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-2.5 text-xs font-semibold text-slate-700 shadow-sm hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+      aria-controls="chat-drawer"
+      aria-label={chat_toggle_label(@message_count)}
+      title="Grid chat"
+    >
+      <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
+      <span>Chat</span>
+      <span :if={@message_count > 0} aria-hidden="true" class="text-xs tabular-nums text-slate-600">
+        {@message_count}
+      </span>
+    </button>
     """
   end
 
@@ -68,51 +33,26 @@ defmodule DialecticWeb.GridChatComp do
   attr :chat_form, :any, required: true
   attr :presence_count, :integer, default: 0
   attr :current_user, :any, default: nil
-  attr :avatar_url, :string, default: nil
 
   def grid_chat_drawer(assigns) do
     ~H"""
     <div
       id="chat-drawer"
       data-right-drawer
-      class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-slate-200/90 bg-[linear-gradient(180deg,_rgba(248,250,252,0.98)_0%,_rgba(255,255,255,0.98)_16%,_rgba(248,250,252,0.98)_100%)] opacity-0 shadow-[-28px_0_50px_-40px_rgba(15,23,42,0.42)] transform translate-x-full transition-all duration-300 ease-in-out"
+      class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-slate-200/90 bg-white opacity-0 shadow-[-28px_0_50px_-40px_rgba(15,23,42,0.42)] transform translate-x-full transition-all duration-300 ease-in-out"
     >
       <div class="flex h-full min-h-0 flex-col">
         <div class="border-b border-slate-200/90 bg-white/92 px-4 py-3 backdrop-blur">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <div class="flex items-center gap-3">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br from-indigo-100 via-white to-violet-100 text-indigo-700 ring-1 ring-indigo-200/90 shadow-sm">
-                  <img
-                    :if={avatar_url?(@avatar_url)}
-                    src={@avatar_url}
-                    alt={chat_avatar_alt(@current_user)}
-                    class="h-10 w-10 object-cover"
-                  />
-                  <.icon
-                    :if={!avatar_url?(@avatar_url)}
-                    name="hero-chat-bubble-left-right"
-                    class="h-5 w-5"
-                  />
-                </span>
-                <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <h2 class="truncate text-lg font-semibold tracking-tight text-slate-950">
-                      Chat
-                    </h2>
-                    <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200/80">
-                      <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                      {viewer_count_label(@presence_count)}
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <h2 class="text-lg font-semibold text-slate-950">Chat</h2>
+              <p class="text-xs text-slate-600">{viewer_count_label(@presence_count)}</p>
             </div>
             <div class="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 phx-click="open_share_modal"
-                class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 text-xs font-semibold text-indigo-700 shadow-sm transition hover:border-indigo-300 hover:bg-indigo-100 hover:text-indigo-800"
+                class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
                 aria-label="Invite people to this grid"
                 title="Invite people"
               >
@@ -158,8 +98,7 @@ defmodule DialecticWeb.GridChatComp do
                   class="inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 shadow-sm ring-1 ring-white/80"
                   title={presence_title(presence)}
                 >
-                  <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-visible rounded-full bg-gradient-to-br from-indigo-100 via-white to-violet-100 text-[8px] font-bold uppercase text-indigo-700 ring-1 ring-indigo-200/90">
-                    <span class="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-emerald-500 ring-2 ring-white"></span>
+                  <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-visible rounded-full bg-teal-50 text-[8px] font-bold uppercase text-teal-800">
                     <img
                       :if={avatar_url?(presence_avatar_url(presence))}
                       src={presence_avatar_url(presence)}
@@ -209,16 +148,16 @@ defmodule DialecticWeb.GridChatComp do
           tabindex="0"
           role="region"
           aria-label="Grid chat messages"
-          class="min-h-0 flex-1 space-y-0.5 overflow-y-auto bg-[linear-gradient(180deg,_rgba(248,250,252,0.45)_0%,_rgba(255,255,255,0.25)_18%,_rgba(248,250,252,0.72)_100%)] px-2.5 py-3"
+          class="min-h-0 flex-1 space-y-0.5 overflow-y-auto bg-slate-50 px-2.5 py-3"
         >
           <div
             id="grid-chat-messages-empty"
             class="hidden only:flex h-full items-center justify-center px-3 py-10 text-center"
           >
-            <div class="max-w-sm rounded-[1.5rem] border border-dashed border-slate-200 bg-white/80 px-5 py-8 shadow-[0_12px_28px_-26px_rgba(15,23,42,0.32)]">
+            <div class="max-w-sm">
               <p class="text-sm font-semibold text-slate-800">No messages yet</p>
               <p class="mt-1 text-sm leading-6 text-slate-500">
-                Start the conversation with the people currently exploring this grid.
+                Send a message to the people viewing this grid.
               </p>
             </div>
           </div>
@@ -229,7 +168,7 @@ defmodule DialecticWeb.GridChatComp do
                   <span class={[
                     "inline-flex h-4 w-4 shrink-0 translate-y-0.5 items-center justify-center overflow-hidden rounded-full text-[7px] font-bold uppercase ring-1 ring-white/90",
                     authored_by_current_user?(message, @current_user) &&
-                      "bg-gradient-to-br from-indigo-600 to-violet-600 text-white",
+                      "bg-teal-800 text-white",
                     !authored_by_current_user?(message, @current_user) &&
                       "bg-slate-900 text-white"
                   ]}>
@@ -354,10 +293,7 @@ defmodule DialecticWeb.GridChatComp do
   defp chat_toggle_label(_message_count), do: "Open viewer chat"
 
   defp message_count_label(1), do: "1 message"
-  defp message_count_label(count) when is_integer(count), do: "#{count} messages"
-  defp message_count_label(_count), do: "New messages"
-
-  defp chat_avatar_alt(_current_user), do: "Your profile image"
+  defp message_count_label(count), do: "#{count} messages"
 
   defp presence_avatar_url(presence) do
     presence
