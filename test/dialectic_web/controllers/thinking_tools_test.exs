@@ -12,6 +12,13 @@ defmodule DialecticWeb.ThinkingToolsTest do
     assert page |> LazyHTML.query("#thinking-tools-start") |> LazyHTML.attribute("href") ==
              ["/features/thinking-tools#explain"]
 
+    assert page
+           |> LazyHTML.query("#thinking-tools-jump-clarify .hero-light-bulb")
+           |> Enum.count() == 1
+
+    assert page |> LazyHTML.query("#says_who summary h3") |> LazyHTML.text() =~ "Source Check"
+    assert page |> LazyHTML.query("#says_who summary .hero-user") |> Enum.count() == 1
+
     for group <- DialecticWeb.ThinkingTools.groups() do
       assert page |> LazyHTML.query("details##{group.id} > summary h2") |> Enum.count() == 1
 
@@ -19,6 +26,13 @@ defmodule DialecticWeb.ThinkingToolsTest do
                ["thinking-goal"]
 
       [starting_tool | other_tools] = group.tools
+      control = DialecticWeb.ThinkingTools.control(starting_tool.key)
+      section_icon = LazyHTML.query(page, "#thinking-goals-#{group.id} h2 > span:first-child")
+
+      assert section_icon |> LazyHTML.query(".#{control.icon}") |> Enum.count() == 1
+
+      assert [icon_classes] = LazyHTML.attribute(section_icon, "class")
+      assert icon_classes =~ DialecticWeb.ColUtils.tool_color_class(control.tone)
 
       assert page
              |> LazyHTML.query("##{group.id} #thinking-example-#{starting_tool.key}[open]")

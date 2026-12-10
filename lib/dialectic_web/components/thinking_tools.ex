@@ -1,13 +1,15 @@
 defmodule DialecticWeb.ThinkingTools do
   use Phoenix.Component
   use DialecticWeb, :verified_routes
+  import DialecticWeb.CoreComponents, only: [icon: 1]
+
+  alias DialecticWeb.ColUtils
 
   @groups [
     %{
       id: "understand",
       title: "Understand more deeply",
       short: "Understand",
-      icon: "hero-light-bulb",
       question: "What does this idea really mean?",
       description: "Make the explanation clearer and uncover what it takes for granted.",
       tools: [
@@ -44,7 +46,6 @@ defmodule DialecticWeb.ThinkingTools do
       id: "challenge",
       title: "Test and challenge",
       short: "Challenge",
-      icon: "hero-magnifying-glass",
       question: "How well does the claim hold up?",
       description:
         "Look for exceptions, missing information and evidence that deserves checking.",
@@ -83,7 +84,6 @@ defmodule DialecticWeb.ThinkingTools do
       id: "expand",
       title: "Expand understanding",
       short: "Expand",
-      icon: "hero-arrow-trending-up",
       question: "Where could this idea lead?",
       description: "Explore connections, consequences and changes of circumstance.",
       tools: [
@@ -120,7 +120,6 @@ defmodule DialecticWeb.ThinkingTools do
       id: "compare",
       title: "Compare perspectives",
       short: "Compare",
-      icon: "hero-scale",
       question: "What can another reading show me?",
       description: "Build fair cases and identify the differences that matter.",
       tools: [
@@ -177,7 +176,6 @@ defmodule DialecticWeb.ThinkingTools do
       id: "connect",
       title: "Connect ideas and plan ahead",
       short: "Connect",
-      icon: "hero-map",
       question: "What have I learned, and what comes next?",
       description: "Bring useful findings together or choose the next question to pursue.",
       tools: [
@@ -213,8 +211,65 @@ defmodule DialecticWeb.ThinkingTools do
     "pro_con" => "pros_cons"
   }
 
+  @toolbar_actions %{
+    "explain" => %{label: "Explain", icon: "hero-question-mark-circle", tone: "explain"},
+    "pros_cons" => %{label: "Pro | Con", icon: "hero-scale", tone: "pros_cons"},
+    "related_ideas" => %{label: "Related ideas", icon: "hero-light-bulb", tone: "ideas"},
+    "synthesis" => %{label: "Synthesis", icon: "hero-arrows-pointing-in", tone: "synthesis"}
+  }
+
+  @advanced_labels %{
+    "clarify" => "Clarify Terms",
+    "assumptions" => "Assumptions",
+    "says_who" => "Source Check",
+    "steel_man" => "Steel Man",
+    "counterexample" => "Test",
+    "who_disagrees" => "Other Perspectives",
+    "implications" => "Implications",
+    "blind_spots" => "Blind Spots",
+    "what_if" => "What If"
+  }
+
   def groups, do: @groups
   def tools, do: Enum.flat_map(@groups, & &1.tools)
+  def toolbar_actions, do: @toolbar_actions
+
+  def control("learning_plan"),
+    do: %{label: "Add a learning plan", icon: "hero-sparkles", tone: "clarify"}
+
+  def control(key) when key in ["thesis", "antithesis"] do
+    tool = Enum.find(tools(), &(&1.key == key))
+    %{@toolbar_actions["pros_cons"] | label: tool.label}
+  end
+
+  def control(key) do
+    Map.get_lazy(@toolbar_actions, key, fn ->
+      %{
+        label: Map.fetch!(@advanced_labels, key),
+        icon: ColUtils.advanced_tool_icon(key),
+        tone: key
+      }
+    end)
+  end
+
+  attr :name, :string, required: true
+  attr :tone, :string, required: true
+  attr :large, :boolean, default: false
+
+  def tool_icon(assigns) do
+    ~H"""
+    <span
+      aria-hidden="true"
+      class={[
+        "inline-flex shrink-0 items-center justify-center rounded-lg",
+        if(@large, do: "h-10 w-10", else: "h-7 w-7"),
+        ColUtils.tool_color_class(@tone)
+      ]}
+    >
+      <.icon name={@name} class={if(@large, do: "h-5 w-5", else: "h-4 w-4")} />
+    </span>
+    """
+  end
 
   def key(value) do
     candidate = Map.get(@aliases, value, value)
@@ -229,31 +284,17 @@ defmodule DialecticWeb.ThinkingTools do
   end
 
   def action_sections do
-    labels = %{
-      "clarify" => "Clarify Terms",
-      "assumptions" => "Assumptions",
-      "says_who" => "Source Check",
-      "steel_man" => "Steel Man",
-      "counterexample" => "Test",
-      "who_disagrees" => "Other Perspectives",
-      "implications" => "Implications",
-      "blind_spots" => "Blind Spots",
-      "what_if" => "What If"
-    }
-
     for group <- @groups,
-        moves = Enum.filter(group.tools, &Map.has_key?(labels, &1.key)),
+        moves = Enum.filter(group.tools, &Map.has_key?(@advanced_labels, &1.key)),
         moves != [] do
       %{
         title: group.short,
         tools:
           Enum.map(moves, fn tool ->
-            %{
+            Map.merge(control(tool.key), %{
               key: tool.key,
-              label: labels[tool.key],
-              icon: DialecticWeb.ColUtils.advanced_tool_icon(tool.key),
-              blurb: DialecticWeb.ColUtils.advanced_tool_description(tool.key)
-            }
+              blurb: ColUtils.advanced_tool_description(tool.key)
+            })
           end)
       }
     end

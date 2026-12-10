@@ -77,28 +77,63 @@ defmodule DialecticWeb.HomeLive do
       <div id="home" class="min-h-screen bg-[#f4f1e9] text-slate-950 antialiased">
         <section
           id="home-hero"
-          class="bg-slate-950 text-white"
+          class="relative isolate min-h-[72svh] overflow-hidden border-b border-slate-700 bg-slate-950 text-white sm:min-h-[78svh]"
           aria-labelledby="home-hero-title"
         >
-          <div class="mx-auto grid w-full max-w-6xl items-center gap-8 px-5 py-10 sm:px-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:py-14 lg:gap-12 lg:py-16">
-            <div class="min-w-0">
+          <img
+            id="home-hero-background"
+            src={~p"/images/fractal-branching-tree-1280.webp"}
+            srcset={
+              "#{~p"/images/fractal-branching-tree-768.webp"} 768w, #{~p"/images/fractal-branching-tree-1280.webp"} 1280w, #{~p"/images/fractal-branching-tree-1536.webp"} 1536w"
+            }
+            sizes="100vw"
+            alt=""
+            width="1536"
+            height="850"
+            fetchpriority="high"
+            decoding="async"
+            class="absolute inset-0 -z-20 h-full w-full object-cover opacity-55 saturate-[1.15]"
+            aria-hidden="true"
+          />
+          <div class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(2,6,23,0.94)_0%,rgba(2,6,23,0.72)_48%,rgba(2,6,23,0.54)_100%)]">
+          </div>
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_24%,rgba(99,102,241,0.25),transparent_30%),radial-gradient(circle_at_18%_90%,rgba(20,184,166,0.20),transparent_34%),radial-gradient(circle_at_92%_86%,rgba(245,158,11,0.12),transparent_24%)]"
+          >
+          </div>
+          <div
+            aria-hidden="true"
+            class="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,#2dd4bf_0%,#818cf8_52%,#fbbf24_100%)]"
+          >
+          </div>
+
+          <div class="mx-auto grid min-h-[72svh] w-full max-w-7xl items-center gap-12 px-5 py-16 sm:min-h-[78svh] sm:px-8 lg:grid-cols-2 lg:items-center lg:px-10">
+            <div class="max-w-4xl">
+              <p class="flex items-center gap-3 text-xl font-semibold text-slate-200">
+                <img
+                  id="home-hero-logo"
+                  src={~p"/images/brandmark.svg"}
+                  alt=""
+                  width="36"
+                  height="36"
+                  class="h-9 w-9 shrink-0"
+                />
+                <span id="home-hero-brand">RationalGrid</span>
+                <span id="home-hero-descriptor" class="text-sm font-normal text-teal-200">
+                  Your AI workshop
+                </span>
+              </p>
               <h1
                 id="home-hero-title"
-                class="text-[clamp(2.125rem,1.25rem+3.125vw,4.125rem)] font-semibold leading-[1.04] tracking-tight"
+                class="mt-7 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl xl:text-6xl"
               >
-                <span class="block">Ask a question.</span>
-                <span class="block text-teal-200">See where it leads.</span>
+                Learn today. <span class="text-teal-200">Remember tomorrow.</span>
               </h1>
-              <p
-                id="home-hero-subheading"
-                class="mt-4 max-w-sm text-pretty text-lg leading-7 text-slate-200"
-              >
-                Get an answer from AI, then turn it into a map of ideas you can explore and come back to.
+              <p id="home-hero-subheading" class="mt-6 max-w-xl text-lg leading-8 text-slate-200">
+                Go beyond easy answers and arguments that hide behind jargon. Explore ideas in depth, remember what you learn, and share your thinking with others.
               </p>
-              <div
-                id="start-here"
-                class="mt-6 flex scroll-mt-20 flex-wrap items-center gap-x-5 gap-y-1"
-              >
+              <div id="start-here" class="mt-7 scroll-mt-24">
                 <.link
                   id={
                     if(@current_user, do: "home-hero-start-grid-link", else: "home-hero-sign-up-link")
@@ -109,51 +144,50 @@ defmodule DialecticWeb.HomeLive do
                     if @current_user, do: "start_grid_clicked", else: "sign_up_cta_clicked"
                   }
                   data-analytics-location="home_hero"
-                  class="inline-flex min-h-12 items-center gap-2 rounded-md bg-teal-300 px-4 py-2.5 font-semibold text-slate-950 hover:bg-teal-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200"
+                  class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-teal-300 px-5 py-3 text-base font-semibold text-slate-950 transition hover:bg-teal-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500"
                 >
                   {if @current_user, do: "Create a grid", else: "Create a free account"}
                   <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
-                <.link
-                  id="home-explore-link"
-                  navigate={~p"/community"}
-                  data-analytics-event="community_clicked"
-                  data-analytics-location="home_hero"
-                  class="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-teal-200 underline decoration-teal-200/50 underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-200"
-                >
-                  Explore Community <.icon name="hero-arrow-right" class="h-3.5 w-3.5" />
-                </.link>
               </div>
             </div>
 
-            <div
-              id="home-example-video"
-              class="relative mx-auto aspect-video w-full max-w-[32rem] overflow-hidden rounded-xl border border-slate-700 bg-slate-900"
-              phx-hook="YouTubeFacade"
-              phx-update="ignore"
-              data-video-id="nZOqbspGPfY"
-              data-video-title="RationalGrid product video"
-            >
-              <img
-                src={~p"/images/rationalgrid-video-preview-768.webp"}
-                srcset={"#{~p"/images/rationalgrid-video-preview-768.webp"} 768w, #{~p"/images/rationalgrid-video-preview.webp"} 1280w"}
-                sizes="(min-width: 1152px) 480px, (min-width: 768px) 45vw, 100vw"
-                alt=""
-                width="768"
-                height="432"
-                class="h-full w-full object-cover"
-                decoding="async"
-              />
-              <button
-                id="home-example-video-play"
-                type="button"
-                class="absolute inset-0 flex items-center justify-center bg-slate-950/30 text-white transition hover:bg-slate-950/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300"
-                aria-label="Play RationalGrid product video"
-              >
-                <span class="flex size-16 items-center justify-center rounded-full bg-teal-300 text-slate-950 shadow-xl">
-                  <.icon name="hero-play-solid" class="ml-1 size-8" />
-                </span>
-              </button>
+            <div id="home-hero-tour" class="min-w-0">
+              <p class="mb-3 text-sm font-semibold text-teal-100">See how RationalGrid works</p>
+              <div class="border border-slate-700 bg-black p-2 shadow-2xl sm:p-3">
+                <div
+                  id="home-example-video"
+                  class="relative aspect-video w-full overflow-hidden bg-slate-900"
+                  phx-hook="YouTubeFacade"
+                  phx-update="ignore"
+                  data-video-id="nZOqbspGPfY"
+                  data-video-title="RationalGrid product video"
+                >
+                  <img
+                    src={~p"/images/rationalgrid-video-preview-768.webp"}
+                    srcset={
+                    "#{~p"/images/rationalgrid-video-preview-768.webp"} 768w, #{~p"/images/rationalgrid-video-preview.webp"} 1280w"
+                  }
+                    sizes="(min-width: 1280px) 568px, (min-width: 1024px) 45vw, 100vw"
+                    alt=""
+                    width="768"
+                    height="432"
+                    class="h-full w-full object-cover"
+                    loading="eager"
+                    decoding="async"
+                  />
+                  <button
+                    id="home-example-video-play"
+                    type="button"
+                    class="absolute inset-0 flex items-center justify-center bg-slate-950/30 text-white transition hover:bg-slate-950/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300"
+                    aria-label="Play RationalGrid product video"
+                  >
+                    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-teal-300 text-slate-950 shadow-xl transition hover:scale-105">
+                      <.icon name="hero-play-solid" class="ml-1 h-8 w-8" />
+                    </span>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -167,10 +201,7 @@ defmodule DialecticWeb.HomeLive do
               >
                 Explore a question
               </h2>
-              <p
-                id="home-exploration-tools"
-                class="mt-4 max-w-prose text-pretty text-base leading-7 text-slate-700"
-              >
+              <p class="mt-4 max-w-prose text-pretty text-base leading-7 text-slate-700">
                 Select a phrase in an answer and follow the questions it raises. The grid keeps each branch connected to the passage that sparked it.
               </p>
             </div>
@@ -178,34 +209,36 @@ defmodule DialecticWeb.HomeLive do
               <LearningPreview.grid />
             </div>
             <div class="md:self-start">
+              <ul id="home-exploration-tools" role="list" class="space-y-2 md:mt-5">
+                <%= for {key, prompt} <- [
+                  {"clarify", "What does ‘infinite’ mean here?"},
+                  {"what_if", "What if the books had no fixed length?"},
+                  {"related_ideas", "Which other stories explore infinity?"}
+                ] do %>
+                  <% control = ThinkingTools.control(key) %>
+                  <li>
+                    <.link
+                      id={"home-tool-#{key}"}
+                      href={ThinkingTools.href(key)}
+                      class="flex min-h-11 items-center gap-3 rounded-lg border border-stone-300 bg-white px-3 py-2 hover:border-teal-700 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                    >
+                      <ThinkingTools.tool_icon name={control.icon} tone={control.tone} />
+                      <span class="min-w-0 flex-1">
+                        <span class="block text-sm font-semibold">{control.label}</span>
+                        <span class="block text-pretty text-sm leading-5 text-slate-600">{prompt}</span>
+                      </span>
+                      <.icon name="hero-chevron-right" class="h-4 w-4 shrink-0 text-teal-800" />
+                    </.link>
+                  </li>
+                <% end %>
+              </ul>
               <.link
                 id="home-thinking-tools-link"
                 href={~p"/features/thinking-tools"}
                 class="mt-3 inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
               >
-                Explore the thinking tools
+                See all thinking tools
               </.link>
-              <details id="home-more-examples" class="text-sm text-slate-700">
-                <summary class="min-h-11 w-fit cursor-pointer rounded py-3 font-medium hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800">
-                  More example grids
-                </summary>
-                <ul class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
-                  <li>
-                    <.link
-                      id="home-example-ai-thinking-link"
-                      href="https://rationalgrid.ai/g/does-ai-make-us-better-thinkers-9bbf4e"
-                      class="inline-flex min-h-11 items-center text-teal-900 underline underline-offset-4 hover:text-teal-950"
-                    >Does AI make us better thinkers?</.link>
-                  </li>
-                  <li>
-                    <.link
-                      id="home-example-experts-link"
-                      href="https://rationalgrid.ai/g/how-can-you-trust-experts-without-surrendering-you-2aa336"
-                      class="inline-flex min-h-11 items-center text-teal-900 underline underline-offset-4 hover:text-teal-950"
-                    >When should you trust experts?</.link>
-                  </li>
-                </ul>
-              </details>
             </div>
           </div>
         </section>
@@ -221,20 +254,48 @@ defmodule DialecticWeb.HomeLive do
                 id="home-learning-title"
                 class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
               >
-                Remember and share
+                Keep what you learn
               </h2>
               <div class="mt-5 space-y-4">
+                <div class="flex items-start gap-3">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-950">
+                    <.icon name="hero-folder" class="size-4" />
+                  </span>
+                  <div>
+                    <h3 class="font-semibold leading-6">Organise by topic or project</h3>
+                    <p
+                      id="home-learning-organise"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                    >
+                      Grid tags become Topics in My Learning. Build your own Collections and folders to organise a subject or project your way.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start gap-3">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-950">
+                    <.icon name="hero-magnifying-glass" class="size-4" />
+                  </span>
+                  <div>
+                    <h3 class="font-semibold leading-6">Find the passage you remember</h3>
+                    <p
+                      id="home-learning-search"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                    >
+                      Search across My Learning or within a collection. Find matches in grid titles, answers, sources and highlights, then open them in context.
+                    </p>
+                  </div>
+                </div>
                 <div class="flex items-start gap-3">
                   <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-950">
                     <.icon name="hero-bookmark" class="size-4" />
                   </span>
                   <div>
-                    <h3 class="font-semibold leading-6">See what stuck</h3>
+                    <h3 class="font-semibold leading-6">Revisit what you saved</h3>
                     <p
                       id="home-recall"
                       class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
                     >
-                      Organise grids, bookmarks and highlights in My Learning. A few days later, explain an idea from memory, then reopen your grid to see what you missed.
+                      Bookmark an answer or highlight a passage. A few days later, explain an idea from memory and reopen what you saved to check it.
                     </p>
                   </div>
                 </div>
@@ -263,13 +324,15 @@ defmodule DialecticWeb.HomeLive do
                   Open My Learning <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
                 <.link
-                  id="home-community-grids-link"
-                  navigate={~p"/community"}
-                  data-analytics-event="community_clicked"
-                  data-analytics-location="home_community"
+                  :if={!@current_user}
+                  id="home-start-learning-link"
+                  href={start_grid_path(@current_user)}
+                  data-preserve-auth-return="false"
+                  data-analytics-event="sign_up_cta_clicked"
+                  data-analytics-location="home_learning_story"
                   class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
                 >
-                  Explore community grids
+                  Start your first grid <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
               </div>
             </div>

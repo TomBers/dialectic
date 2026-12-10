@@ -28,7 +28,8 @@ defmodule DialecticWeb.HomeLiveTest do
              "#home > #home-hero + #home-grid-story + #home-learning-story + footer"
            )
 
-    assert has_element?(view, "#home-hero #home-explore-link[href='/community']")
+    assert has_element?(view, "#home-hero #home-hero-title", "Learn today. Remember tomorrow.")
+    assert has_element?(view, "#home-hero #home-hero-background[fetchpriority='high']")
     assert has_element?(view, "#home-hero #home-example-video #home-example-video-play")
     refute has_element?(view, "#home-hero #home-grid-preview")
     assert has_element?(view, "#home-thinking-tools-link[href='/features/thinking-tools']")
@@ -60,18 +61,21 @@ defmodule DialecticWeb.HomeLiveTest do
 
     assert has_element?(view, "#home-preview-bookmark", "The Library of Babel")
     assert has_element?(view, "#home-preview-highlight", "every possible book of a fixed length")
+    assert has_element?(view, "#home-preview-collection", "Literature and maths")
+    assert has_element?(view, "#home-preview-topic", "Infinity")
+    assert has_element?(view, "#home-preview-search", "fixed length")
     assert has_element?(view, "#home-recall", "explain an idea from memory")
     assert has_element?(view, "#home-share", "a link to a grid or a highlighted passage")
 
     assert has_element?(
              view,
-             "#home-example-grid-link[href='https://rationalgrid.ai/g/borges-and-infinity-9d9c28/graph?node=1']",
-             "Open the Borges grid"
+             "#home-example-grid-link[href='/community']",
+             "Browse community grids"
            )
 
-    assert has_element?(view, "#home-more-examples:not([open]) > summary")
-    assert has_element?(view, "#home-more-examples #home-example-ai-thinking-link")
-    assert has_element?(view, "#home-more-examples #home-example-experts-link")
+    for tool <- ~w(clarify what_if related_ideas) do
+      assert has_element?(view, "#home-tool-#{tool}[href='/features/thinking-tools##{tool}']")
+    end
   end
 
   test "links to the six social channels in the footer", %{conn: conn} do
@@ -101,7 +105,8 @@ defmodule DialecticWeb.HomeLiveTest do
              "Create a free account"
            )
 
-    assert has_element?(view, "#home-community-grids-link[href='/community']")
+    assert has_element?(view, "#home-example-grid-link[href='/community']")
+    assert has_element?(view, "#home-start-learning-link[href^='/users/register?return_to=']")
     assert has_element?(view, "#home-footer-guide-link[href='/intro/how']")
     assert has_element?(view, "#home-footer-ai-link[href='/intro/ai#faqs']", "FAQs")
     refute has_element?(view, "#home-my-learning-link")

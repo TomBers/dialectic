@@ -74,12 +74,12 @@ defmodule DialecticWeb.LearningPreview do
       <figcaption class="rounded-b-xl border-t border-stone-200 bg-white px-4 py-1 sm:px-6">
         <.link
           id="home-example-grid-link"
-          href="https://rationalgrid.ai/g/borges-and-infinity-9d9c28/graph?node=1"
-          data-analytics-event="case_study_clicked"
+          navigate={~p"/community"}
+          data-analytics-event="community_clicked"
           data-analytics-location="home_grid_story"
           class="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
         >
-          Open the Borges grid <.icon name="hero-arrow-up-right" class="h-3.5 w-3.5" />
+          Browse community grids <.icon name="hero-arrow-right" class="h-3.5 w-3.5" />
         </.link>
       </figcaption>
     </figure>
@@ -92,30 +92,52 @@ defmodule DialecticWeb.LearningPreview do
     ~H"""
     <figure
       id="home-library-preview"
-      aria-label="Example collection with a saved grid, bookmark and highlight"
+      aria-label="Example of finding a saved passage in My Learning"
       class="rounded-xl border border-indigo-200 bg-white"
     >
       <figcaption class="flex flex-wrap items-center gap-2 rounded-t-xl border-b border-indigo-200 bg-indigo-100 px-4 py-3 text-sm font-semibold sm:px-5">
-        <.icon name="hero-folder" class="h-4 w-4 text-indigo-900" /> My Learning
-        <.icon name="hero-chevron-right" class="h-3.5 w-3.5 text-slate-600" />
-        <span class="font-normal text-slate-700">Literature and maths collection</span>
+        <.icon name="hero-squares-2x2" class="h-4 w-4 text-indigo-900" /> My Learning
       </figcaption>
       <div class="px-4 py-4 sm:px-5">
-        <p class="font-serif text-lg font-semibold leading-6">{@topic}</p>
         <div
-          id="home-preview-bookmark"
-          class="mt-2 flex items-center gap-2 text-sm leading-5 text-teal-900"
+          id="home-preview-collection"
+          class="flex flex-wrap items-center gap-2 text-sm text-teal-900"
         >
-          <.icon name="hero-bookmark" class="h-4 w-4 shrink-0" />
-          <span><span class="sr-only">Bookmark</span>{@answer_title}</span>
+          <.icon name="hero-folder" class="h-4 w-4 shrink-0" />
+          <span class="font-semibold">Literature and maths</span>
+          <.icon name="hero-chevron-right" class="h-3 w-3 shrink-0" />
+          <span>Borges</span>
         </div>
-        <blockquote
-          id="home-preview-highlight"
-          class="mt-2 border-l-2 border-amber-400 bg-amber-50 px-3 py-1.5 text-sm leading-5 text-slate-700"
+        <p
+          id="home-preview-search"
+          class="mt-3 flex items-center gap-2 rounded-md border border-stone-300 bg-stone-50 px-3 py-2 text-sm text-slate-700"
         >
-          <span class="sr-only">Highlighted passage</span>
-          {@excerpt}
-        </blockquote>
+          <.icon name="hero-magnifying-glass" class="h-4 w-4 shrink-0 text-slate-500" />
+          <span><span class="sr-only">Example search:</span>fixed length</span>
+        </p>
+        <div class="mt-3 rounded-md border border-stone-200 p-3">
+          <p class="font-serif text-lg font-semibold leading-6">{@topic}</p>
+          <p
+            id="home-preview-topic"
+            class="mt-1 flex items-center gap-1.5 text-xs font-medium text-teal-800"
+          >
+            <.icon name="hero-tag" class="h-3.5 w-3.5 shrink-0" /> Infinity
+          </p>
+          <div
+            id="home-preview-bookmark"
+            class="mt-3 flex items-center gap-2 text-sm leading-5 text-teal-900"
+          >
+            <.icon name="hero-bookmark" class="h-4 w-4 shrink-0" />
+            <span><span class="sr-only">Bookmark</span>{@answer_title}</span>
+          </div>
+          <blockquote
+            id="home-preview-highlight"
+            class="mt-2 border-l-2 border-amber-400 bg-amber-50 px-3 py-1.5 text-sm leading-5 text-slate-700"
+          >
+            <span class="sr-only">Matching highlight:</span>
+            {@excerpt}
+          </blockquote>
+        </div>
       </div>
     </figure>
     """
