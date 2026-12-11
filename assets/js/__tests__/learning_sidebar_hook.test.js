@@ -95,7 +95,9 @@ describe("mobile learning sidebar", () => {
     setup();
     open();
     const link = byId("collection");
-    const click = (options = {}) => link.dispatchEvent(new MouseEvent("click", { bubbles: true, ...options }));
+    link.closest("main").addEventListener("click", (event) => event.preventDefault());
+    const click = (options = {}) =>
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...options }));
     click({ ctrlKey: true });
     expect(byId("learning-sidebar").inert).toBe(false);
     click();

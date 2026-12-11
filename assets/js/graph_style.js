@@ -32,6 +32,7 @@ const SPACED_NODE_FONT_SIZE = 16;
 const SPACED_NODE_LINE_HEIGHT = 1.35;
 const COMPACT_NODE_FONT_SIZE = 11;
 const COMPACT_NODE_LINE_HEIGHT = 1.25;
+const GRAPH_LABEL_FONT_WEIGHT = 500;
 const GRAPH_LABEL_FONT_FAMILY =
   'InterVariable, Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
@@ -64,6 +65,48 @@ const blendColors = (foreground, background, proportion) => {
 
 export function graphStyle(viewMode = "spaced", options = {}) {
   const isCompact = viewMode === "compact";
+  const fontSize = isCompact ? COMPACT_NODE_FONT_SIZE : SPACED_NODE_FONT_SIZE;
+  const lineHeight = isCompact ? COMPACT_NODE_LINE_HEIGHT : SPACED_NODE_LINE_HEIGHT;
+  const label = (node) =>
+    processNodeContent(
+      node.data("content") || "",
+      true,
+      isCompact ? COMPACT_NODE_TITLE_CUTOFF : SPACED_NODE_TITLE_CUTOFF,
+    );
+  const textWidth = (node) =>
+    isCompact ? getCompactNodeWidth(node) - 8 : SPACED_NODE_WIDTH - SPACED_NODE_TEXT_PADDING;
+  const questionFontSize = isCompact ? fontSize : 14;
+  const questionTextWidth = isCompact ? textWidth : () => 200;
+  const presentationFontWeight = isCompact ? "normal" : "bold";
+  const presentationLineHeight = isCompact ? 1.2 : 1.3;
+  let labelContext;
+  const labelHeight = (
+    node, size, maxWidth, weight = GRAPH_LABEL_FONT_WEIGHT, leading = lineHeight,
+  ) => {
+    const ownerDocument = node.cy?.().container()?.ownerDocument;
+    labelContext ??= ownerDocument?.createElement("canvas").getContext("2d");
+    if (labelContext) {
+      labelContext.font = `${weight} ${size}px ${GRAPH_LABEL_FONT_FAMILY}`;
+    }
+    const text = label(node);
+    const measure = (line) => Math.ceil(
+      labelContext?.measureText(line).width ?? line.replaceAll("\u200b", "").length * size * 0.55,
+    );
+
+    if (measure(text) <= maxWidth) return size;
+
+    // Cytoscape wraps at spaces and at the breaks inserted by processNodeContent.
+    let lines = 1;
+    let line = "";
+    for (const [segment] of text.matchAll(/[^\s\u200b]+[\s\u200b]*/g)) {
+      if (line && measure(line + segment) > maxWidth) {
+        lines++;
+        line = "";
+      }
+      line += segment;
+    }
+    return size * (1 + (lines - 1) * leading);
+  };
   const highContrast = options.highContrast === true;
   const colors = canvasPalette();
   const surface = colors["base-100"];
@@ -72,9 +115,6 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   const line = blendColors(content, surface, 0.55);
   const muted = blendColors(content, surface, 0.8);
   const tintedSurface = (tone, strength) => blendColors(tone, surface, strength);
-  // Apply interaction states atomically. Animated style changes rebuild WebGL
-  // label textures on each frame and can briefly mix old labels with new edges.
-  const transitionDuration = () => "0ms";
   const relationshipLabelStyle = {
     label: edgeRelationLabel,
     "font-family": GRAPH_LABEL_FONT_FAMILY,
@@ -103,37 +143,25 @@ export function graphStyle(viewMode = "spaced", options = {}) {
           if (!isCompact) return SPACED_NODE_WIDTH;
           return getCompactNodeWidth(n);
         },
-        height: "label",
+        height: (node) => labelHeight(node, fontSize, textWidth(node)),
         "min-width": isCompact ? 50 : 72,
         "min-height": isCompact ? 14 : 22,
         padding: isCompact ? "4px" : "14px",
         "text-wrap": "wrap",
-        "text-max-width": (n) => {
-          if (!isCompact) return SPACED_NODE_WIDTH - SPACED_NODE_TEXT_PADDING;
-          return getCompactNodeWidth(n) - 8;
-        },
+        "text-max-width": textWidth,
 
         /* label ----------------------------------------------------------- */
-        label: (ele) => {
-          const text = processNodeContent(
-            ele.data("content") || "",
-            true,
-            isCompact ? COMPACT_NODE_TITLE_CUTOFF : SPACED_NODE_TITLE_CUTOFF,
-          );
-          return text;
-        },
+        label,
 
         /* font & layout --------------------------------------------------- */
         "font-family": GRAPH_LABEL_FONT_FAMILY,
-        "font-size": isCompact ? COMPACT_NODE_FONT_SIZE : SPACED_NODE_FONT_SIZE,
+        "font-size": fontSize,
         "text-metrics": "font",
-        "font-weight": 500,
+        "font-weight": GRAPH_LABEL_FONT_WEIGHT,
         "text-halign": "center",
         "text-valign": "center",
         "text-justification": isCompact ? "center" : "left",
-        "line-height": isCompact
-          ? COMPACT_NODE_LINE_HEIGHT
-          : SPACED_NODE_LINE_HEIGHT,
+        "line-height": lineHeight,
 
         /* aesthetics ------------------------------------------------------ */
         shape: "roundrectangle",
@@ -155,10 +183,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         ghost: "no",
 
         /* Keep node and relationship state changes in the same frame. */
-        "transition-property":
-          "background-color border-color border-width opacity underlay-opacity underlay-padding",
-        "transition-duration": transitionDuration("170ms"),
-        "transition-timing-function": "ease-in-out-sine",
+
       },
     },
     {
@@ -191,7 +216,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         "line-color": highContrast ? muted : line,
         "line-fill": "solid",
         "line-cap": "round",
-        "curve-style": "round-taxi",
+        // Cytoscape's WebGL edge renderer accepts straight and Bézier paths.
+        "curve-style": options.webgl ? "bezier" : "round-taxi",
         "taxi-direction": graphTaxiDirection,
         "taxi-turn": stableTaxiTurn,
         "taxi-turn-min-distance": isCompact ? 12 : 18,
@@ -201,9 +227,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         "target-arrow-color": highContrast ? muted : line,
         "arrow-scale": isCompact ? 0.58 : 0.76,
         opacity: highContrast ? 0.86 : 0.74,
-        "transition-property": "line-color target-arrow-color width opacity",
-        "transition-duration": transitionDuration("150ms"),
-        "transition-timing-function": "ease-in-out-sine",
+
       },
     },
 
@@ -283,8 +307,9 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         color: content,
         ...(nodeType === "question" ? {
           width: (node) => isCompact ? getCompactNodeWidth(node) : 220,
-          "text-max-width": (node) => isCompact ? getCompactNodeWidth(node) - 8 : 200,
-          "font-size": isCompact ? 11 : 14,
+          height: (node) => labelHeight(node, questionFontSize, questionTextWidth(node)),
+          "text-max-width": questionTextWidth,
+          "font-size": questionFontSize,
           padding: isCompact ? "6px" : "10px",
           "corner-radius": isCompact ? 10 : 14,
           "background-color": highContrast ? surface : tintedSurface(nodeColor, 0.12),
@@ -327,7 +352,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   }
 
   base_style.push({
-    selector: "node.selected-neighbor:not(.question)",
+    selector: "node.selected-neighbor",
     style: {
       "border-width": isCompact ? 2 : 2.75,
       "border-style": "solid",
@@ -342,9 +367,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "node.search-dimmed",
     style: {
       opacity: 0.15,
-      "transition-property": "opacity",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -353,9 +376,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "edge.search-dimmed",
     style: {
       opacity: 0.08,
-      "transition-property": "opacity",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -369,9 +390,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "underlay-padding": isCompact ? 10 : 14,
       "underlay-shape": "roundrectangle",
       "border-width": isCompact ? 3 : 4,
-      "transition-property": "opacity, underlay-opacity, border-width",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -380,9 +399,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "edge.search-match",
     style: {
       opacity: 0.7,
-      "transition-property": "opacity",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -398,15 +415,19 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "border-color": colors.accent,
       "border-style": "solid",
       "background-color": surface,
-      "font-size": isCompact ? COMPACT_NODE_FONT_SIZE : SPACED_NODE_FONT_SIZE,
-      "font-weight": isCompact ? "normal" : "bold",
+      height: (node) => labelHeight(
+        node,
+        fontSize,
+        node.hasClass("question") ? questionTextWidth(node) : textWidth(node),
+        presentationFontWeight,
+        presentationLineHeight,
+      ),
+      "font-size": fontSize,
+      "font-weight": presentationFontWeight,
       color: content,
-      "line-height": isCompact ? 1.2 : 1.3,
+      "line-height": presentationLineHeight,
       "ghost-opacity": 0.12,
-      "transition-property":
-        "underlay-opacity, underlay-padding, border-width, border-color, background-color, font-size",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -431,9 +452,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "target-arrow-color": line,
       "arrow-scale": isCompact ? 0.52 : 0.7,
       opacity: 0.26,
-      "transition-property": "line-color target-arrow-color width opacity",
-      "transition-duration": transitionDuration("180ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -461,9 +480,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "border-width": isCompact ? 3 : 4,
       "border-color": colors.accent,
       "border-style": "solid",
-      "transition-property": "underlay-opacity, border-width, border-color",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 

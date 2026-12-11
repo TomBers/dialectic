@@ -15,14 +15,16 @@ function mount(native) {
   vi.stubGlobal("cancelAnimationFrame", vi.fn());
   document.body.innerHTML = '<div id="dropdown"><button id="trigger" popovertarget="options">Visibility</button><div id="options" popover="auto"><button aria-pressed="true" data-dropdown-choice>Public</button><button data-dropdown-choice>Private</button></div></div>';
   const panel = document.getElementById("options");
-  panel.matches = () => true;
-  panel.hidePopover = vi.fn();
+  // jsdom hides closed popovers but does not implement the Popover API.
+  panel.matches = (selector) => selector === ":popover-open" && !panel.hasAttribute("popover");
+  panel.hidePopover = vi.fn(() => panel.setAttribute("popover", "auto"));
   hook = {...WorkspaceDropdown, el: document.getElementById("dropdown")};
   hook.mounted();
   return hook;
 }
 
 function open(instance) {
+  instance.panel.removeAttribute("popover");
   const event = new Event("toggle");
   event.newState = "open";
   instance.panel.dispatchEvent(event);

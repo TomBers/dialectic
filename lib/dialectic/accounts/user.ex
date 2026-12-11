@@ -24,7 +24,6 @@ defmodule Dialectic.Accounts.User do
     field :reading_font, :string, default: "serif"
     field :graph_view_mode, :string, default: "spaced"
     field :graph_direction, :string, default: "TB"
-    field :reduce_motion, :boolean, default: false
     field :high_contrast, :boolean, default: false
 
     has_many :graphs, Dialectic.Accounts.Graph, on_delete: :delete_all
@@ -275,7 +274,6 @@ defmodule Dialectic.Accounts.User do
       :reading_font,
       :graph_view_mode,
       :graph_direction,
-      :reduce_motion,
       :high_contrast
     ])
     |> validate_required([:reading_density, :reading_font, :graph_view_mode, :graph_direction])
@@ -292,7 +290,6 @@ defmodule Dialectic.Accounts.User do
       reading_font: valid_or_default(user.reading_font, ~w(sans serif), "serif"),
       graph_view_mode: valid_or_default(user.graph_view_mode, ~w(spaced compact), "spaced"),
       graph_direction: valid_or_default(user.graph_direction, ~w(TB BT LR RL), "TB"),
-      reduce_motion: user.reduce_motion == true,
       high_contrast: user.high_contrast == true
     }
   end
@@ -303,7 +300,6 @@ defmodule Dialectic.Accounts.User do
       reading_font: "serif",
       graph_view_mode: "spaced",
       graph_direction: "TB",
-      reduce_motion: false,
       high_contrast: false
     }
   end

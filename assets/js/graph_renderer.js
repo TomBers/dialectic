@@ -27,53 +27,21 @@ export function refreshGraphLabels(cy) {
 }
 
 export function prepareWebglRenderer(renderer) {
-  // Keep WebGL drawing, but use the established geometry-based pointer tests.
-  // The 3.34 GPU picker ignores interactiveElementsOnly/isTouch and consumes
-  // screen redraw flags during its offscreen pass. Canvas picking preserves
-  // node/edge precedence and mouse/touch tolerances without reading GPU pixels.
+  // The GPU picker ignores interactiveElementsOnly and isTouch. Use geometric
+  // picking to preserve node/edge precedence and mouse and touch tolerances.
   renderer.findNearestElements =
     cytoscape("renderer", "canvas").prototype.findNearestElements;
-
-  const atlas = renderer.drawing.atlasManager;
-  // The 3.34 wrapped-texture copy path can leave a label line blank after
-  // cache compaction. Keep each texture in one row, including replacement
-  // atlases created by garbage collection. This trades some packing density
-  // for complete titles and stable cached node bodies.
-  for (const type of ["node", "label"]) {
-    const collection = atlas.getAtlasCollection(type);
-    const createAtlas = collection._createAtlas;
-    collection._createAtlas = function (...args) {
-      const textureAtlas = createAtlas.apply(this, args);
-      textureAtlas.enableWrapping = false;
-      return textureAtlas;
-    };
-  }
-
-  // Labels bake opacity into their texture, but the upstream style key omits
-  // it. Keep dimmed search results and hovered/selected labels independent.
-  for (const type of ["label", "edge-source-label", "edge-target-label"]) {
-    const options = atlas.getRenderTypeOpts(type);
-    const getKey = options.getKey;
-    options.getKey = (element) => {
-      const key = getKey(element);
-      const prefix = `${element.effectiveOpacity()}:${element.pstyle("text-opacity").value}:`;
-      // Keep the trailing _lineIndex intact for Cytoscape's multiline bounds.
-      return Array.isArray(key)
-        ? key.map((lineKey) => prefix + lineKey)
-        : prefix + key;
-    };
-  }
 }
 
-function initializeRenderer(options, webgl) {
-  // Cytoscape 3.34 retains a fourth canvas layer after WebGL initialization.
-  // Its shared type list must use 2D for that unused layer during fallback,
-  // otherwise a browser without WebGL cannot initialize Canvas either.
+function initializeRenderer({ styleForRenderer, ...options }, webgl) {
+  // Cytoscape retains a fourth canvas layer after WebGL initialization.
+  // Request a 2D context in the unused layer when starting the fallback.
   const canvasTypes = cytoscape("renderer", "canvas").prototype.CANVAS_TYPES;
   const previousType = canvasTypes[3];
   if (!webgl) canvasTypes[3] = "2d";
   try {
-    return cytoscape({ ...options, renderer: { name: "canvas", webgl } });
+    const style = styleForRenderer ? styleForRenderer(webgl) : options.style;
+    return cytoscape({ ...options, style, renderer: { name: "canvas", webgl } });
   } finally {
     canvasTypes[3] = previousType;
   }

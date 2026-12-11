@@ -55,21 +55,10 @@ describe("graph accessibility styles", () => {
     );
   });
 
-  it("removes Cytoscape style transitions when reduced motion is enabled", () => {
-    const reducedMotion = graphStyle("spaced", {
-      reduceMotion: true,
-    });
-
-    expect(styleFor(reducedMotion, "node")["transition-duration"]).toBe("0ms");
-    expect(styleFor(reducedMotion, "edge")["transition-duration"]).toBe("0ms");
-  });
-
   it("applies hover, search and selection without intermediate texture states", () => {
     for (const mode of ["spaced", "compact"]) {
       for (const { style } of graphStyle(mode)) {
-        if (style["transition-duration"]) {
-          expect(style["transition-duration"]).toBe("0ms");
-        }
+        expect(style).not.toHaveProperty("transition-property");
       }
     }
   });

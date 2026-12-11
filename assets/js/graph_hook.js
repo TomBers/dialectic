@@ -92,70 +92,23 @@ const getRightDrawerWidth = () => {
   return maxWidth;
 };
 
-const layoutGraph = (cy, opts, onDone) => {
-  // Back-compat: (cy, onDone)
-  if (typeof opts === "function" && onDone === undefined) {
-    onDone = opts;
-    opts = {};
-  }
-  try {
-    // Stop any in-flight animations to avoid fighting layout animations
-    if (cy && typeof cy.stop === "function") {
-      cy.stop();
-    }
-    if (cy.__evMeta) {
-      cy.__evMeta.animating = false;
-    }
-  } catch (_e) {}
-
-  // Determine layout based on view mode
+const layoutGraph = (cy, onDone) => {
   const viewMode = localStorage.getItem("graph_view_mode") || "spaced";
   const graphDirection = localStorage.getItem("graph_direction") || "TB";
-  const baseLayout =
-    viewMode === "compact"
-      ? layoutConfig.compactLayout
-      : layoutConfig.baseLayout;
+  const baseLayout = viewMode === "compact" ? layoutConfig.compactLayout : layoutConfig.baseLayout;
+  const owner = cy._ownerHook;
 
-  // Check for small graph to adjust padding
-  const edgeCount = cy.edges().length;
-  const isSmallGraph = edgeCount === 1;
-
-  const layoutOptions = {
-    ...baseLayout,
-    rankDir: graphDirection,
-    padding: isSmallGraph ? 200 : baseLayout.padding,
-    ...(opts || {}),
-  };
-
-  if (cy?._reduceMotion) {
-    layoutOptions.animate = false;
-    layoutOptions.animationDuration = 0;
-  }
-
-  const layout = cy.layout(layoutOptions);
-
-  // Track layout running state on the instance that owns this cy
+  if (owner) owner._layoutRunning = true;
   try {
-    if (layout && typeof layout.one === "function") {
-      layout.one("layoutstart", () => {
-        if (cy && cy._ownerHook) {
-          cy._ownerHook._layoutRunning = true;
-        }
-      });
-
-      layout.one("layoutstop", () => {
-        if (cy && cy._ownerHook) {
-          cy._ownerHook._layoutRunning = false;
-        }
-        if (typeof onDone === "function") {
-          // Defer one frame to ensure final positions are committed
-          requestAnimationFrame(onDone);
-        }
-      });
-    }
-  } catch (_e) {}
-
-  layout.run();
+    cy.layout({
+      ...baseLayout,
+      rankDir: graphDirection,
+      padding: cy.edges().length === 1 ? 200 : baseLayout.padding,
+    }).run();
+  } finally {
+    if (owner) owner._layoutRunning = false;
+  }
+  onDone?.();
 };
 
 const debugBoundsEnabled = () => {
@@ -319,12 +272,7 @@ const ensureVisible = (cy, container, nodeId) => {
     else if (rbbBottom > okBottom) dy = okBottom - rbbBottom;
 
     if (dx !== 0 || dy !== 0) {
-      cy.stop();
-      cy.animate({
-        pan: { x: pan.x + dx, y: pan.y + dy },
-        duration: cy._reduceMotion ? 0 : 150,
-        easing: "ease-in-out-quad",
-      });
+      cy.pan({ x: pan.x + dx, y: pan.y + dy });
     }
   } catch (_e) {}
 };
@@ -345,7 +293,6 @@ const graphHook = {
       });
     }
     const appearance = syncGraphAppearanceStorage(this.el.dataset);
-    this._reduceMotion = appearance.reduceMotion;
     this._highContrast = appearance.highContrast;
     syncSelectedNodeUrl(node, this.el.dataset.readerPathEndpoint);
     const { mode: initialPresentationMode, ids: initialPresentationIds } =
@@ -357,39 +304,6 @@ const graphHook = {
 
     container.dataset.graphReady = "false";
     container.setAttribute("aria-busy", "true");
-
-    const markInitialGraphReady = () => {
-      if (this._graphReadyFallbackTimer) {
-        clearTimeout(this._graphReadyFallbackTimer);
-        this._graphReadyFallbackTimer = null;
-      }
-
-      if (!container.isConnected) return;
-
-      const finishReady = () => {
-        if (!container.isConnected) return;
-        container.dataset.graphReady = "true";
-        container.removeAttribute("aria-busy");
-      };
-
-      if (
-        initialFocusPathIds.length === 0 &&
-        this._pendingStoredViewport &&
-        !this._storedViewportRestoreScheduled
-      ) {
-        this._storedViewportRestoreScheduled = true;
-        setTimeout(() => {
-          requestAnimationFrame(() => {
-            this._restorePendingStoredViewport();
-            this._setReaderPathTransitionPending(false);
-            finishReady();
-          });
-        }, 0);
-        return;
-      }
-
-      finishReady();
-    };
 
     const viewMode = appearance.graphViewMode;
     const graphDirection = appearance.graphDirection;
@@ -409,24 +323,6 @@ const graphHook = {
       !storedViewport?.anchor?.nodeId || storedViewport.anchor.nodeId === node
         ? storedViewport
         : null;
-    this._setReaderPathTransitionPending(
-      initialFocusPathIds.length > 0 || Boolean(this._pendingStoredViewport),
-    );
-    const initialDrawOptions =
-      initialPresentationMode === "presenting" && initialPresentationIds.length > 0
-        ? {
-            skipInitialLayout: true,
-            onInitialLayoutReady: markInitialGraphReady,
-            reduceMotion: this._reduceMotion,
-            highContrast: this._highContrast,
-          }
-        : {
-            onInitialLayoutReady: markInitialGraphReady,
-            reduceMotion: this._reduceMotion,
-            highContrast: this._highContrast,
-            animateInitialLayout: initialFocusPathIds.length === 0,
-          };
-
     this.cy = draw_graph(
       container,
       this,
@@ -434,10 +330,11 @@ const graphHook = {
       node,
       viewMode,
       graphId,
-      initialDrawOptions,
+      {
+        skipInitialLayout: initialPresentationMode === "presenting" && initialPresentationIds.length > 0,
+        highContrast: this._highContrast,
+      },
     );
-
-    this._graphReadyFallbackTimer = setTimeout(markInitialGraphReady, 1600);
 
     // Track view mode and direction for detecting changes
     this._lastViewMode = viewMode;
@@ -486,17 +383,13 @@ const graphHook = {
       this._onGraphDirectionChange,
     );
 
-    // Layout/centering coordination state
-    // Reduced-motion layouts can finish synchronously inside draw_graph.
-    // Only wait for layoutstop when the initial layout is still in flight.
-    this._layoutRunning = !this.cy._initialLayoutComplete;
-    if (this._layoutRunning) {
-      this.cy.one("layoutstop", () => {
-        this._layoutRunning = false;
-      });
-    }
+    this._layoutRunning = false;
     this._pendingCenterId = null;
     this._syncReaderPathFocus({ force: true });
+    this._restorePendingStoredViewport();
+    container.dataset.graphReady = "true";
+    container.removeAttribute("aria-busy");
+
     this._centerOnNodeVisible = (id) => {
       try {
         const n = this.cy.getElementById(String(id));
@@ -504,7 +397,7 @@ const graphHook = {
 
         // Keep structure stable: only pan if the node is off screen
         // Compute visible bounds (exclude right panel) with small margins
-        requestAnimationFrame(() => ensureVisible(this.cy, container, id));
+        ensureVisible(this.cy, container, id);
       } catch (_e) {}
     };
 
@@ -580,8 +473,6 @@ const graphHook = {
       this.cy.on("pan zoom render", this._debugRedraw);
     }
     const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-    this._zoomToast = this._zoomToast || null;
-    this._zoomToastTimer = this._zoomToastTimer || null;
     const zoomSettings = layoutConfig.zoomSettings || {};
     const minZoom = zoomSettings.min || 0.05;
     const maxZoom = zoomSettings.max || 4.0;
@@ -615,32 +506,6 @@ const graphHook = {
       document.querySelectorAll("[data-zoom-slider]").forEach((el) => {
         el.value = String(zoomToSliderValue(zoom));
       });
-      return zoomText;
-    };
-
-    const showZoom = () => {
-      const zoomText = syncZoomIndicators();
-      if (!this._zoomToast) {
-        this._zoomToast = document.createElement("div");
-        this._zoomToast.style.position = "absolute";
-        this._zoomToast.style.right = "12px";
-        this._zoomToast.style.bottom = "96px";
-        this._zoomToast.style.padding = "2px 6px";
-        this._zoomToast.style.background = "var(--color-neutral)";
-        this._zoomToast.style.color = "var(--color-neutral-content)";
-        this._zoomToast.style.fontSize = "12px";
-        this._zoomToast.style.borderRadius = "4px";
-        this._zoomToast.style.pointerEvents = "none";
-        this._zoomToast.style.transition = "opacity 150ms ease";
-        container.appendChild(this._zoomToast);
-      }
-      this._zoomToast.textContent = zoomText;
-      this._zoomToast.style.opacity = "1";
-      if (this._zoomToastTimer) clearTimeout(this._zoomToastTimer);
-      this._zoomToastTimer = setTimeout(
-        () => (this._zoomToast.style.opacity = "0"),
-        900,
-      );
     };
 
     const getRightPanelWidth = () => getRightDrawerWidth();
@@ -663,21 +528,17 @@ const graphHook = {
         maxZoom,
       );
       this.cy.zoom({ level: next, renderedPosition: centerPoint() });
-      showZoom();
+      syncZoomIndicators();
     };
 
-    const zoomToLevel = (level, { announce = false } = {}) => {
+    const zoomToLevel = (level) => {
       const next = clamp(level, minZoom, maxZoom);
       this.cy.zoom({ level: next, renderedPosition: centerPoint() });
       if (typeof this.cy.scheduleViewportClamp === "function") {
         this.cy.scheduleViewportClamp({ immediate: true });
       }
 
-      if (announce) {
-        showZoom();
-      } else {
-        syncZoomIndicators();
-      }
+      syncZoomIndicators();
     };
 
     const fitGraph = () => {
@@ -687,7 +548,7 @@ const graphHook = {
         this.cy.scheduleViewportClamp({ immediate: true });
       }
 
-      requestAnimationFrame(showZoom);
+      syncZoomIndicators();
     };
 
     const btnPngs = Array.from(document.querySelectorAll(".download-png"));
@@ -735,15 +596,11 @@ const graphHook = {
       zoomSliders.forEach((slider) => {
         const inputHandler = (e) => {
           e.stopPropagation();
-          zoomToLevel(sliderValueToZoom(parseFloat(slider.value)), {
-            announce: false,
-          });
+          zoomToLevel(sliderValueToZoom(parseFloat(slider.value)));
         };
         const changeHandler = (e) => {
           e.stopPropagation();
-          zoomToLevel(sliderValueToZoom(parseFloat(slider.value)), {
-            announce: true,
-          });
+          zoomToLevel(sliderValueToZoom(parseFloat(slider.value)));
         };
 
         slider.addEventListener("input", inputHandler);
@@ -878,12 +735,7 @@ const graphHook = {
         if (needsReflow) {
           this._reflowedNodes.add(id);
 
-          // Use a small delay to ensure size calculations are complete
-          setTimeout(() => {
-            if (this.cy && typeof layoutGraph === "function") {
-              layoutGraph(this.cy, { animate: true });
-            }
-          }, 50);
+          this.cy.reflowAfterVisibilityChange();
         }
       } catch (_e) {
         // no-op
@@ -922,15 +774,13 @@ const graphHook = {
               try {
                 this.cy.style().update();
               } catch (_e) {}
-              requestAnimationFrame(() =>
-                ensureVisible(this.cy, container, id),
-              );
+              ensureVisible(this.cy, container, id);
             };
 
             if (typeof this.cy.reflowAfterVisibilityChange === "function") {
               this.cy.reflowAfterVisibilityChange(onReflowDone);
             } else {
-              layoutGraph(this.cy, {}, onReflowDone);
+              layoutGraph(this.cy, onReflowDone);
             }
             return;
           }
@@ -942,7 +792,7 @@ const graphHook = {
           }
 
           // Only pan if the node is outside the visible area (preserve existing layout)
-          requestAnimationFrame(() => ensureVisible(this.cy, container, id));
+          ensureVisible(this.cy, container, id);
         }
       } catch (_e) {
         // no-op, avoid breaking on transient DOM/cy states
@@ -1038,7 +888,7 @@ const graphHook = {
           if (typeof this.cy.reflowAfterVisibilityChange === "function") {
             this.cy.reflowAfterVisibilityChange(onReflowDone);
           } else {
-            layoutGraph(this.cy, {}, onReflowDone);
+            layoutGraph(this.cy, onReflowDone);
           }
         }
       } catch (_e) {}
@@ -1156,7 +1006,7 @@ const graphHook = {
 
   /**
    * Compute pan offsets to compensate for right-panel and bottom-menu overlays.
-   * Returns { dx, dy } suitable for passing to cy.animate({ panBy: … }).
+   * Returns the pan offset needed to center the visible part of the grid.
    */
   _getOverlayOffsets() {
     const container = this._container || this.el;
@@ -1259,7 +1109,7 @@ const graphHook = {
       if (typeof this.cy.reflowAfterVisibilityChange === "function") {
         this.cy.reflowAfterVisibilityChange(onReflowDone);
       } else {
-        layoutGraph(this.cy, {}, onReflowDone);
+        layoutGraph(this.cy, onReflowDone);
       }
     }
   },
@@ -1393,19 +1243,6 @@ const graphHook = {
     }
   },
 
-  _setReaderPathTransitionPending(pending) {
-    if (!this._container) return;
-
-    if (pending) {
-      this._container.style.transition = "none";
-      this._container.style.opacity = "0";
-      return;
-    }
-
-    this._container.style.transition = "none";
-    this._container.style.opacity = "1";
-  },
-
   _readReaderPathIds() {
     try {
       const parsed = JSON.parse(this.el.dataset.readerPathIds || "[]");
@@ -1423,10 +1260,6 @@ const graphHook = {
     if (!force && idsKey === this._lastReaderPathIdsKey) return;
     this._lastReaderPathIdsKey = idsKey;
 
-    if (this._readerPathFocusTimer) {
-      clearTimeout(this._readerPathFocusTimer);
-      this._readerPathFocusTimer = null;
-    }
 
     const localEndpoint = this._localReaderPathEndpoint;
     const requestedEndpoint = ids.at(-1);
@@ -1440,13 +1273,11 @@ const graphHook = {
 
       this._localReaderPathEndpoint = null;
       if (alreadyFocused) {
-        this._setReaderPathTransitionPending(false);
         return;
       }
     }
 
     if (ids.length === 0) {
-      this._setReaderPathTransitionPending(false);
       if (this.cy._readerPathFocus) {
         this.cy._readerPathFocus = false;
         this.cy.clearBranchFocus?.();
@@ -1454,35 +1285,12 @@ const graphHook = {
       return;
     }
 
-    this._setReaderPathTransitionPending(true);
-    const cy = this.cy;
     const initialPathSync = this._initialReaderPathSyncPending === true;
     this._initialReaderPathSyncPending = false;
-    let applied = false;
-    const applyFocus = () => {
-      if (applied || this.cy !== cy || cy.destroyed?.()) return;
-      applied = true;
-      if (this._readerPathFocusTimer) {
-        clearTimeout(this._readerPathFocusTimer);
-        this._readerPathFocusTimer = null;
-      }
-      const focused = cy.focusPath?.(
-        ids,
-        () => {
-          this._restorePendingStoredViewport();
-          this._setReaderPathTransitionPending(false);
-        },
-        { animate: false, preserveViewport: !initialPathSync },
-      );
-      if (focused === false) this._setReaderPathTransitionPending(false);
-    };
-
-    if (this._layoutRunning) {
-      cy.one("layoutstop", () => requestAnimationFrame(applyFocus));
-      this._readerPathFocusTimer = setTimeout(applyFocus, 400);
-    } else {
-      requestAnimationFrame(applyFocus);
-    }
+    this.cy.focusPath?.(ids, () => this._restorePendingStoredViewport(), {
+      immediate: initialPathSync,
+      preserveViewport: !initialPathSync,
+    });
   },
 
   _readPresentationState() {
@@ -1768,7 +1576,7 @@ const graphHook = {
       this._setDepthToggleOverlayVisible(false);
       this._applyPresentationGridPositions(ids);
       this._setPresentationHighlights(ids, { renderBadges: false });
-      this._schedulePresentationViewportFit();
+      this._fitPresentationViewport();
       return;
     }
 
@@ -1781,25 +1589,6 @@ const graphHook = {
     this._presentationFiltered = false;
     this._presentationIds = null;
     this._clearPresentationHighlights();
-  },
-
-  _schedulePresentationViewportFit() {
-    if (!this.cy) return;
-
-    let finalized = false;
-    const finalizePresentationViewport = () => {
-      if (finalized || !this.cy) return;
-      finalized = true;
-      this._fitPresentationViewport();
-    };
-
-    try {
-      this.cy.one("layoutstop", () => {
-        requestAnimationFrame(finalizePresentationViewport);
-      });
-    } catch (_e) {}
-
-    setTimeout(finalizePresentationViewport, 250);
   },
 
   _setPresentationHighlights(ids, { renderBadges = true } = {}) {
@@ -1852,33 +1641,17 @@ const graphHook = {
         : null;
 
     if (!fitViewport || !fitViewport.pan || !Number.isFinite(fitViewport.zoom)) {
-      this.cy.animate({
-        fit: { eles: visibleNodes, padding: fitPadding },
-        duration: this._reduceMotion ? 0 : 400,
-        easing: "ease-in-out-quad",
-        complete: () => {
-          this._forceGraphRedraw();
-          this._renderPresentationBadges();
-        },
+      this.cy.fit(visibleNodes, fitPadding);
+    } else {
+      const { dx, dy } = this._getOverlayOffsets();
+      this.cy.viewport({
+        zoom: fitViewport.zoom,
+        pan: { x: fitViewport.pan.x + dx, y: fitViewport.pan.y + dy },
       });
-      return;
     }
 
-    const { dx, dy } = this._getOverlayOffsets();
-
-    this.cy.animate({
-      zoom: fitViewport.zoom,
-      pan: {
-        x: fitViewport.pan.x + dx,
-        y: fitViewport.pan.y + dy,
-      },
-      duration: this._reduceMotion ? 0 : 400,
-      easing: "ease-in-out-quad",
-      complete: () => {
-        this._forceGraphRedraw();
-        this._renderPresentationBadges();
-      },
-    });
+    this._forceGraphRedraw();
+    this._renderPresentationBadges();
   },
 
   _forceGraphRedraw() {
@@ -1965,7 +1738,6 @@ const graphHook = {
       graphId,
       {
         ...options,
-        reduceMotion: this._reduceMotion,
         highContrast: this._highContrast,
       },
     );
@@ -2019,7 +1791,7 @@ const graphHook = {
       this._layoutRunning = false;
       this._setDepthToggleOverlayVisible(false);
       this._setPresentationHighlights(ids, { renderBadges: false });
-      this._schedulePresentationViewportFit();
+      this._fitPresentationViewport();
     } catch (_e) {}
   },
 
@@ -2048,28 +1820,13 @@ const graphHook = {
         this._badgeElements.clear();
       }
 
-      this._layoutRunning = true;
-      layoutGraph(this.cy, {}, () => {
-        this._layoutRunning = false;
-        this._forceGraphRedraw();
-        if (this.cy.nodes().length > 0) {
-          this.cy.animate({
-            fit: { eles: this.cy.nodes(), padding: 40 },
-            duration: this._reduceMotion ? 0 : 400,
-            easing: "ease-in-out-quad",
-            complete: () => {
-              const { dx, dy } = this._getOverlayOffsets();
-              if (dx !== 0 || dy !== 0) {
-                this.cy.animate({
-                  panBy: { x: dx, y: dy },
-                  duration: this._reduceMotion ? 0 : 200,
-                  easing: "ease-in-out-quad",
-                });
-              }
-            },
-          });
-        }
-      });
+      layoutGraph(this.cy);
+      if (this.cy.nodes().length > 0) {
+        this.cy.fit(this.cy.nodes(), 40);
+        const { dx, dy } = this._getOverlayOffsets();
+        if (dx || dy) this.cy.panBy({ x: dx, y: dy });
+      }
+      this._forceGraphRedraw();
     } catch (_e) {}
   },
 
@@ -2130,9 +1887,6 @@ const graphHook = {
   },
 
   _handleViewModeChange(currentViewMode, graphStr, currentNode) {
-    const readerPathIds = this._readReaderPathIds();
-    this._setReaderPathTransitionPending(readerPathIds.length > 0);
-
     // Store the current zoom and pan
     const zoom = this.cy ? this.cy.zoom() : 1;
     const pan = this.cy ? this.cy.pan() : { x: 0, y: 0 };
@@ -2156,9 +1910,7 @@ const graphHook = {
       currentViewMode,
       graphId,
       {
-        reduceMotion: this._reduceMotion,
         highContrast: this._highContrast,
-        animateInitialLayout: readerPathIds.length === 0,
         fitInitialViewport: false,
       },
     );
@@ -2221,7 +1973,7 @@ const graphHook = {
     if (this.cy) {
       // Re-evaluate direction-aware connector routing before repositioning nodes.
       this.cy.style().update();
-      layoutGraph(this.cy, {}, () => {
+      layoutGraph(this.cy, () => {
         // Restore zoom and pan after layout
         try {
           this.cy.zoom(zoom);
@@ -2238,10 +1990,12 @@ const graphHook = {
   },
 
   updated() {
-    const { graph, node, operation } = this.el.dataset;
+    const { graph, node } = this.el.dataset;
     syncSelectedNodeUrl(node, this.el.dataset.readerPathEndpoint);
     const { mode: presentationMode, ids: presentationIds } =
       this._readPresentationState();
+    const presentationActive =
+      presentationMode === "presenting" && presentationIds.length > 0;
 
     // Check if view mode has changed (read from localStorage)
     const currentViewMode = localStorage.getItem("graph_view_mode") || "spaced";
@@ -2274,26 +2028,16 @@ const graphHook = {
             this.cy.scratch("_bulkReload", true);
           } catch (_e) {}
         }
-        const nextElements =
-          presentationMode === "presenting" && presentationIds.length > 0
-            ? this._buildPresentationElements(presentationIds, graphStr)
-            : this._parseGraphElements(graphStr);
+        const nextElements = presentationActive
+          ? this._buildPresentationElements(presentationIds, graphStr)
+          : this._parseGraphElements(graphStr);
 
         this.cy.json({ elements: nextElements });
-
-        if (presentationMode === "presenting" && presentationIds.length > 0) {
-          this._applyPresentationGridPositions(presentationIds);
-        }
 
         if (this.cy && typeof this.cy.scratch === "function") {
           try {
             this.cy.scratch("_bulkReload", null);
           } catch (_e) {}
-        }
-
-        if (presentationMode === "presenting" && presentationIds.length > 0) {
-          this._setPresentationHighlights(presentationIds, { renderBadges: false });
-          this._schedulePresentationViewportFit();
         }
 
         // Restore depth-collapse state after element reload
@@ -2309,81 +2053,18 @@ const graphHook = {
       });
     }
 
-    if (!sameGraph && presentationMode === "presenting") {
+    if (!sameGraph && presentationActive) {
       this._presentationFiltered = true;
-      this._presentationIds = presentationIds;
       this._setDepthToggleOverlayVisible(false);
-      this._setPresentationHighlights(presentationIds);
+      this._setPresentationHighlights(presentationIds, { renderBadges: false });
+      this._fitPresentationViewport();
     }
 
-    // Operations that should reflow without animation to reduce flicker
-    const noAnimateOperations = new Set([
-      "explain",
-      "branch",
-      "ideas",
-      "comment",
-      "answer",
-      "combine",
-    ]);
-
-    const presentationActive =
-      presentationMode === "presenting" && presentationIds.length > 0;
-
-    if (!sameGraph && operation === "start_stream" && !presentationActive) {
-      // Reflow the graph and then ensure the newly created node is visible (deferred until layout completes)
-      // Compute a safe pending center id (must be a non-empty string)
-      const nextPendingId =
-        (typeof node === "string" && node.length > 0 && node) ||
-        (this.el &&
-          this.el.dataset &&
-          typeof this.el.dataset.node === "string" &&
-          this.el.dataset.node.length > 0 &&
-          this.el.dataset.node) ||
-        this._pendingCenterId;
-      this._pendingCenterId = nextPendingId;
-      this._layoutRunning = true;
-      // Keep animation for start_stream
-      layoutGraph(this.cy, {}, () => {
-        const targetId =
-          (typeof this._pendingCenterId === "string" &&
-            this._pendingCenterId.length > 0 &&
-            this._pendingCenterId) ||
-          (this.el &&
-            this.el.dataset &&
-            typeof this.el.dataset.node === "string" &&
-            this.el.dataset.node.length > 0 &&
-            this.el.dataset.node) ||
-          null;
+    if (!sameGraph && !presentationActive) {
+      const targetId = node || this.el.dataset.node || this._pendingCenterId;
+      layoutGraph(this.cy, () => {
         this._pendingCenterId = null;
-        if (targetId) {
-          requestAnimationFrame(() =>
-            ensureVisible(this.cy, this._container, targetId),
-          );
-        }
-      });
-    } else if (!sameGraph && !presentationActive) {
-      // Some operations reorder elements; defer ensureVisible until layout finishes
-      this._pendingCenterId = this.el.dataset.node || this._pendingCenterId;
-      this._layoutRunning = true;
-      // Disable animation for certain operations to avoid flicker
-      const opts = noAnimateOperations.has(operation) ? { animate: false } : {};
-      layoutGraph(this.cy, opts, () => {
-        const targetId =
-          (typeof this._pendingCenterId === "string" &&
-            this._pendingCenterId.length > 0 &&
-            this._pendingCenterId) ||
-          (this.el &&
-            this.el.dataset &&
-            typeof this.el.dataset.node === "string" &&
-            this.el.dataset.node.length > 0 &&
-            this.el.dataset.node) ||
-          null;
-        this._pendingCenterId = null;
-        if (targetId) {
-          requestAnimationFrame(() =>
-            ensureVisible(this.cy, this._container, targetId),
-          );
-        }
+        if (targetId) ensureVisible(this.cy, this._container, targetId);
       });
     }
 
@@ -2460,10 +2141,6 @@ const graphHook = {
       this.cy,
     );
 
-    if (this._readerPathFocusTimer) {
-      clearTimeout(this._readerPathFocusTimer);
-      this._readerPathFocusTimer = null;
-    }
     if (this._onViewModeChange) {
       this.el.removeEventListener("viewModeChanged", this._onViewModeChange);
     }
@@ -2541,18 +2218,6 @@ const graphHook = {
       this._exploreClickHandler = null;
     }
 
-    if (this._zoomToastTimer) {
-      clearTimeout(this._zoomToastTimer);
-      this._zoomToastTimer = null;
-    }
-    if (this._graphReadyFallbackTimer) {
-      clearTimeout(this._graphReadyFallbackTimer);
-      this._graphReadyFallbackTimer = null;
-    }
-    if (this._zoomToast && this._zoomToast.parentNode) {
-      this._zoomToast.parentNode.removeChild(this._zoomToast);
-      this._zoomToast = null;
-    }
     // Clean up presentation badge overlays and badge-position listener
     if (this.cy && this._onCyPanZoom) {
       try {

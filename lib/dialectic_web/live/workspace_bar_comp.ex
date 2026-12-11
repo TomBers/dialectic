@@ -1,6 +1,6 @@
 defmodule DialecticWeb.WorkspaceBarComp do
   use DialecticWeb, :html
-  alias DialecticWeb.{ColUtils, KeyboardComponents}
+  alias DialecticWeb.{ColUtils, GridChatComp, KeyboardComponents, SiteNavigation}
 
   attr :id, :string, required: true
 
@@ -33,11 +33,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
   attr :nav_params, :list, default: []
   attr :layout_target, :string, required: true
   attr :current_user, :any, required: true
-  attr :following_graph?, :boolean, required: true
-  attr :highlights_count, :integer, default: 0
-  attr :prompt_mode, :string, default: nil
   attr :return_context, :map, default: nil
-  attr :chat_message_count, :integer, required: true
 
   def workspace_header(assigns) do
     assigns =
@@ -50,8 +46,8 @@ defmodule DialecticWeb.WorkspaceBarComp do
 
     ~H"""
     <header id={@prefix <> "-header"} class="workspace-header">
-      <h1 id={@prefix <> "-title"} class="sr-only">{@graph_struct.title}</h1>
-      <nav id={@prefix <> "-top-menu"} aria-label="Grid actions" class="workspace-menu">
+      <div id={@prefix <> "-top-menu"} class="workspace-menu">
+        <SiteNavigation.workspace_menu id={@prefix <> "-site-menu"} current_user={@current_user} />
         <.link
           id={@prefix <> "-header-close-link"}
           navigate={@return_context.path}
@@ -60,9 +56,15 @@ defmodule DialecticWeb.WorkspaceBarComp do
           class="daisy-btn daisy-btn-ghost h-auto workspace-action"
         >
           <.icon name="hero-arrow-left" class="h-4 w-4" />
-          <span aria-hidden="true" class="workspace-action-label">Back</span>
-          <span class="sr-only">Back to {@return_context.label}</span>
+          <span class="hidden sm:inline">Back</span>
         </.link>
+        <h1
+          id={@prefix <> "-title"}
+          title={@graph_struct.title}
+          class="order-last basis-full truncate px-1 pb-0.5 text-xs font-semibold text-base-content sm:order-none sm:min-w-0 sm:flex-1 sm:basis-auto sm:border-l sm:border-line/70 sm:px-3 sm:pb-0 sm:text-sm"
+        >
+          {@graph_struct.title}
+        </h1>
         <.workspace_bar
           id={@prefix <> "-workspace-bar"}
           mode={@mode}
@@ -91,11 +93,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
           <span class="workspace-action-label">Outline</span>
         </button>
         <div class="workspace-context-actions" role="group" aria-label="Grid tools">
-          <.grid_history_button id={@prefix <> "-grid-history"} layout_target={@layout_target} />
-          <DialecticWeb.GridChatComp.grid_chat_toggle
-            message_count={@chat_message_count}
-            layout_target={@layout_target}
-          />
           <button
             id={@prefix <> "-workspace-bar-share"}
             type="button"
@@ -107,7 +104,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             class="daisy-btn daisy-btn-soft daisy-btn-info h-auto workspace-action border-info/20 bg-info/9 text-info hover:bg-info/15 hover:text-info"
           >
             <.icon name="hero-share" class="h-4 w-4" />
-            <span class="workspace-action-label">Share</span>
+            <span class="hidden sm:inline">Share</span>
           </button>
           <button
             id={@prefix <> "-more"}
@@ -118,47 +115,47 @@ defmodule DialecticWeb.WorkspaceBarComp do
             aria-expanded="false"
             aria-label="More grid tools"
             title="More grid tools"
-            class="daisy-btn daisy-btn-ghost h-auto workspace-action hidden sm:inline-flex"
+            class="daisy-btn daisy-btn-ghost h-auto workspace-action"
           >
             <.icon name="hero-ellipsis-horizontal" class="h-4 w-4" />
-            <span class="workspace-action-label">More</span>
+            <span class="hidden sm:inline">More</span>
           </button>
         </div>
-      </nav>
+      </div>
     </header>
     """
   end
 
   attr :id, :string, required: true
   attr :layout_target, :string, required: true
-  attr :class, :string, default: nil
+  attr :chat_message_count, :integer, required: true
 
-  defp grid_history_button(assigns) do
+  def more_actions(assigns) do
     ~H"""
-    <button
-      id={@id}
-      type="button"
-      phx-click={
-        JS.dispatch("toggle-panel",
-          to: @layout_target,
-          detail: %{id: "grid-history-panel"}
-        )
-        |> JS.push("open_grid_history")
-      }
-      data-panel-toggle="grid-history-panel"
-      aria-controls="grid-history-panel"
-      aria-expanded="false"
-      aria-label="Grid history: see how this grid was built"
-      title="See how this grid was built and who contributed"
-      class={[
-        "daisy-btn daisy-btn-ghost h-auto",
-        "workspace-action",
-        @class
-      ]}
-    >
-      <.icon name="hero-clock" class="h-4 w-4" />
-      <span class="workspace-action-label">History</span>
-    </button>
+    <div class="mb-2 grid gap-0.5 border-b border-line pb-2" role="group" aria-label="Grid tools">
+      <button
+        id={@id <> "-grid-history"}
+        type="button"
+        phx-click={
+          JS.dispatch("toggle-panel",
+            to: @layout_target,
+            detail: %{id: "grid-history-panel"}
+          )
+          |> JS.push("open_grid_history")
+        }
+        data-panel-toggle="grid-history-panel"
+        aria-controls="grid-history-panel"
+        aria-expanded="false"
+        aria-label="Grid history: see how this grid was built"
+        class="daisy-btn daisy-btn-ghost h-auto min-h-11 w-full justify-start gap-3 px-3 text-sm"
+      >
+        <.icon name="hero-clock" class="h-4 w-4 text-muted-content" /> Grid history
+      </button>
+      <GridChatComp.grid_chat_toggle
+        message_count={@chat_message_count}
+        layout_target={@layout_target}
+      />
+    </div>
     """
   end
 
@@ -180,7 +177,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
       class={[
         "tools-drawer right-0 z-50 flex w-0 flex-col overflow-hidden border-l border-strong-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out",
         if(@mode == :reader,
-          do: "fixed bottom-0 top-10 lg:absolute lg:top-0",
+          do: "fixed bottom-0 top-[var(--workspace-header-height)] lg:absolute lg:top-0",
           else: "absolute inset-y-0"
         )
       ]}
@@ -250,7 +247,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
       >
         <span
           id={"#{@id}-views-label"}
-          class="sr-only text-xs text-muted-content lg:not-sr-only"
+          class="sr-only"
         >
           View as
         </span>
@@ -261,7 +258,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
           <.link
             id={"#{@id}-reader"}
             navigate={@reader_path}
-            data-view-transition="mode-switch"
             data-view-transition-direction="reader"
             aria-current={if(@mode == :reader, do: "page", else: nil)}
             class={mode_link_classes(@mode == :reader, @compact)}
@@ -275,7 +271,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
           <.link
             id={"#{@id}-graph"}
             navigate={@graph_path}
-            data-view-transition="mode-switch"
             data-view-transition-direction="graph"
             aria-current={if(@mode == :graph, do: "page", else: nil)}
             class={mode_link_classes(@mode == :graph, @compact)}
@@ -655,7 +650,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
 
   defp bar_classes(true) do
     [
-      "flex w-full max-w-full flex-nowrap items-center gap-2 whitespace-nowrap sm:w-auto sm:shrink-0"
+      "flex w-auto shrink-0 flex-nowrap items-center gap-2 whitespace-nowrap"
     ]
   end
 

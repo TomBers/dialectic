@@ -1,16 +1,18 @@
 import cytoscape from "cytoscape";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import graphHook from "../graph_hook.js";
+import { createGraphRenderer } from "../graph_renderer.js";
 
 // Exercise the actual hook, layout and viewport code with Cytoscape's headless renderer.
 vi.mock("../graph_renderer.js", () => ({
-  createGraphRenderer: (options) => {
+  createGraphRenderer: vi.fn(({ styleForRenderer, webgl, ...options }) => {
     const cy = cytoscape({
+      style: styleForRenderer(webgl),
       ...options, container: undefined, headless: true, styleEnabled: true,
     });
     cy.stopAnimationLoop();
     return cy;
-  },
+  }),
 }));
 
 describe("graph viewport lifecycle", () => {
@@ -59,7 +61,7 @@ describe("graph viewport lifecycle", () => {
     }
     Object.assign(el.dataset, {
       graph: JSON.stringify(elements), node: "0", div: "cy-inner",
-      graphId: "viewport-test", reduceMotion: "true", readerPathIds: "[]",
+      graphId: "viewport-test", readerPathIds: "[]",
     });
     hook = {
       ...graphHook, el, pushEvent: vi.fn(),
@@ -79,15 +81,46 @@ describe("graph viewport lifecycle", () => {
     vi.useRealTimers();
   });
 
-  it("opens at a readable zoom with the starting idea above the centre", () => {
-    mount();
+  it("opens at a readable zoom without waiting for animation or the ready timeout", () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    hook.mounted();
     const first = hook.cy.getElementById("0");
+    expect(first.hasClass("selected")).toBe(true);
     expect(first.renderedBoundingBox().y1).toBeGreaterThanOrEqual(32);
     expect(first.renderedPosition().y).toBeLessThan(700 / 3);
     expect(hook.cy.zoom()).toBe(0.85);
     expect(first.pstyle("label").value).toBe("Idea 0");
     expect(hook._container.dataset.graphReady).toBe("true");
     expect(hook._layoutRunning).toBe(false);
+    expect(hook.cy.edges().first().pstyle("curve-style").value).toBe("round-taxi");
+  });
+
+  it.each([
+    ["canvas", false, "round-taxi"],
+    ["webgl", true, "bezier"],
+  ])("uses the requested %s renderer for comparison", (renderer, webgl, curveStyle) => {
+    window.history.replaceState({}, "", `/g/example/graph?renderer=${renderer}`);
+    mount();
+    expect(createGraphRenderer.mock.lastCall[0].webgl).toBe(webgl);
+    expect(hook.cy.edges().first().pstyle("curve-style").value).toBe(curveStyle);
+  });
+
+  it("keeps grid positions and the viewport after losing the WebGL context", () => {
+    window.history.replaceState({}, "", "/g/example/graph?renderer=webgl");
+    mount();
+    const previous = hook.cy;
+    previous.viewport({ zoom: 0.65, pan: { x: 185, y: 120 } });
+    flushFrames();
+    const position = { ...previous.getElementById("2").position() };
+    const pan = { ...previous.pan() };
+    createGraphRenderer.mock.lastCall[1](previous);
+    flushFrames();
+
+    expect(previous.destroyed()).toBe(true);
+    expect(hook.cy.getElementById("2").position()).toEqual(position);
+    expect(hook.cy.zoom()).toBe(0.65);
+    expect(hook.cy.pan()).toEqual(pan);
+    expect(hook.cy.edges().first().pstyle("curve-style").value).toBe("round-taxi");
   });
 
   it("finishes teardown with viewport frames and pan timers pending", () => {
@@ -295,6 +328,30 @@ describe("graph viewport lifecycle", () => {
     expect(hook.cy.batching()).toBe(false);
   });
 
+  it("refits edited slides after applying their presentation styles", () => {
+    Object.assign(hook.el.dataset, {
+      presentationMode: "presenting", presentationSlideIds: '["0","1"]',
+    });
+    mount();
+
+    const elements = JSON.parse(hook.el.dataset.graph);
+    elements[0].data.content = "A longer title that needs more room after the slide is edited";
+    hook.el.dataset.graph = JSON.stringify(elements);
+
+    const getFitViewport = hook.cy.getFitViewport.bind(hook.cy);
+    const fit = vi.spyOn(hook.cy, "getFitViewport").mockImplementation((nodes, padding) => {
+      expect(hook.cy.batching()).toBe(false);
+      expect(nodes[0].hasClass("presentation-slide")).toBe(true);
+      expect(nodes[0].pstyle("font-weight").value).toBe("bold");
+      return getFitViewport(nodes, padding);
+    });
+    hook.updated();
+    flushFrames();
+
+    expect(fit).toHaveBeenCalled();
+    expect(hook.cy.nodes().map((node) => node.id())).toEqual(["0", "1"]);
+  });
+
   it("restores a saved viewport after the initial framing", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     sessionStorage.setItem("dialectic:graph-viewport:viewport-test", JSON.stringify({
@@ -302,8 +359,6 @@ describe("graph viewport lifecycle", () => {
       anchor: { nodeId: "0", renderedPosition: { x: 300, y: 200 } },
     }));
     mount();
-    vi.advanceTimersByTime(0);
-    flushFrames();
 
     expect(hook.cy.zoom()).toBe(0.7);
     expect(hook.cy.getElementById("0").renderedPosition()).toEqual({ x: 300, y: 200 });
@@ -320,8 +375,7 @@ describe("graph viewport lifecycle", () => {
     expect(visible.map((node) => node.id())).toEqual(["0", "1", "2"]);
     expect(visible.renderedBoundingBox().y1).toBeGreaterThanOrEqual(32);
     expect(visible.renderedBoundingBox().y2).toBeLessThanOrEqual(668);
-    expect(hook._container.style.opacity).toBe("1");
-    expect(hook._readerPathFocusTimer).toBeFalsy();
+    expect(hook._container.dataset.graphReady).toBe("true");
   });
 
   it("the Fit control fits the focused path and keeps other branches hidden", () => {
@@ -348,6 +402,8 @@ describe("graph viewport lifecycle", () => {
     mount();
     const cy = hook.cy;
     const idea = cy.getElementById("1");
+    const neighbor = cy.getElementById("0");
+    const question = cy.getElementById("2").addClass("question");
     const zoom = cy.zoom();
     const pan = { ...cy.pan() };
 
@@ -358,6 +414,9 @@ describe("graph viewport lifecycle", () => {
     expect(hook.pushEvent).toHaveBeenCalledWith("node_clicked", { id: "1" });
     expect(cy.nodes(".selected").map((node) => node.id())).toEqual(["1"]);
     expect(idea.connectedEdges().every((edge) => edge.hasClass("selected-edge"))).toBe(true);
+    expect(neighbor.hasClass("selected-neighbor")).toBe(true);
+    expect(question.hasClass("selected-neighbor")).toBe(false);
+    expect(question.pstyle("border-style").value).toBe("dashed");
     idea.emit("mouseout");
     expect(idea.hasClass("node-hover")).toBe(false);
     expect(cy.edges(".edge-hover")).toHaveLength(0);

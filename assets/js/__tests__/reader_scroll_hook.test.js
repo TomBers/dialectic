@@ -216,7 +216,8 @@ describe("ReaderScrollHook", () => {
 
     const hook = { ...ReaderScrollHook, el: element };
     hook.mounted();
-    graphLink.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    graphLink.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    graphLink.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }));
 
     expect(new URL(graphLink.href).searchParams.get("node")).toBe("11");
     hook.destroyed();

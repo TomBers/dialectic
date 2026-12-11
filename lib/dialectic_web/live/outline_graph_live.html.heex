@@ -3,7 +3,6 @@
     id="outline-layout"
     phx-hook="GraphLayout"
     class="reading-appearance flex w-full flex-col overflow-hidden bg-base-200"
-    style="height: calc(100vh - 2.5rem); height: calc(100dvh - 2.5rem);"
     data-graph-id={@graph_id}
     data-anonymous={to_string(is_nil(@current_user))}
     data-reading-style={@reader_style}
@@ -11,7 +10,6 @@
     data-reading-font={@appearance_preferences.reading_font}
     data-graph-view-mode={@appearance_preferences.graph_view_mode}
     data-graph-direction={@appearance_preferences.graph_direction}
-    data-reduce-motion={if(@appearance_preferences.reduce_motion, do: "true", else: "false")}
   >
     <a
       :if={@selected_node_id}
@@ -31,10 +29,7 @@
       nav_params={reader_nav_params(@nav_params, @path_focus_ids)}
       layout_target="#outline-layout"
       current_user={@current_user}
-      following_graph?={@following_graph?}
-      highlights_count={length(@visible_highlights)}
       return_context={@grid_return}
-      chat_message_count={@chat_message_count}
     />
 
     <div id="reader-new-thoughts-status" aria-live="polite" aria-atomic="true" class="shrink-0">
@@ -67,7 +62,6 @@
 
     <div
       id="outline-scroll-shell"
-      data-mode-switch-content
       class="reader-scroll-shell relative flex flex-1 min-h-0 flex-col overflow-x-hidden overflow-y-auto lg:grid lg:overflow-clip"
       phx-hook="ReaderScroll"
     >
@@ -132,7 +126,7 @@
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="outline-mobile-nav-title"
-                class="fixed inset-x-0 bottom-0 top-[5.75rem] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-line bg-base-100 opacity-0 shadow-[0_14px_24px_-20px_color-mix(in_oklab,_var(--color-info)_8%,_transparent)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-8 pointer-events-none"
+                class="fixed inset-x-0 bottom-0 top-[var(--workspace-header-height)] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-line bg-base-100 shadow-[0_14px_24px_-20px_color-mix(in_oklab,_var(--color-info)_8%,_transparent)] pointer-events-none"
               >
                 <div class="sticky top-0 z-10 border-b border-line bg-base-200 px-5 py-3">
                   <div class="flex items-start justify-between gap-3">
@@ -218,8 +212,13 @@
                     "daisy-card",
                     if(index == 0,
                       do: "bg-neutral px-4 py-3 text-base-content sm:px-6 sm:py-4",
-                      else: "bg-base-100 px-4 sm:px-6"
+                      else: "px-4 sm:px-6"
                     ),
+                    index > 0 &&
+                      if(question?,
+                        do: "border-s-2 border-s-info/60 bg-info/7",
+                        else: "bg-base-100"
+                      ),
                     index > 0 &&
                       if(question? || String.trim(reading_node.body_content || "") == "",
                         do: "py-4 sm:py-5",
@@ -293,32 +292,31 @@
                           </div>
                         </div>
                       <% else %>
-                        <p class="flex items-center gap-2 text-xs font-medium text-primary">
+                        <p class="mb-1 flex items-center gap-2 text-xs font-medium text-primary">
                           <img src={~p"/images/favicon-32.png"} alt="" width="20" height="20" />
                           Starting question
                         </p>
-                        <h2
+                        <DialecticWeb.NodeReadingTools.question_prompt
                           id={"reading-title-#{reading_node.id}"}
-                          class="reader-heading reader-question-title mt-1 break-words font-semibold leading-snug text-base-content"
-                        >
-                          {reading_node.full_title || reading_node.title}
-                        </h2>
+                          title={reading_node.full_title || reading_node.title}
+                        />
                       <% end %>
                     </div>
                   <% else %>
                     <header id={"reader-node-header-#{reading_node.id}"}>
-                      <h2
-                        id={"reading-title-#{reading_node.id}"}
-                        class={[
-                          "reader-heading break-words font-semibold text-base-content",
-                          if(question?,
-                            do: "reader-question-title mt-2 leading-snug",
-                            else: "reader-title mt-3 leading-[1.15] tracking-tight"
-                          )
-                        ]}
-                      >
-                        {reading_node.full_title || reading_node.title}
-                      </h2>
+                      <%= if question? do %>
+                        <DialecticWeb.NodeReadingTools.question_prompt
+                          id={"reading-title-#{reading_node.id}"}
+                          title={reading_node.full_title || reading_node.title}
+                        />
+                      <% else %>
+                        <h2
+                          id={"reading-title-#{reading_node.id}"}
+                          class="reader-heading reader-title mt-3 break-words font-semibold leading-[1.15] tracking-tight text-base-content"
+                        >
+                          {reading_node.full_title || reading_node.title}
+                        </h2>
+                      <% end %>
                       <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-content">
                         <span
                           id={"reader-contributor-#{reading_node.id}"}
@@ -405,7 +403,9 @@
                                 }
                                 data-body-only="true"
                                 data-follow-up-node-id={reading_node.id}
-                                data-enhance-follow-up-questions={to_string(@can_edit)}
+                                data-enhance-follow-up-questions={
+                                  to_string(@can_edit && !question?)
+                                }
                                 data-existing-follow-up-questions={
                                   GraphHelpers.existing_follow_up_questions_json(reading_node)
                                 }
@@ -484,6 +484,7 @@
                             id={"answer-actions-#{reading_node.id}"}
                             context={:answer}
                             presentation={:drawer}
+                            simple_response?={question?}
                             node_id={reading_node.id}
                             answer_title={
                               NodeTitleHelper.extract_node_title(reading_node, max_length: 180)
@@ -631,7 +632,7 @@
 
       <DialecticWeb.GridChatComp.grid_chat_drawer
         layout_target="#outline-layout"
-        position_class="fixed bottom-0 top-10 lg:absolute lg:top-0"
+        position_class="fixed bottom-0 top-[var(--workspace-header-height)] lg:absolute lg:top-0"
         graph_id={@graph_id}
         presences={@streams.presences}
         messages={@streams.chat_messages}
@@ -661,6 +662,11 @@
         layout_target="#outline-layout"
         mode={:reader}
       >
+        <DialecticWeb.WorkspaceBarComp.more_actions
+          id="reader"
+          layout_target="#outline-layout"
+          chat_message_count={@chat_message_count}
+        />
         <.live_component
           module={DialecticWeb.RightPanelComp}
           id="right-panel-comp"
@@ -761,7 +767,7 @@
 
         <div
           id="outline-quick-search-panel"
-          class="fixed left-1/2 top-12 z-[9991] max-h-[calc(100dvh-4rem)] w-full max-w-md -translate-x-1/2 overflow-y-auto px-2 sm:top-24 sm:max-h-[calc(100dvh-7rem)] sm:px-4"
+          class="fixed left-1/2 top-[calc(var(--workspace-header-height)+0.75rem)] z-[9991] max-h-[calc(100dvh-var(--workspace-header-height)-1.5rem)] w-full max-w-md -translate-x-1/2 overflow-y-auto px-2 sm:px-4"
           phx-window-keydown="close_search_overlay"
           phx-key="Escape"
           phx-hook="SearchNav"

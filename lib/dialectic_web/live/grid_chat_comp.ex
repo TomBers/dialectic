@@ -12,22 +12,20 @@ defmodule DialecticWeb.GridChatComp do
       type="button"
       phx-click={JS.dispatch("toggle-panel", to: @layout_target, detail: %{id: "chat-drawer"})}
       data-panel-toggle="chat-drawer"
-      class="daisy-btn daisy-btn-ghost h-auto workspace-action"
+      class="daisy-btn daisy-btn-ghost h-auto min-h-11 w-full justify-start gap-3 px-3 text-sm"
       aria-controls="chat-drawer"
       aria-expanded="false"
       aria-label={chat_toggle_label(@message_count)}
       title="Grid chat"
     >
-      <span class="inline-flex items-center gap-1" aria-hidden="true">
-        <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
-        <span
-          :if={@message_count > 0}
-          class="daisy-badge daisy-badge-soft daisy-badge-info daisy-badge-xs min-w-4 px-1 tabular-nums"
-        >
-          {@message_count}
-        </span>
+      <.icon name="hero-chat-bubble-left-right" class="h-4 w-4 text-muted-content" /> Chat
+      <span
+        :if={@message_count > 0}
+        aria-hidden="true"
+        class="daisy-badge daisy-badge-soft daisy-badge-info daisy-badge-xs ml-auto min-w-4 px-1 tabular-nums"
+      >
+        {@message_count}
       </span>
-      <span class="workspace-action-label">Chat</span>
     </button>
     """
   end

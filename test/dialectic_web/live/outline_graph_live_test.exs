@@ -428,12 +428,24 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
   end
 
   test "follow-up action opens and focuses the existing answer composer", %{conn: conn} do
-    graph = create_graph()
+    data =
+      update_in(sample_graph_data(), ["nodes"], fn nodes ->
+        Enum.map(nodes, fn
+          %{"id" => "2"} = node ->
+            Map.put(node, "content", "Which evidence would change your mind? Compare both sides.")
+
+          node ->
+            node
+        end)
+      end)
+
+    graph = create_graph(data)
     {:ok, view, _} = live(log_in_user(conn, user_fixture()), ~p"/g/#{graph.slug}")
     refute has_element?(view, "#reading-node-2 > button")
     refute has_element?(view, "#reader-node-actions-2")
     assert has_element?(view, "#reading-node-2[data-reading-kind='question']")
-    assert has_element?(view, "#reading-title-2.reader-question-title")
+    assert has_element?(view, "#reading-title-2", "Which evidence would change your mind?")
+    assert has_element?(view, "#reading-title-2-context", "Compare both sides.")
     refute has_element?(view, "#reader-reading-tools-2")
     refute has_element?(view, "#reader-node-header-2 #reader-bookmark-node-2")
     refute has_element?(view, "#reader-node-header-2 #reader-node-2-highlights")
@@ -441,6 +453,10 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     refute has_element?(view, "#reader-node-actions-2 #reader-bookmark-node-2")
     render_click(view, "open_follow_up", %{"id" => "2"})
     assert has_element?(view, "#reader-answer-drawer-2:not([hidden])")
+    assert has_element?(view, "#selection-input-form-answer-actions-2-ask")
+    assert has_element?(view, "#selection-input-form-answer-actions-2-comment")
+    refute has_element?(view, "#selection-input-form-answer-actions-2-thinking-tools")
+    refute has_element?(view, "#selection-input-form-answer-actions-2-learning-options")
 
     assert has_element?(
              view,
@@ -449,7 +465,6 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
            )
 
     assert_push_event(view, "focus_reader_composer", %{id: "2"})
-    refute has_element?(view, "#reader-header [popovertarget]")
   end
 
   test "outline branches can be expanded without changing the selected idea", %{conn: conn} do
@@ -499,7 +514,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#reader-mobile-ask")
     refute has_element?(view, "#reader-workspace-bar-ask-question")
 
-    assert has_element?(view, "#reader-mobile-more[aria-controls='right-panel']")
+    assert has_element?(view, "#reader-more[aria-controls='right-panel']")
 
     assert has_element?(
              view,
@@ -567,7 +582,6 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(grid_view, "#reader-appearance-status", "saved")
     updated = Dialectic.Accounts.get_user!(user.id)
     assert updated.graph_view_mode == user.graph_view_mode
-    assert updated.reduce_motion == user.reduce_motion
     {:ok, reader_view, _} = conn |> log_in_user(user) |> live(~p"/g/#{graph.slug}")
     assert has_element?(reader_view, "#outline-layout[data-reading-font='serif']")
     assert has_element?(reader_view, "#reader-style-book[aria-pressed='true']")
@@ -639,7 +653,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
 
     assert has_element?(
              view,
-             "#outline-layout[data-reading-density='comfortable'][data-reading-font='serif'][data-graph-view-mode='spaced'][data-graph-direction='TB'][data-reduce-motion='false']"
+             "#outline-layout[data-reading-density='comfortable'][data-reading-font='serif'][data-graph-view-mode='spaced'][data-graph-direction='TB']"
            )
 
     assert has_element?(view, "#outline-scroll-shell[phx-hook='ReaderScroll']")
@@ -651,7 +665,12 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#outline-node-1[data-outline-selected='true']")
     assert has_element?(view, "#outline-mobile-node-1")
     assert has_element?(view, "#reader-workspace-bar-graph")
-    assert has_element?(view, "#reader-workspace-bar-graph[data-view-transition='mode-switch']")
+
+    assert has_element?(
+             view,
+             "#reader-workspace-bar-graph[data-view-transition-direction='graph']"
+           )
+
     assert has_element?(view, "#reading-node-1")
     assert has_element?(view, "#reading-node-2")
     assert has_element?(view, "#reading-node-1 h2.reader-heading")
@@ -663,6 +682,43 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#next-choice-4[data-path-action-card]")
     assert has_element?(view, "#next-choice-3 [data-path-title]")
     refute has_element?(view, "#outline-branch-compare")
+  end
+
+  test "long starting questions use reading typography and preserve their full prompt in both views",
+       %{conn: conn} do
+    question =
+      "Does control over how and when people work create genuine freedom, and how do we measure that freedom when economic pressures limit the available choices?"
+
+    context = "Compare the risks carried by workers and by the people who depend on them."
+
+    for remainder <- [nil, context] do
+      prompt = Enum.join(Enum.reject([question, remainder], &is_nil/1), " ")
+
+      data =
+        update_in(sample_graph_data(), ["nodes"], fn nodes ->
+          Enum.map(nodes, fn
+            %{"id" => "1"} = node -> Map.put(node, "content", "## " <> prompt)
+            node -> node
+          end)
+        end)
+
+      graph = create_graph(data)
+
+      for {path, id} <- [
+            {~p"/g/#{graph.slug}?node=1", "reading-title-1"},
+            {~p"/g/#{graph.slug}/graph?node=1", "markdown-title-1"}
+          ] do
+        {:ok, view, _html} = live(conn, path)
+
+        assert has_element?(view, "h2##{id}.reader-question-title", question)
+
+        if remainder do
+          assert has_element?(view, "p##{id}-context", remainder)
+        else
+          refute has_element?(view, "##{id}-context")
+        end
+      end
+    end
   end
 
   test "multiline starting prompts render the opening as a paragraph with the rest of the prompt",

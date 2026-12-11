@@ -237,7 +237,6 @@ export function draw_graph(
   graphId = null,
   options = {},
 ) {
-  const reduceMotion = options.reduceMotion === true;
   const highContrast = options.highContrast === true;
 
   // Get graph direction from localStorage
@@ -262,24 +261,20 @@ export function draw_graph(
           rankDir: graphDirection,
           fit: false,
           padding: initialFitPadding,
-          ...(reduceMotion || options.animateInitialLayout === false
-            ? { animate: false, animationDuration: 0 }
-            : {}),
         };
 
   const cy = createGraphRenderer(
     {
       container: graph,
       elements,
-      style: graphStyle(viewMode, { highContrast, reduceMotion }),
+      styleForRenderer: (webgl) => graphStyle(viewMode, { highContrast, webgl }),
       layout: { name: "preset", fit: false },
       boxSelectionEnabled: false,
       autounselectify: false,
       // Apply depth-collapse before running the initial layout.
       minZoom: layoutConfig.zoomSettings.min || 0.05,
       maxZoom: layoutConfig.zoomSettings.max || 4.0,
-      // Rounded orthogonal routing requires Canvas; WebGL only draws straight/Bezier edges.
-      webgl: false,
+      webgl: options.webgl ?? (new URLSearchParams(window.location.search).get("renderer") === "webgl"),
     },
     (lostCy) => {
       if (context.cy !== lostCy) return;
@@ -298,7 +293,6 @@ export function draw_graph(
 
   // Store graphId on the cy instance so persistence helpers can find it
   cy._graphId = graphId || null;
-  cy._reduceMotion = reduceMotion;
   cy._highContrast = highContrast;
 
   // ── Restore only explicit user depth-collapse state before first layout ──
@@ -398,60 +392,17 @@ export function draw_graph(
     clampFrame = requestAnimationFrame(runClamp);
   };
 
-  let initialLayoutReadyNotified = false;
-  const notifyInitialLayoutReady = () => {
-    if (
-      initialLayoutReadyNotified ||
-      typeof options.onInitialLayoutReady !== "function"
-    ) {
-      return;
-    }
-
-    initialLayoutReadyNotified = true;
-    requestAnimationFrame(() => {
-      if (!cy || (typeof cy.destroyed === "function" && cy.destroyed())) return;
-      options.onInitialLayoutReady();
-    });
-  };
-
-  // Track layout running to avoid pre-layout panning/centering flicker
-  let initialGraphFitted = options.skipInitialLayout === true;
-  cy._initialLayoutComplete = options.skipInitialLayout === true;
-  cy.on("layoutstart", () => {
-    layoutRunning = true;
-  });
+  cy.on("layoutstart", () => { layoutRunning = true; });
   cy.on("layoutstop", () => {
     layoutRunning = false;
-    cy._initialLayoutComplete = true;
-    const hadPendingClamp = clampPending;
-    clampPending = false;
-
-    if (!initialGraphFitted) {
-      initialGraphFitted = true;
-      requestAnimationFrame(() => {
-        if (!cy || (typeof cy.destroyed === "function" && cy.destroyed())) return;
-        if (options.fitInitialViewport !== false) {
-          frameReadingGraph(cy, container, node, viewMode, graphDirection);
-        }
-        scheduleViewportClamp({ immediate: true });
-        notifyInitialLayoutReady();
-      });
-      return;
-    }
-
-    scheduleViewportClamp({ immediate: hadPendingClamp });
+    if (clampPending) scheduleViewportClamp({ immediate: true });
   });
 
-  // Now run the initial layout (only visible nodes are positioned)
-  // Placed after layoutRunning listeners so the initial layout is tracked.
-  // Presentation mode can opt out and provide explicit coordinates.
-  if (options.skipInitialLayout === true) {
-    requestAnimationFrame(() => {
-      scheduleViewportClamp({ immediate: true });
-      notifyInitialLayoutReady();
-    });
-  } else {
+  if (!options.skipInitialLayout) {
     cy.layout(layoutOptions).run();
+    if (options.fitInitialViewport !== false) {
+      frameReadingGraph(cy, container, node, viewMode, graphDirection);
+    }
   }
 
   // Disable Cytoscape's default wheel zoom so we fully control it
@@ -485,6 +436,7 @@ export function draw_graph(
           return (
             node.id() !== selected.id() &&
             !node.isParent() &&
+            !node.hasClass("question") &&
             !node.hasClass("hidden") &&
             !node.hasClass("depth-hidden") &&
             !node.hasClass("focus-hidden") &&
@@ -841,17 +793,9 @@ export function draw_graph(
     const timeDiff = now - lastTapTime;
 
     if (timeDiff < 300 && lastTapNode === nodeId) {
-      // Double-tap detected - open reader panel
-      setTimeout(() => {
-        const layout = document.getElementById("graph-layout");
-        if (layout) {
-          layout.dispatchEvent(
-            new CustomEvent("toggle-side-drawer", {
-              detail: { force: "open" },
-            }),
-          );
-        }
-      }, 200);
+      document.getElementById("graph-layout")?.dispatchEvent(
+        new CustomEvent("toggle-side-drawer", { detail: { force: "open" } }),
+      );
       lastTapTime = 0;
       lastTapNode = null;
       return;
@@ -910,46 +854,32 @@ export function draw_graph(
     else if (rbbBottom > okBottom) dy = okBottom - rbbBottom;
 
     if (!layoutRunning && (dx !== 0 || dy !== 0)) {
-      cy.animate({
-        pan: { x: pan.x + dx, y: pan.y + dy },
-        duration: cy._reduceMotion ? 0 : 150,
-        easing: "ease-in-out-quad",
-      });
+      cy.pan({ x: pan.x + dx, y: pan.y + dy });
     }
     // If a layout is running, skip the pre-layout nudge to avoid flicker.
   });
 
-  requestAnimationFrame(() => {
-    if (cy.destroyed()) return;
-    cy.elements().removeClass("selected");
-    let initial = null;
-    if (node) {
-      initial = cy.getElementById(String(node));
-    }
-    if (!initial || (initial.length !== undefined && initial.length === 0)) {
-      const candidates = cy.nodes().filter((n) => !n.isParent());
-      initial = candidates.length ? candidates[0] : null;
-    }
-    if (initial) {
-      initial.addClass("selected");
-      applySelectionContext(node || initial);
-    }
-    scheduleViewportClamp();
-  });
+  const requestedNode = cy.getElementById(String(node ?? ""));
+  const initialNode = requestedNode.length
+    ? requestedNode
+    : cy.nodes().filter((candidate) => !candidate.isParent()).first();
+  if (initialNode.length) {
+    cy.nodes(".selected").removeClass("selected");
+    initialNode.addClass("selected");
+    applySelectionContext(initialNode);
+  }
 
   const serverEventRefs = [];
   const handleServerEvent = (name, handler) => {
     serverEventRefs.push(context.handleEvent(name, handler));
   };
-  // Force a full relayout after server-side graph changes
-  // Delay ensures any in-flight layout from updated() completes first
-  handleServerEvent("reflow_layout", () => {
-    setTimeout(() => {
-      if (cy.destroyed()) return;
-      try {
-        _relayoutAfterDepthChange(cy);
-      } catch (_e) {}
-    }, 350);
+  handleServerEvent("reflow_layout", ({ id }) => {
+    reflowAfterVisibilityChange(cy, () => {
+      const selected = cy.getElementById(String(id));
+      if (selected.hasClass("selected")) {
+        cy._ownerHook?._centerOnNodeVisible?.(id);
+      }
+    });
   });
 
   // Depth-collapse events from LiveView
@@ -1014,28 +944,8 @@ export function draw_graph(
   cy.collapseNodeChildren = (n) =>
     collapseNodeChildren(cy, typeof n === "string" ? cy.getElementById(String(n)) : n);
 
-  let viewportClampTimeout = null;
-  const queueViewportClamp = () => {
-    if (viewportClampTimeout !== null) {
-      clearTimeout(viewportClampTimeout);
-    }
-
-    viewportClampTimeout = setTimeout(() => {
-      viewportClampTimeout = null;
-      scheduleViewportClamp();
-    }, 80);
-  };
-  const flushViewportClamp = () => {
-    if (viewportClampTimeout !== null) {
-      clearTimeout(viewportClampTimeout);
-      viewportClampTimeout = null;
-    }
-
-    scheduleViewportClamp();
-  };
-
-  cy.on("pan zoom", queueViewportClamp);
-  cy.on("mouseup touchend", flushViewportClamp);
+  const queueViewportClamp = () => scheduleViewportClamp();
+  cy.on("pan zoom mouseup touchend", queueViewportClamp);
 
   // ── Depth-toggle overlay buttons (expand/collapse via mouse click) ──
   _injectDepthToggleStyles();
@@ -1059,13 +969,8 @@ export function draw_graph(
     }
   });
 
-  // Build initial overlays — the first layoutstop may fire before the listener
-  // above is registered (if dagre finishes synchronously), so schedule a fallback.
-  requestAnimationFrame(() => {
-    if (cy.destroyed()) return;
-    _rebuildDepthToggleOverlays(cy, container);
-    _rebuildFocusControls(cy, container);
-  });
+  _rebuildDepthToggleOverlays(cy, container);
+  _rebuildFocusControls(cy, container);
 
   // Expose cleanup so graph_hook.js can remove the overlay on destroy
   cy.cleanupDepthOverlay = () => {
@@ -1086,9 +991,7 @@ export function draw_graph(
 
   cy.one("destroy", () => {
     if (clampFrame !== null) cancelAnimationFrame(clampFrame);
-    if (viewportClampTimeout !== null) clearTimeout(viewportClampTimeout);
     clampFrame = null;
-    viewportClampTimeout = null;
     clampPending = false;
     serverEventRefs.forEach((ref) => context.removeHandleEvent(ref));
     container.removeEventListener("wheel", wheelHandler);
@@ -1103,6 +1006,7 @@ export function draw_graph(
     window.removeEventListener("mouseup", mouseupHandler);
     cy.cleanupDepthOverlay();
   });
+  scheduleViewportClamp({ immediate: true });
   return cy;
 }
 
@@ -1224,7 +1128,7 @@ function collapseNodeChildren(cy, node) {
   node.addClass("node-collapsed");
   recomputeDepthVisibility(cy);
   _persistDepthState(cy);
-  reflowAfterVisibilityChange(cy, null, { animate: false, viewportAnchor });
+  reflowAfterVisibilityChange(cy, null, { viewportAnchor });
 }
 
 /**
@@ -1240,7 +1144,7 @@ function expandNodeChildren(cy, node) {
   node.removeClass("node-collapsed");
   recomputeDepthVisibility(cy);
   _persistDepthState(cy);
-  reflowAfterVisibilityChange(cy, null, { animate: false, viewportAnchor });
+  reflowAfterVisibilityChange(cy, null, { viewportAnchor });
 }
 
 /** Expand every depth-collapsed node in the graph */
@@ -1379,7 +1283,7 @@ export function focusPath(
   ids,
   container = cy.container?.(),
   onDone,
-  { animate = true, preserveViewport = false } = {},
+  { immediate = false, preserveViewport = false } = {},
 ) {
   const selectedBeforeFocus = cy
     .$("node.selected")
@@ -1401,7 +1305,7 @@ export function focusPath(
       fitVisibleGraph(cy, container);
     }
     onDone?.();
-  }, { animate, viewportAnchor });
+  }, { immediate, viewportAnchor });
   return true;
 }
 
@@ -1430,7 +1334,7 @@ export function focusBranch(cy, node, container = cy.container?.()) {
   reflowAfterVisibilityChange(cy, () => {
     _rebuildFocusControls(cy, container);
     cy.applySelectionContext?.(node);
-  }, { animate: false, viewportAnchor });
+  }, { viewportAnchor });
   return true;
 }
 
@@ -1457,7 +1361,7 @@ export function clearBranchFocus(cy, container = cy.container?.()) {
   reflowAfterVisibilityChange(cy, () => {
     _rebuildFocusControls(cy, container);
     if (selected.length > 0) cy.applySelectionContext?.(selected[0]);
-  }, { animate: false, viewportAnchor });
+  }, { viewportAnchor });
   return true;
 }
 
@@ -1559,55 +1463,41 @@ function _loadDepthStateFromStorage(graphId) {
 export function reflowAfterVisibilityChange(
   cy,
   onDone,
-  { animate, viewportAnchor } = {},
+  { immediate = false, viewportAnchor } = {},
 ) {
   if (typeof onDone === "function") {
     cy._visibilityReflowCallbacks ||= [];
     cy._visibilityReflowCallbacks.push(onDone);
   }
 
-  if (animate === false) {
-    cy._visibilityReflowAnimate = false;
-  } else if (cy._visibilityReflowAnimate === undefined && animate === true) {
-    cy._visibilityReflowAnimate = true;
-  }
-
   if (viewportAnchor) {
     cy._visibilityReflowViewportAnchor = viewportAnchor;
   }
 
-  if (cy._visibilityReflowPending) return;
-  cy._visibilityReflowPending = true;
+  const runReflow = () => {
+    if (!cy || cy.destroyed() || !cy._visibilityReflowPending) return;
 
-  requestAnimationFrame(() => {
-    if (!cy || (typeof cy.destroyed === "function" && cy.destroyed())) return;
+    cy._visibilityReflowPending = false;
+    cy.style()?.update();
+    cy.resize();
 
-    try {
-      cy.style().update();
-      cy.resize();
-    } catch (_e) {}
+    const callbacks = cy._visibilityReflowCallbacks || [];
+    cy._visibilityReflowCallbacks = [];
+    const anchor = cy._visibilityReflowViewportAnchor;
+    cy._visibilityReflowViewportAnchor = null;
 
-    requestAnimationFrame(() => {
-      if (!cy || (typeof cy.destroyed === "function" && cy.destroyed())) return;
+    _relayoutAfterDepthChange(cy);
+    restoreViewportAnchor(cy, anchor);
+    callbacks.forEach((callback) => callback());
+  };
 
-      cy._visibilityReflowPending = false;
-      const reflowAnimate = cy._visibilityReflowAnimate;
-      cy._visibilityReflowAnimate = undefined;
-      const callbacks = cy._visibilityReflowCallbacks || [];
-      cy._visibilityReflowCallbacks = [];
-      const pendingViewportAnchor = cy._visibilityReflowViewportAnchor;
-      cy._visibilityReflowViewportAnchor = null;
-
-      if (callbacks.length > 0 || pendingViewportAnchor) {
-        cy.one("layoutstop", () => {
-          restoreViewportAnchor(cy, pendingViewportAnchor);
-          callbacks.forEach((callback) => callback());
-        });
-      }
-
-      _relayoutAfterDepthChange(cy, { animate: reflowAnimate });
-    });
-  });
+  if (immediate) {
+    cy._visibilityReflowPending = true;
+    runReflow();
+  } else if (!cy._visibilityReflowPending) {
+    cy._visibilityReflowPending = true;
+    requestAnimationFrame(runReflow);
+  }
 }
 
 export function visibleLayoutElements(cy) {
@@ -1621,7 +1511,7 @@ export function visibleLayoutElements(cy) {
   });
 }
 
-function _relayoutAfterDepthChange(cy, { animate } = {}) {
+function _relayoutAfterDepthChange(cy) {
   try {
     const viewMode = localStorage.getItem("graph_view_mode") || "spaced";
     const graphDirection = localStorage.getItem("graph_direction") || "TB";
@@ -1630,14 +1520,9 @@ function _relayoutAfterDepthChange(cy, { animate } = {}) {
         ? layoutConfig.compactLayout
         : layoutConfig.baseLayout;
 
-    const shouldAnimate =
-      typeof animate === "boolean" ? animate && !cy._reduceMotion : !cy._reduceMotion;
-
     const layoutOptions = {
       ...baseLayout,
       rankDir: graphDirection,
-      animate: shouldAnimate,
-      animationDuration: shouldAnimate ? 250 : 0,
     };
 
     if (typeof cy.elements === "function") {

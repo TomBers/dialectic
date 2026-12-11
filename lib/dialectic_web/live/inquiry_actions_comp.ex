@@ -10,6 +10,7 @@ defmodule DialecticWeb.InquiryActionsComp do
      |> assign_new(:owner_id, fn -> assigns[:id] end)
      |> assign_new(:advanced_tools_open, fn -> false end)
      |> assign_new(:highlight_only, fn -> false end)
+     |> assign_new(:simple_response?, fn -> false end)
      |> assign_new(:node, fn -> nil end)
      |> assign_new(:current_user, fn -> nil end)
      |> assign_new(:user, fn -> nil end)
@@ -33,6 +34,7 @@ defmodule DialecticWeb.InquiryActionsComp do
   def render(assigns) do
     assigns =
       assign(assigns,
+        simple_response?: assigns.simple_response? || match?(%{class: "question"}, assigns.node),
         critical_tool_sections: ThinkingTools.action_sections(),
         toolbar_actions: ThinkingTools.toolbar_actions()
       )
@@ -72,9 +74,9 @@ defmodule DialecticWeb.InquiryActionsComp do
             current_user={@current_user}
             node={@node}
             show_context={false}
-            guided_learning?={@context in [:node, :answer]}
+            guided_learning?={!@simple_response? && @context in [:node, :answer]}
             embedded
-            show_tools
+            show_tools={!@simple_response?}
             tools_open={@advanced_tools_open}
             tools_target={if(@context == :node, do: @myself)}
             tools_button_id={advanced_toggle_id(assigns)}
@@ -203,7 +205,10 @@ defmodule DialecticWeb.InquiryActionsComp do
             disabled={!@can_edit}
           />
         </div>
-        <p :if={!@highlight_only} class="hidden px-1 text-[10px] text-muted-content md:block">
+        <p
+          :if={!@highlight_only && !@simple_response?}
+          class="hidden px-1 text-[10px] text-muted-content md:block"
+        >
           <%= if @context in [:selection, :answer] do %>
             / to write · T for tools · Esc to leave the form, then close · Option/Alt + Shift + A / R / E{if(
               @context == :selection,

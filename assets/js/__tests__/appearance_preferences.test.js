@@ -21,7 +21,6 @@ describe("appearance preferences", () => {
         readingFont: "serif",
         graphViewMode: "compact",
         graphDirection: "LR",
-        reduceMotion: "true",
         highContrast: "true",
       }),
     ).toEqual({
@@ -29,7 +28,6 @@ describe("appearance preferences", () => {
       readingFont: "serif",
       graphViewMode: "compact",
       graphDirection: "LR",
-      reduceMotion: true,
       highContrast: true,
     });
   });
@@ -40,7 +38,6 @@ describe("appearance preferences", () => {
       readingFont: "serif",
       graphViewMode: "spaced",
       graphDirection: "TB",
-      reduceMotion: false,
       highContrast: false,
     });
   });

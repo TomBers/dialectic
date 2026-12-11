@@ -3,6 +3,7 @@ defmodule DialecticWeb.NodeComp do
 
   alias Dialectic.Responses.GuidedLearningPlan
   alias DialecticWeb.GraphHelpers
+  alias DialecticWeb.Utils.NodeTitleHelper
 
   @impl true
   def update(assigns, socket) do
@@ -34,6 +35,7 @@ defmodule DialecticWeb.NodeComp do
        form: Map.get(assigns, :form),
        cut_off: Map.get(assigns, :cut_off, 500),
        ask_question: Map.get(assigns, :ask_question, true),
+       focus_reply?: Map.get(assigns, :focus_reply?, false),
        prompt_mode: Map.get(assigns, :prompt_mode, "university"),
        graph_id: Map.get(assigns, :graph_id, ""),
        graph_struct: Map.get(assigns, :graph_struct),
@@ -344,15 +346,21 @@ defmodule DialecticWeb.NodeComp do
                     </button>
                   </div>
                   <% starting_question? = GraphHelpers.origin_node?(@node) %>
+                  <% question? = @node.class == "question" && !starting_question? %>
                   <header
                     id={"node-title-header-#{@node.id}"}
                     class={[
                       "relative",
-                      if(starting_question?,
-                        do:
-                          "mb-5 rounded-xl border border-primary/35 border-l-4 border-l-primary bg-primary/12 px-4 py-4 sm:px-5",
-                        else: "mb-5 border-b border-line pb-5"
-                      )
+                      case {starting_question?, question?} do
+                        {true, _} ->
+                          "mb-5 rounded-xl border border-primary/35 border-l-4 border-l-primary bg-primary/12 px-4 py-4 sm:px-5"
+
+                        {_, true} ->
+                          "mb-3 rounded-e-field border-s-2 border-s-info/60 bg-info/7 px-3 py-3 sm:px-4"
+
+                        _ ->
+                          "mb-5 border-b border-line pb-5"
+                      end
                     ]}
                   >
                     <% noted? = @user in (Map.get(@node, :noted_by) || []) %>
@@ -393,7 +401,7 @@ defmodule DialecticWeb.NodeComp do
                         <% end %>
                       </p>
                       <DialecticWeb.NodeReadingTools.node_actions
-                        :if={!starting_question?}
+                        :if={!starting_question? && !question?}
                         prefix="graph"
                         node_id={@node.id}
                         bookmarked?={noted?}
@@ -404,21 +412,31 @@ defmodule DialecticWeb.NodeComp do
                         shortcut
                       />
                     </div>
-                    <div class="min-w-0">
-                      <h2 class={[
-                        "reader-heading reader-title break-words font-semibold leading-[1.15] tracking-tight text-base-content",
-                        starting_question? && "reader-title-origin text-balance"
-                      ]}>
-                        <span
-                          phx-hook="Markdown"
-                          id={"markdown-title-#{@node.id}"}
-                          data-md={@node.content || ""}
-                          data-title-only="true"
-                        ></span>
-                      </h2>
-                    </div>
+                    <%= if starting_question? || question? do %>
+                      <DialecticWeb.NodeReadingTools.question_prompt
+                        id={"markdown-title-#{@node.id}"}
+                        title={
+                          NodeTitleHelper.extract_node_title(
+                            %{@node | content: String.trim_leading(@node.content || "")},
+                            max_length: :infinity
+                          )
+                        }
+                        prominent?={starting_question?}
+                      />
+                    <% else %>
+                      <div class="min-w-0">
+                        <h2 class="reader-heading reader-title break-words font-semibold leading-[1.15] tracking-tight text-base-content">
+                          <span
+                            phx-hook="Markdown"
+                            id={"markdown-title-#{@node.id}"}
+                            data-md={@node.content || ""}
+                            data-title-only="true"
+                          ></span>
+                        </h2>
+                      </div>
+                    <% end %>
                     <DialecticWeb.NodeReadingTools.node_highlights
-                      :if={!starting_question?}
+                      :if={!starting_question? && !question?}
                       prefix="graph"
                       node_id={@node.id}
                       graph_id={@graph_id}
@@ -449,7 +467,7 @@ defmodule DialecticWeb.NodeComp do
                       id={"list-detector-" <> @node.id}
                     >
                       <div
-                        :if={!GraphHelpers.origin_branching_disabled?(@node)}
+                        :if={!question? && !GraphHelpers.origin_branching_disabled?(@node)}
                         id={"branch-from-text-hint-#{@node.id}"}
                         phx-hook="DismissibleHint"
                         data-dismiss-key="rg:dismissed:branch-from-text:v1"
@@ -524,7 +542,7 @@ defmodule DialecticWeb.NodeComp do
                           data-grounding={DialecticWeb.MarkdownGrounding.encode(@node)}
                           data-body-only="true"
                           data-follow-up-node-id={@node.id}
-                          data-enhance-follow-up-questions={to_string(@can_edit)}
+                          data-enhance-follow-up-questions={to_string(@can_edit && !question?)}
                           data-existing-follow-up-questions={
                             GraphHelpers.existing_follow_up_questions_json(@node)
                           }
@@ -581,6 +599,7 @@ defmodule DialecticWeb.NodeComp do
                       form={@form}
                       prompt_mode={@prompt_mode}
                       ask_question={@ask_question}
+                      focus_reply?={@focus_reply?}
                     />
                   <% end %>
                 </div>

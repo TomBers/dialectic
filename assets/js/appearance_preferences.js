@@ -3,7 +3,6 @@ export const DEFAULT_APPEARANCE = Object.freeze({
   readingFont: "serif",
   graphViewMode: "spaced",
   graphDirection: "TB",
-  reduceMotion: false,
   highContrast: false,
 });
 
@@ -41,10 +40,6 @@ export const appearanceFromDataset = (dataset = {}) => ({
     dataset.graphDirection,
     GRAPH_DIRECTIONS,
     DEFAULT_APPEARANCE.graphDirection,
-  ),
-  reduceMotion: booleanOrDefault(
-    dataset.reduceMotion,
-    DEFAULT_APPEARANCE.reduceMotion,
   ),
   highContrast: booleanOrDefault(
     dataset.highContrast,

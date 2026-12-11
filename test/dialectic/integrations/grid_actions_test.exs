@@ -3,6 +3,7 @@ defmodule Dialectic.Integrations.GridActionsTest do
 
   import Dialectic.AccountsFixtures
   import Dialectic.McpFixtures
+  import ExUnit.CaptureLog
 
   alias Dialectic.Accounts.Graph
   alias Dialectic.Graph.Vertex
@@ -671,12 +672,16 @@ defmodule Dialectic.Integrations.GridActionsTest do
 
     caller = self()
 
-    :sys.replace_state(GraphManager.via_tuple(graph.title), fn state ->
-      result = Repo.transact(fn -> RequestQueue.run_llm(params, notify_rejection: false) end)
-      send(caller, {:admission, result})
-      state
-    end)
+    log =
+      capture_log(fn ->
+        :sys.replace_state(GraphManager.via_tuple(graph.title), fn state ->
+          result = Repo.transact(fn -> RequestQueue.run_llm(params, notify_rejection: false) end)
+          send(caller, {:admission, result})
+          state
+        end)
+      end)
 
+    assert log =~ "3 AI requests in progress"
     assert_receive {:admission, {:error, :too_many_active_requests}}
     assert GraphManager.find_node_by_id(graph.title, "2").content == "Look for counterexamples"
   end

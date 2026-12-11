@@ -191,6 +191,13 @@ defmodule Dialectic.Responses.LLMWorkerTelemetryTest do
     assert_receive {:telemetry_event, [:dialectic, :llm, :queue], %{queued: 4, executing: 2}, %{}}
   end
 
+  test "the test poller skips measurements that require a SQL sandbox owner" do
+    {:telemetry_poller, poller, :worker, _} =
+      WebTelemetry |> Supervisor.which_children() |> List.keyfind(:telemetry_poller, 0)
+
+    refute {WebTelemetry, :measure_llm_queue, []} in :telemetry_poller.list_measurements(poller)
+  end
+
   test "registers all LLM timing summaries with native-to-millisecond conversion" do
     metrics = WebTelemetry.metrics()
 

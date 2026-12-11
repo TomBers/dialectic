@@ -30,38 +30,10 @@ const PresentationHook = {
     };
 
     document.addEventListener("keydown", this.handleKeyDown);
-
-    // Hide the site header immediately when the presentation bar mounts
-    this._setSiteHeaderVisible(false);
-
-    // Listen for toggle events from the server
-    this.handleEvent("toggle_site_header", ({ visible }) => {
-      this._setSiteHeaderVisible(visible);
-    });
   },
 
   destroyed() {
     document.removeEventListener("keydown", this.handleKeyDown);
-    // Always restore the header when the presentation bar is removed
-    this._setSiteHeaderVisible(true);
-  },
-
-  /**
-   * Show or hide the root-layout site header (#userHeader).
-   * Directly toggles the element's display style to show or hide it.
-   */
-  _setSiteHeaderVisible(visible) {
-    const header = document.getElementById("userHeader");
-    const spacer = document.getElementById("userHeaderSpacer");
-    if (!header) return;
-
-    if (visible) {
-      header.style.display = "";
-      if (spacer) spacer.style.display = "";
-    } else {
-      header.style.display = "none";
-      if (spacer) spacer.style.display = "none";
-    }
   },
 };
 

@@ -37,6 +37,8 @@ defmodule DialecticWeb.GraphAccessTest do
         ] do
       {:ok, view, _} = live(conn, path)
       assert has_element?(view, "##{prefix}-workspace-bar-share")
+      assert has_element?(view, "##{prefix}-site-menu-login[href='/users/log_in']")
+      refute has_element?(view, "##{prefix}-site-menu-learning")
       assert has_element?(view, "##{prompt_id}-register[href='/users/register']")
       refute has_element?(view, "#global-chat-form")
 
@@ -106,17 +108,26 @@ defmodule DialecticWeb.GraphAccessTest do
 
     for {view, prefix} <- [{reader, "reader"}, {grid, "graph"}] do
       assert has_element?(view, "##{prefix}-header ##{prefix}-more[aria-controls='right-panel']")
+      assert has_element?(view, "##{prefix}-header h1", graph.title)
+
+      assert has_element?(
+               view,
+               "##{prefix}-header ##{prefix}-site-menu-toggle[popovertarget='#{prefix}-site-menu']"
+             )
+
+      assert has_element?(view, "##{prefix}-site-menu-learning[href='/my/learning']")
+      assert has_element?(view, "##{prefix}-site-menu-create[href='/my/learning?new=true']")
       refute has_element?(view, "##{prefix}-byline")
       refute has_element?(view, "##{prefix}-creator")
 
       assert has_element?(
                view,
-               "##{prefix}-top-menu > a:first-child[aria-label='Back to Community'][href='/community']"
+               "##{prefix}-top-menu ##{prefix}-header-close-link[aria-label='Back to Community'][href='/community']"
              )
 
       assert has_element?(
                view,
-               "##{prefix}-header ##{prefix}-grid-history[aria-controls='grid-history-panel']"
+               "#right-panel ##{prefix}-grid-history[aria-controls='grid-history-panel']"
              )
 
       assert has_element?(view, "##{prefix}-workspace-bar-share")
@@ -128,7 +139,6 @@ defmodule DialecticWeb.GraphAccessTest do
              )
 
       assert has_element?(view, "##{prefix}-workspace-bar-graph[aria-label='Grid view']", "Grid")
-      refute has_element?(view, "##{prefix}-header [popovertarget]")
       refute has_element?(view, "##{prefix}-header #graph-help-button")
     end
 
@@ -153,12 +163,12 @@ defmodule DialecticWeb.GraphAccessTest do
     assert has_element?(reader, "#reader-workspace-bar-search[aria-haspopup='dialog'] .daisy-kbd")
     refute has_element?(grid, "#graph-workspace-bar-outline-desktop")
     refute has_element?(grid, "#graph-map-details")
-    assert has_element?(grid, "#graph-top-menu #grid-chat-toggle[aria-controls='chat-drawer']")
+    assert has_element?(grid, "#right-panel #grid-chat-toggle[aria-controls='chat-drawer']")
     assert has_element?(grid, "#graph-mobile-explore[aria-controls='side-drawer']")
     refute has_element?(grid, "#grid-tools-reading-style")
     assert has_element?(grid, "#reading-style-options #reader-style-screen")
     assert has_element?(reader, "#reader-style-book", "Serif")
-    assert has_element?(reader, "#right-panel.fixed.top-10")
+    assert has_element?(reader, "#right-panel.fixed")
     assert has_element?(reader, "#right-panel .tools-drawer-header #right-panel-close")
     assert has_element?(reader, "#right-panel .tools-drawer-header + .tools-drawer-content")
     assert has_element?(reader, "#right-panel[class~='lg:absolute']")
@@ -186,7 +196,7 @@ defmodule DialecticWeb.GraphAccessTest do
     refute has_element?(view, "#cy.hidden")
   end
 
-  test "grid history opens directly from both headers and refreshes contributions", %{
+  test "grid history opens from More in both views and refreshes contributions", %{
     conn: conn,
     owner: owner,
     graph: graph

@@ -119,7 +119,6 @@ defmodule DialecticWeb.GraphLive do
           presentation_title: title
         )
         |> push_event("presentation_clear_slides", %{})
-        |> push_event("toggle_site_header", %{visible: false})
 
       {:noreply, socket}
     else
@@ -199,6 +198,12 @@ defmodule DialecticWeb.GraphLive do
     GraphHelpers.default_node()
   end
 
+  defp prompt_settings_answer?(%{class: "answer"} = node) do
+    !Map.get(node, :deleted, false) && !Map.get(node, :compound, false)
+  end
+
+  defp prompt_settings_answer?(_node), do: false
+
   @impl true
   def handle_event("save_reader_appearance", %{"style" => style}, socket)
       when style in ["book", "screen", "large_print", "compact"] do
@@ -206,22 +211,30 @@ defmodule DialecticWeb.GraphLive do
   end
 
   def handle_event("open_prompt_settings", _params, socket) do
+    node = socket.assigns.node
+
     target =
-      if GraphHelpers.origin_branching_disabled?(socket.assigns.node) do
-        socket.assigns.graph_id
-        |> GraphManager.vertices()
-        |> Enum.map(&GraphManager.vertex_label(socket.assigns.graph_id, &1))
-        |> Enum.find(fn
-          %{class: "answer"} = node -> !Map.get(node, :deleted, false)
-          _ -> false
-        end)
-      else
-        socket.assigns.node
+      cond do
+        GraphHelpers.origin_branching_disabled?(node) ->
+          socket.assigns.graph_id
+          |> GraphManager.vertices()
+          |> Stream.map(&GraphManager.vertex_label(socket.assigns.graph_id, &1))
+          |> Enum.find(&prompt_settings_answer?/1)
+
+        match?(%{class: "question"}, node) && !GraphHelpers.origin_node?(node) ->
+          Enum.find(node.children || [], &prompt_settings_answer?/1) || node
+
+        true ->
+          node
       end
 
     if target do
       {:noreply, socket} = handle_event("node_clicked", %{"id" => target.id}, socket)
-      {:noreply, push_event(socket, "open_answer_level", %{})}
+
+      {:noreply,
+       socket
+       |> assign(:prompt_settings_node_id, target.id)
+       |> push_event("open_answer_level", %{})}
     else
       {:noreply,
        put_flash(socket, :info, "Open an answer to choose the level of your next question.")}
@@ -1489,7 +1502,6 @@ defmodule DialecticWeb.GraphLive do
     socket =
       socket
       |> assign(presentation_mode: :off)
-      |> push_event("toggle_site_header", %{visible: true})
       |> maybe_clear_presentation(params)
       |> push_presentation_persistence()
 
@@ -1602,7 +1614,6 @@ defmodule DialecticWeb.GraphLive do
         |> maybe_focus_presentation_slide(slides)
         |> assign(presentation_mode: :presenting, presentation_title: title)
         |> push_event("presentation_clear_slides", %{})
-        |> push_event("toggle_site_header", %{visible: false})
         |> push_presentation_persistence()
 
       {:noreply, socket}
@@ -2649,6 +2660,8 @@ defmodule DialecticWeb.GraphLive do
             to_form(changeset, id: new_node.id)
           end,
         node: node,
+        prompt_settings_node_id:
+          if(node && socket.assigns.prompt_settings_node_id == node.id, do: node.id),
         graph_operation: operation,
         open_read_modal: false,
         nav_can_up: nav_up,
@@ -2870,6 +2883,7 @@ defmodule DialecticWeb.GraphLive do
       background_generation_sequence: 0,
       graph_operation: "",
       ask_question: true,
+      prompt_settings_node_id: nil,
       search_highlight: nil,
       search_term: "",
       search_results: [],

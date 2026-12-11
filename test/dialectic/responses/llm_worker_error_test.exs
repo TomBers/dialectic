@@ -1,6 +1,8 @@
 defmodule Dialectic.Responses.LLMWorkerErrorTest do
   use Dialectic.DataCase, async: false
 
+  import ExUnit.CaptureLog
+
   alias Dialectic.Accounts.Graph
   alias Dialectic.DbActions.DbWorker
   alias Dialectic.Graph.Vertex
@@ -214,7 +216,12 @@ defmodule Dialectic.Responses.LLMWorkerErrorTest do
     assert_receive {:llm_request_retrying, ^overload_message, :node_id, node_id}
     assert node_id == answer_node.id
 
-    assert {:error, :empty_stream} = LLMWorker.perform(%{job | attempt: 2})
+    log =
+      capture_log(fn ->
+        assert {:error, :empty_stream} = LLMWorker.perform(%{job | attempt: 2})
+      end)
+
+    assert log =~ "Google request error: :empty_stream"
 
     generic_message =
       "We hit a temporary problem. Retrying automatically (attempt 3 of 5)…"

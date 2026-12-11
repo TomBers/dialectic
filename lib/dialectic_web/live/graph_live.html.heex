@@ -4,16 +4,9 @@
     phx-hook="GraphLayout"
     class={[
       "reading-appearance",
-      "relative flex flex-col overflow-hidden",
-      @presentation_mode == :presenting && "h-screen"
+      "relative flex flex-col overflow-hidden"
     ]}
-    style={
-      if(@presentation_mode != :presenting,
-        do:
-          "--desktop-side-drawer-width: clamp(24rem, 36vw, 40rem); height: calc(100vh - 2.5rem); height: calc(100dvh - 2.5rem);",
-        else: "--desktop-side-drawer-width: clamp(24rem, 36vw, 40rem);"
-      )
-    }
+    style="--desktop-side-drawer-width: clamp(24rem, 36vw, 40rem);"
     data-graph-id={@graph_id}
     data-mobile-map-enabled="true"
     data-mobile-inquiry={to_string(@mobile_inquiry?)}
@@ -24,7 +17,6 @@
     data-reading-font={@appearance_preferences.reading_font}
     data-graph-view-mode={@appearance_preferences.graph_view_mode}
     data-graph-direction={@appearance_preferences.graph_direction}
-    data-reduce-motion={if(@appearance_preferences.reduce_motion, do: "true", else: "false")}
     data-high-contrast={if(@appearance_preferences.high_contrast, do: "true", else: "false")}
     data-mobile-reader-path={
       graph_path(
@@ -42,11 +34,7 @@
       nav_params={graph_nav_params(@token, @reader_path_endpoint, @grid_return)}
       layout_target="#graph-layout"
       current_user={@current_user}
-      following_graph?={@following_graph?}
-      highlights_count={length(@highlights)}
-      prompt_mode={@prompt_mode}
       return_context={@grid_return}
-      chat_message_count={@chat_message_count}
     />
     <p id="reader-appearance-status" role="status" class="sr-only">{@reader_appearance_status}</p>
     <% slides = slides(@graph_id, @presentation_slide_ids) %>
@@ -217,7 +205,6 @@
     <%!-- Main content with drawer menu --%>
     <div
       id="graph-keyboard-workspace"
-      data-mode-switch-content
       phx-hook="GraphKeyboardNavigation"
       data-active-region="reader"
       class={[
@@ -243,7 +230,7 @@
         <div
           id="side-drawer"
           class={[
-            "w-full flex-col border-line bg-base-100 transform translate-x-0 opacity-100 transition-all duration-300 ease-in-out md:relative md:inset-auto md:z-0 md:h-full md:max-h-none md:w-[var(--desktop-side-drawer-width)] md:flex-none md:rounded-none md:border-0 md:border-r md:border-line md:bg-base-100 md:p-0 md:shadow-none",
+            "w-full flex-col border-line bg-base-100 transform translate-x-0 opacity-100 md:relative md:inset-auto md:z-0 md:h-full md:max-h-none md:w-[var(--desktop-side-drawer-width)] md:flex-none md:rounded-none md:border-0 md:border-r md:border-line md:bg-base-100 md:p-0 md:shadow-none",
             if(@mobile_inquiry?,
               do: "relative z-0 flex min-h-0 flex-1 md:flex-none",
               else:
@@ -280,6 +267,9 @@
               ask_question={@ask_question}
               prompt_mode={@prompt_mode}
               can_edit={@can_edit}
+              focus_reply?={
+                @mobile_inquiry? || (!is_nil(@node) && @prompt_settings_node_id == @node.id)
+              }
               guided_actions={guided_actions}
               guided_paths={guided_paths}
               guided_path_form={@guided_path_form}
@@ -379,9 +369,6 @@
           data-graph-id={@graph_id}
           data-graph-view-mode={@appearance_preferences.graph_view_mode}
           data-graph-direction={@appearance_preferences.graph_direction}
-          data-reduce-motion={
-            if(@appearance_preferences.reduce_motion, do: "true", else: "false")
-          }
           data-high-contrast={
             if(@appearance_preferences.high_contrast, do: "true", else: "false")
           }
@@ -553,7 +540,7 @@
         <div
           id="presentation-drawer"
           data-right-drawer
-          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out"
+          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full"
         >
           <.live_component
             module={DialecticWeb.PresentationComp}
@@ -567,7 +554,7 @@
         <div
           id="combine-drawer"
           data-right-drawer
-          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out"
+          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full"
         >
           <button
             id="mobile-combine-search"
@@ -612,6 +599,11 @@
         </DialecticWeb.WorkspaceBarComp.tools_drawer>
 
         <DialecticWeb.WorkspaceBarComp.tools_drawer id="right-panel" layout_target="#graph-layout">
+          <DialecticWeb.WorkspaceBarComp.more_actions
+            id="graph"
+            layout_target="#graph-layout"
+            chat_message_count={@chat_message_count}
+          />
           <.live_component
             module={DialecticWeb.SettingsMenuComp}
             id="settings-menu"
@@ -633,7 +625,7 @@
         <div
           id="highlights-drawer"
           data-right-drawer
-          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out"
+          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full"
         >
           <div class="px-2 pb-2 pt-3">
             <div class="mb-2 flex items-center justify-between px-1">
@@ -687,7 +679,7 @@
           ></button>
           <div
             id="quick-search-panel"
-            class="fixed top-24 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-[9991]"
+            class="fixed top-[calc(var(--workspace-header-height)+0.75rem)] left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-[9991]"
             phx-window-keydown="close_search_overlay"
             phx-key="Escape"
             phx-hook="SearchNav"
@@ -812,20 +804,6 @@
         </span>
         <span data-explore-label>Show details</span>
       </button>
-      <.link
-        id="graph-mobile-document"
-        navigate={
-          graph_path(
-            @graph_struct,
-            Map.get(@node || %{}, :id),
-            graph_nav_params(@token, @reader_path_endpoint, @grid_return)
-          )
-        }
-        aria-label="Document view"
-      >
-        <.icon name="hero-document-text" class="h-5 w-5" />
-        <span class="max-[359px]:text-[11px]">Document</span>
-      </.link>
       <button
         class="daisy-btn daisy-btn-ghost daisy-btn-sm"
         id="graph-mobile-search"
@@ -858,17 +836,6 @@
       <.link :if={!@current_user} id="graph-mobile-sign-in" href={~p"/users/log_in"}>
         <.icon name="hero-user" class="h-5 w-5" /><span>Sign in</span>
       </.link>
-      <button
-        class="daisy-btn daisy-btn-ghost daisy-btn-sm"
-        id="graph-mobile-more"
-        type="button"
-        phx-click={JS.dispatch("toggle-panel", to: "#graph-layout", detail: %{id: "right-panel"})}
-        data-panel-toggle="right-panel"
-        aria-controls="right-panel"
-        aria-expanded="false"
-      >
-        <.icon name="hero-ellipsis-horizontal" class="h-5 w-5" /><span>More</span>
-      </button>
     </nav>
 
     <%!-- Selection Actions Modal --%>

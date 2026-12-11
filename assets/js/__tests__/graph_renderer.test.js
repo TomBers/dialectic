@@ -1,12 +1,7 @@
 import cytoscape from "cytoscape";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { AtlasCollection } from "../../node_modules/cytoscape/src/extensions/renderer/canvas/webgl/atlas.mjs";
 
 vi.mock("cytoscape", () => ({ default: vi.fn() }));
-// Atlas allocation does not need Cytoscape's development-only utility imports.
-vi.mock("../../node_modules/cytoscape/src/util/index.mjs", () => ({}));
-
-const emptyAtlasCollection = () => ({ _createAtlas: () => ({ enableWrapping: true }) });
 
 const makeGraph = (webgl = true) => {
   const container = document.createElement("div");
@@ -24,10 +19,6 @@ const makeGraph = (webgl = true) => {
   const renderer = {
     webgl,
     findNearestElements: vi.fn(),
-    drawing: { atlasManager: {
-      getRenderTypeOpts: () => ({ getKey: () => 123 }),
-      getAtlasCollection: emptyAtlasCollection,
-    } },
   };
   const cy = {
     container: () => container,
@@ -91,6 +82,9 @@ describe("graph renderer recovery", () => {
     const graph = makeGraph(false);
     const partial = { destroy: vi.fn() };
     graph.container._cyreg = { cy: partial };
+    const canvasStyle = [{ selector: "edge", style: { "curve-style": "round-taxi" } }];
+    const webglStyle = [{ selector: "edge", style: { "curve-style": "bezier" } }];
+    const styleForRenderer = (webgl) => webgl ? webglStyle : canvasStyle;
     vi.spyOn(console, "warn").mockImplementation(() => {});
     initialize.mockImplementationOnce(() => { throw new Error("WebGL unavailable"); });
     initialize.mockImplementation(() => {
@@ -98,10 +92,11 @@ describe("graph renderer recovery", () => {
       return graph.cy;
     });
 
-    expect(createGraphRenderer({ container: graph.container }, vi.fn())).toBe(graph.cy);
+    expect(createGraphRenderer({ container: graph.container, styleForRenderer }, vi.fn())).toBe(graph.cy);
     expect(canvasTypes[3]).toBe("webgl2");
     expect(partial.destroy).toHaveBeenCalledOnce();
     expect(graph.container.dataset.renderer).toBe("canvas");
+    expect(initialize.mock.calls.map(([options]) => options.style)).toEqual([webglStyle, canvasStyle]);
     createGraphRenderer({ container: graph.container }, vi.fn());
     expect(initialize.mock.calls.map(([options]) => options.renderer.webgl)).toEqual([
       true, false, false,
@@ -170,10 +165,6 @@ describe("WebGL interaction rendering", () => {
       DRAG: 1,
       data: { canvasNeedsRedraw: [false, true, true] },
       findNearestElements: gpuPicking,
-      drawing: { atlasManager: {
-        getRenderTypeOpts: () => ({ getKey: () => 123 }),
-        getAtlasCollection: emptyAtlasCollection,
-      } },
     };
     prepareWebglRenderer(renderer);
 
@@ -185,68 +176,5 @@ describe("WebGL interaction rendering", () => {
     renderer.data.canvasNeedsRedraw = [false, false, false];
     renderer.findNearestElements(10, 20, true, false);
     expect(renderer.data.canvasNeedsRedraw).toEqual([false, false, false]);
-  });
-
-  it("does not reuse dimmed label textures for opaque labels, including wrapped text", async () => {
-    const { prepareWebglRenderer } = await import("../graph_renderer.js");
-    cytoscape.mockReturnValue({ prototype: { findNearestElements: vi.fn() } });
-    const types = new Map([
-      ["label", { getKey: () => ["123_0", "123_1"] }],
-      ["edge-source-label", { getKey: () => 456 }],
-      ["edge-target-label", { getKey: () => 789 }],
-    ]);
-    const renderer = {
-      findNearestElements: vi.fn(),
-      drawing: { atlasManager: {
-        getRenderTypeOpts: (type) => types.get(type),
-        getAtlasCollection: emptyAtlasCollection,
-      } },
-    };
-    prepareWebglRenderer(renderer);
-    const element = (opacity, textOpacity = 1) => ({
-      effectiveOpacity: () => opacity,
-      pstyle: () => ({ value: textOpacity }),
-    });
-    for (const options of types.values()) {
-      expect(options.getKey(element(1))).not.toEqual(options.getKey(element(0.15)));
-      expect(options.getKey(element(1))).not.toEqual(options.getKey(element(1, 0.4)));
-      expect(options.getKey(element(1))).toEqual(options.getKey(element(1)));
-    }
-    const keys = types.get("label").getKey(element(1));
-    expect(keys.map((key) => Number(key.substring(key.indexOf("_") + 1)))).toEqual([0, 1]);
-  });
-
-  it("keeps complete textures in one row, including new atlases after compaction", async () => {
-    const { prepareWebglRenderer } = await import("../graph_renderer.js");
-    cytoscape.mockReturnValue({ prototype: { findNearestElements: vi.fn() } });
-    const createCanvas = () => ({ clear: vi.fn(), context: {
-      drawImage: vi.fn(), save: vi.fn(), restore: vi.fn(),
-      translate: vi.fn(), scale: vi.fn(),
-    } });
-    const collections = new Map(["node", "label"].map((type) => [
-      type, new AtlasCollection({}, 100, 4, createCanvas),
-    ]));
-    prepareWebglRenderer({ drawing: { atlasManager: {
-      getAtlasCollection: (type) => collections.get(type),
-      getRenderTypeOpts: () => ({ getKey: () => 123 }),
-    } } });
-
-    for (const collection of collections.values()) {
-      collection.draw("obsolete", { w: 10, h: 25 });
-      collection.draw("first", { w: 80, h: 25 });
-      collection.draw("second", { w: 50, h: 25 });
-      for (let generation = 0; generation < 2; generation++) {
-        const atlas = collection.getAtlas("second");
-        const [whole, remainder] = atlas.getOffsets("second");
-        expect(whole).toMatchObject({ x: 0, y: 25, w: 50, h: 25 });
-        expect(remainder.w).toBe(0);
-        if (generation === 0) {
-          collection.markKeyForGC("obsolete");
-          collection.gc();
-          expect(collection.getAtlas("second")).not.toBe(atlas);
-          expect(collection.hasAtlas("obsolete")).toBe(false);
-        }
-      }
-    }
   });
 });

@@ -3,6 +3,7 @@ defmodule Dialectic.Responses.RequestQueueWorkerTest do
   use Oban.Testing, repo: Dialectic.Repo
 
   import Ecto.Query
+  import ExUnit.CaptureLog
 
   alias Dialectic.Repo
   alias Dialectic.Responses.{ModeServer, PromptsStructured, RequestQueue}
@@ -194,9 +195,13 @@ defmodule Dialectic.Responses.RequestQueueWorkerTest do
       assert {:ok, _job} = RequestQueue.run_llm(llm_params(actor_key, topic, "node-1"))
       assert {:ok, _job} = RequestQueue.run_llm(llm_params(actor_key, topic, "node-2"))
 
-      assert {:error, :too_many_active_requests} =
-               RequestQueue.run_llm(llm_params(actor_key, topic, "node-3"))
+      log =
+        capture_log(fn ->
+          assert {:error, :too_many_active_requests} =
+                   RequestQueue.run_llm(llm_params(actor_key, topic, "node-3"))
+        end)
 
+      assert log =~ "2 AI requests in progress"
       assert_receive {:stream_error, message, :node_id, "node-3"}
       assert message =~ "2 AI requests in progress"
       assert_receive {:llm_request_complete, "node-3"}
@@ -220,9 +225,13 @@ defmodule Dialectic.Responses.RequestQueueWorkerTest do
       assert {:ok, _job} = RequestQueue.run_llm(llm_params(actor_key, topic, "rate-node-1"))
       assert {:ok, _job} = RequestQueue.run_llm(llm_params(actor_key, topic, "rate-node-2"))
 
-      assert {:error, :rate_limited} =
-               RequestQueue.run_llm(llm_params(actor_key, topic, "rate-node-3"))
+      log =
+        capture_log(fn ->
+          assert {:error, :rate_limited} =
+                   RequestQueue.run_llm(llm_params(actor_key, topic, "rate-node-3"))
+        end)
 
+      assert log =~ "too quickly"
       assert_receive {:stream_error, message, :node_id, "rate-node-3"}
       assert message =~ "too quickly"
       assert_receive {:llm_request_complete, "rate-node-3"}
@@ -268,9 +277,15 @@ defmodule Dialectic.Responses.RequestQueueWorkerTest do
       params = llm_params(actor_key, topic, "same-node")
 
       assert {:ok, first_job} = RequestQueue.run_llm(params)
-      assert {:ok, duplicate_job} = RequestQueue.run_llm(params)
-      assert duplicate_job.conflict?
-      assert duplicate_job.id == first_job.id
+
+      log =
+        capture_log(fn ->
+          assert {:ok, duplicate_job} = RequestQueue.run_llm(params)
+          assert duplicate_job.conflict?
+          assert duplicate_job.id == first_job.id
+        end)
+
+      assert log =~ "DUPLICATE LLM job detected"
       assert llm_job_count() == 1
     end
   end

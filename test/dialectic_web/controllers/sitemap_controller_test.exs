@@ -159,17 +159,15 @@ defmodule DialecticWeb.SitemapControllerTest do
       end
     end
 
-    test "includes static pages", %{conn: conn} do
-      conn = get(conn, "/sitemap-pages.xml")
-
+    test "includes canonical static pages", %{conn: conn} do
       base_url = DialecticWeb.Endpoint.url()
-      body = conn.resp_body
-      assert body =~ "#{base_url}/"
-      assert body =~ "#{base_url}/intro/how"
-      assert body =~ "#{base_url}/intro/ai"
-      assert body =~ "#{base_url}/community"
-      assert body =~ "<loc>#{base_url}/community?category=curated</loc>"
-      assert body =~ "#{base_url}/inspiration"
+      urls = conn |> get("/sitemap-pages.xml") |> response(200) |> locations()
+
+      for path <- ["/", "/intro/how", "/intro/ai", "/community", "/inspiration"] do
+        assert (base_url <> path) in urls
+      end
+
+      refute (base_url <> "/community?category=curated") in urls
     end
 
     test "includes every comparison page", %{conn: conn} do
