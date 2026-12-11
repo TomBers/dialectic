@@ -823,7 +823,6 @@ defmodule Dialectic.AccountsTest do
                  reading_font: "serif",
                  graph_view_mode: "compact",
                  graph_direction: "LR",
-                 reduce_motion: true,
                  high_contrast: true
                })
 
@@ -832,7 +831,6 @@ defmodule Dialectic.AccountsTest do
                reading_font: "serif",
                graph_view_mode: "compact",
                graph_direction: "LR",
-               reduce_motion: true,
                high_contrast: true
              }
     end
@@ -858,7 +856,6 @@ defmodule Dialectic.AccountsTest do
                reading_font: "serif",
                graph_view_mode: "spaced",
                graph_direction: "TB",
-               reduce_motion: false,
                high_contrast: false
              }
     end

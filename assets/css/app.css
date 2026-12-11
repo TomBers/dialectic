@@ -879,43 +879,6 @@
     background: transparent;
 }
 
-[data-mode-switch-content] {
-    transition: opacity 120ms ease;
-}
-
-html.mode-switch-leave [data-mode-switch-content] {
-    opacity: 0.7;
-}
-
-html.mode-switch-enter [data-mode-switch-content] {
-    animation: mode-switch-in 160ms ease-out;
-}
-
-@keyframes mode-switch-in {
-    from { opacity: 0.7; }
-    to { opacity: 1; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    [data-mode-switch-content] {
-        transition: none;
-    }
-
-    html.mode-switch-leave [data-mode-switch-content] {
-        opacity: 1;
-    }
-
-    html.mode-switch-enter [data-mode-switch-content] {
-        animation: none;
-    }
-}
-
-.reading-appearance[data-reduce-motion="true"] [data-mode-switch-content] {
-    transition: none;
-    animation: none;
-    opacity: 1;
-}
-
 /* This file is for your main application CSS */
 /* Graph canvas surface */
 #cy.graph-territory-surface {
@@ -933,7 +896,6 @@ html.mode-switch-enter [data-mode-switch-content] {
     position: relative;
     z-index: 1;
     opacity: 1;
-    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer components {
@@ -962,12 +924,6 @@ html.mode-switch-enter [data-mode-switch-content] {
 #cy-inner,
 #cy-inner canvas {
     cursor: pointer;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    #cy.graph-territory-surface #cy-inner {
-        transition: none;
-    }
 }
 
 .top-right {
@@ -2193,20 +2149,6 @@ button[type="submit"]:active {
 .reading-appearance[data-reading-font="sans"] {
     --rg-read-font-family: var(--rg-read-font-family-sans);
     --rg-read-heading-font-family: var(--rg-read-font-family-sans);
-}
-
-#graph-layout[data-reduce-motion="true"],
-#outline-layout[data-reduce-motion="true"],
-#graph-layout[data-reduce-motion="true"] *,
-#outline-layout[data-reduce-motion="true"] *,
-#graph-layout[data-reduce-motion="true"] *::before,
-#outline-layout[data-reduce-motion="true"] *::before,
-#graph-layout[data-reduce-motion="true"] *::after,
-#outline-layout[data-reduce-motion="true"] *::after {
-    scroll-behavior: auto !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
 }
 
 #graph-layout .reading-density-btn {

@@ -56,7 +56,7 @@ config :swoosh, :finch_name, Dialectic.Finch
 
 # Configure esbuild (the version is required)
 config :esbuild,
-  version: "0.17.11",
+  version: "0.28.2",
   dialectic: [
     args:
       ~w(js/app.js --bundle --target=es2020 --format=esm --splitting --chunk-names=chunks/[name]-[hash] --outdir=../priv/static/assets --external:/fonts/* --external:/images/*),

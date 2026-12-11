@@ -11,7 +11,6 @@
     data-reading-font={@appearance_preferences.reading_font}
     data-graph-view-mode={@appearance_preferences.graph_view_mode}
     data-graph-direction={@appearance_preferences.graph_direction}
-    data-reduce-motion={if(@appearance_preferences.reduce_motion, do: "true", else: "false")}
   >
     <a
       :if={@selected_node_id}
@@ -67,7 +66,6 @@
 
     <div
       id="outline-scroll-shell"
-      data-mode-switch-content
       class="reader-scroll-shell relative flex flex-1 min-h-0 flex-col overflow-x-hidden overflow-y-auto lg:grid lg:overflow-clip"
       phx-hook="ReaderScroll"
     >
@@ -132,7 +130,7 @@
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="outline-mobile-nav-title"
-                class="fixed inset-x-0 bottom-0 top-[5.75rem] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-line bg-base-100 opacity-0 shadow-[0_14px_24px_-20px_color-mix(in_oklab,_var(--color-info)_8%,_transparent)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-8 pointer-events-none"
+                class="fixed inset-x-0 bottom-0 top-[5.75rem] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-line bg-base-100 shadow-[0_14px_24px_-20px_color-mix(in_oklab,_var(--color-info)_8%,_transparent)] pointer-events-none"
               >
                 <div class="sticky top-0 z-10 border-b border-line bg-base-200 px-5 py-3">
                   <div class="flex items-start justify-between gap-3">

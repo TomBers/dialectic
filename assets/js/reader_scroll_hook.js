@@ -285,8 +285,12 @@ const ReaderScrollHook = {
   },
 
   setRestoringScroll(restoring) {
+    const wasRestoring = this.restoringScroll;
     this.restoringScroll = restoring;
     this.el.dataset.readerScrollRestoring = restoring ? "true" : "false";
+    if (wasRestoring && !restoring) {
+      this.el.dispatchEvent(new CustomEvent("reader-scroll-restored"));
+    }
   },
 
   syncViewedSection() {

@@ -599,16 +599,6 @@ defmodule DialecticWeb.UserSettingsLive do
                         Adds clearer borders and a subtle colour tint to nodes.
                       </p>
                     </div>
-                    <div class="rounded-xl border border-line bg-base-100 px-4 py-3">
-                      <.input
-                        field={@appearance_form[:reduce_motion]}
-                        type="checkbox"
-                        label="Reduce motion"
-                      />
-                      <p class="mt-1 pl-7 text-xs leading-5 text-muted-content">
-                        Minimises grid movement and interface animation.
-                      </p>
-                    </div>
                   </div>
 
                   <div

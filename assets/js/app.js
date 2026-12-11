@@ -189,51 +189,6 @@ hooks.GlobalModalLayer = {
   },
 };
 
-const MODE_SWITCH_TRANSITION_KEY = "mode-switch";
-let modeSwitchCleanupTimer = null;
-
-const clearModeSwitchClasses = () => {
-  document.documentElement.classList.remove(
-    "mode-switch-leave",
-    "mode-switch-enter",
-  );
-  delete document.documentElement.dataset.viewTransitionDirection;
-};
-
-const scheduleModeSwitchCleanup = (delay = 180) => {
-  window.clearTimeout(modeSwitchCleanupTimer);
-  modeSwitchCleanupTimer = window.setTimeout(() => {
-    clearModeSwitchClasses();
-    delete document.documentElement.dataset.viewTransition;
-  }, delay);
-};
-
-document.addEventListener(
-  "click",
-  (event) => {
-    const link = event.target.closest('a[data-view-transition="mode-switch"]');
-    if (!link || link.getAttribute("aria-current") === "page") return;
-    if (
-      event.defaultPrevented ||
-      event.button !== 0 ||
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey
-    ) {
-      return;
-    }
-
-    document.documentElement.dataset.viewTransition = MODE_SWITCH_TRANSITION_KEY;
-    document.documentElement.dataset.viewTransitionDirection =
-      link.dataset.viewTransitionDirection || "";
-    document.documentElement.classList.remove("mode-switch-enter");
-    document.documentElement.classList.add("mode-switch-leave");
-    scheduleModeSwitchCleanup(900);
-  },
-  true,
-);
-
 hooks.PersistCollapse = {
   mounted() {
     this.restore();
@@ -310,8 +265,6 @@ hooks.GraphLayout = {
     });
     this._reopenSideDrawerAfterPresentation = false;
     this._reopenSideDrawerAfterCombine = false;
-    this._mobileOutlineCloseTimer = null;
-    this._askFocusTimer = null;
     this._askFocusApplied = false;
     const desktopGrid = window.matchMedia("(min-width: 768px)");
     let wasDesktopGrid = desktopGrid.matches;
@@ -534,7 +487,7 @@ hooks.GraphLayout = {
     this.handleEvent("focus_reader_composer", ({id}) => {
       requestAnimationFrame(() => {
         const composer = document.getElementById(`reader-answer-drawer-${id}`);
-        composer?.scrollIntoView({block: "center", behavior: "smooth"});
+        composer?.scrollIntoView({block: "center", behavior: "instant"});
         composer?.querySelector("textarea, input:not([type=hidden])")?.focus({preventScroll: true});
       });
     });
@@ -826,15 +779,7 @@ hooks.GraphLayout = {
     this._releaseHighlights?.();
     this._drawerNavigation?.destroy();
     this._mobileOutlineFocus?.destroy();
-    if (this._mobileOutlineCloseTimer) {
-      clearTimeout(this._mobileOutlineCloseTimer);
-      this._mobileOutlineCloseTimer = null;
-    }
-
-    if (this._askFocusTimer) {
-      clearTimeout(this._askFocusTimer);
-      this._askFocusTimer = null;
-    }
+    this._askFocusObserver?.disconnect();
 
     if (this._handleMobileGraphResize) {
       window.removeEventListener("resize", this._handleMobileGraphResize);
@@ -865,51 +810,40 @@ hooks.GraphLayout = {
     if (this.el.id !== "graph-layout" || this._askFocusApplied) return;
 
     const url = new URL(window.location.href);
-    this._pendingAskFocus = url.searchParams.get("focus") === "ask";
+    if (url.searchParams.get("focus") !== "ask") {
+      this._askFocusObserver?.disconnect();
+      this._askFocusObserver = null;
+      return;
+    }
 
-    if (!this._pendingAskFocus || this._askFocusTimer) return;
-
-    const focusInput = (attemptsLeft) => {
-      if (!this._pendingAskFocus) return;
-
-      const input = document.getElementById("global-chat-input");
-
-      if (!input || input.disabled) {
-        if (attemptsLeft > 0 && this._pendingAskFocus) {
-          this._askFocusTimer = window.setTimeout(() => {
-            this._askFocusTimer = null;
-            focusInput(attemptsLeft - 1);
-          }, 100);
-        }
-
-        return;
+    const input = this.el.querySelector("#global-chat-input");
+    if (!input || input.disabled) {
+      if (!this._askFocusObserver) {
+        this._askFocusObserver = new MutationObserver(() => this._focusAskInputFromUrl());
+        this._askFocusObserver.observe(this.el, {
+          childList: true,
+          subtree: true,
+          attributes: true,
+          attributeFilter: ["disabled"],
+        });
       }
+      return;
+    }
 
-      input.focus({ preventScroll: true });
-      if (
-        this.el.dataset.mobileInquiry === "true" &&
-        window.matchMedia("(max-width: 767px)").matches
-      ) {
+    this._askFocusObserver?.disconnect();
+    this._askFocusObserver = null;
+    this._askFocusApplied = true;
+    input.focus({ preventScroll: true });
+
+    if (this.el.dataset.mobileInquiry === "true") {
+      if (window.matchMedia("(max-width: 767px)").matches) {
         input.scrollIntoView({ block: "center", behavior: "instant" });
       }
-      this._pendingAskFocus = false;
-      this._askFocusApplied = true;
+      return;
+    }
 
-      if (this.el.dataset.mobileInquiry === "true") return;
-
-      const cleanUrl = new URL(window.location.href);
-      cleanUrl.searchParams.delete("focus");
-      window.history.replaceState(
-        {},
-        "",
-        `${cleanUrl.pathname}${cleanUrl.search}${cleanUrl.hash}`,
-      );
-    };
-
-    this._askFocusTimer = window.setTimeout(() => {
-      this._askFocusTimer = null;
-      focusInput(10);
-    }, 120);
+    url.searchParams.delete("focus");
+    window.history.replaceState(window.history.state, "", url);
   },
   _applyMobileOutlineState(shouldOpen) {
     this.mobileOutlineOpen = Boolean(shouldOpen);
@@ -917,24 +851,14 @@ hooks.GraphLayout = {
 
     if (!panel) return;
 
-    if (this._mobileOutlineCloseTimer) {
-      clearTimeout(this._mobileOutlineCloseTimer);
-      this._mobileOutlineCloseTimer = null;
-    }
-
     if (shouldOpen) {
       panel.inert = false;
       panel.removeAttribute("aria-hidden");
-      panel.classList.remove("hidden", "pointer-events-none", "opacity-0", "translate-x-8");
+      panel.classList.remove("hidden", "pointer-events-none");
       if (!this._mobileOutlineFocus) {
         this._mobileOutlineFocus = containModalFocus(panel, {onEscape: () => this._applyMobileOutlineState(false)});
         this._mobileOutlineFocus.focusFirst();
       }
-
-      requestAnimationFrame(() => {
-        panel.classList.remove("opacity-0", "translate-x-8");
-        panel.classList.add("opacity-100", "translate-x-0");
-      });
     } else {
       const returnFocus = panel.contains(document.activeElement);
       this._mobileOutlineFocus?.destroy();
@@ -948,13 +872,7 @@ hooks.GraphLayout = {
           document.getElementById("reader-header-close-link");
         focusTarget?.focus({preventScroll: true});
       }
-      panel.classList.remove("opacity-100", "translate-x-0");
-      panel.classList.add("opacity-0", "translate-x-8", "pointer-events-none");
-
-      this._mobileOutlineCloseTimer = setTimeout(() => {
-        panel.classList.add("hidden");
-        this._mobileOutlineCloseTimer = null;
-      }, 500);
+      panel.classList.add("hidden", "pointer-events-none");
     }
 
     this._syncExploreState();
@@ -1088,16 +1006,6 @@ window.addEventListener("phx:page-loading-start", (event) => {
 });
 window.addEventListener("phx:page-loading-stop", (event) => {
   if (shouldShowTopbar(event)) topbar.hide();
-
-  if (document.documentElement.dataset.viewTransition !== MODE_SWITCH_TRANSITION_KEY) {
-    return;
-  }
-
-  document.documentElement.classList.remove("mode-switch-leave");
-  requestAnimationFrame(() => {
-    document.documentElement.classList.add("mode-switch-enter");
-    scheduleModeSwitchCleanup();
-  });
 });
 
 // connect if there are any LiveViews on the page

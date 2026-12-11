@@ -8,14 +8,12 @@ const textSelectionHook = {
     this.handleHighlightClick = this.handleHighlightClick.bind(this);
     this.handleLinkIconClick = this.handleLinkIconClick.bind(this);
     this.renderHighlightsForNode = this.renderHighlightsForNode.bind(this);
-    this.retryPendingHighlightScroll =
-      this.retryPendingHighlightScroll.bind(this);
-    this.finalizePendingHighlightScroll =
-      this.finalizePendingHighlightScroll.bind(this);
+    this.scrollPendingHighlight = this.scrollPendingHighlight.bind(this);
+    this.readerScrollContainer = this.el.closest("[data-reader-scroll-key]");
+    this.readerScrollContainer?.addEventListener("reader-scroll-restored", this.scrollPendingHighlight);
     this.closeHighlightsDrawerOnMobile =
       this.closeHighlightsDrawerOnMobile.bind(this);
     this.highlightsOnly = this.el.dataset.highlightsOnly === "true";
-    this.highlightScrollRetryTimer = null;
     this.selectionStartedHere = false;
 
     // Get node ID from data attribute
@@ -63,10 +61,7 @@ const textSelectionHook = {
 
   destroyed() {
     this.unsubscribeHighlights?.();
-    if (this.highlightScrollRetryTimer) {
-      clearTimeout(this.highlightScrollRetryTimer);
-      this.highlightScrollRetryTimer = null;
-    }
+    this.readerScrollContainer?.removeEventListener("reader-scroll-restored", this.scrollPendingHighlight);
 
     this.el.removeEventListener(
       "highlight-link-clicked",
@@ -98,7 +93,7 @@ const textSelectionHook = {
     if (!mdContainer) return;
 
     HighlightUtils.renderHighlights(mdContainer, nodeHighlights(this.mudgId, this.nodeId));
-    this.retryPendingHighlightScroll();
+    this.scrollPendingHighlight();
   },
 
   // ── Link / click handling ───────────────────────────────────────────
@@ -160,111 +155,37 @@ const textSelectionHook = {
       completedAt: null,
     };
 
-    this.retryPendingHighlightScroll(0);
+    this.scrollPendingHighlight();
   },
 
-  retryPendingHighlightScroll(attempts = 0) {
+  scrollPendingHighlight() {
     const pendingRequest = window.__pendingHighlightScrollRequest;
 
-    if (
-      pendingRequest?.mudgId &&
-      this.mudgId &&
-      pendingRequest.mudgId !== this.mudgId
-    ) {
+    if (pendingRequest?.mudgId && this.mudgId && pendingRequest.mudgId !== this.mudgId) {
       window.__pendingHighlightScrollRequest = null;
       return;
     }
-
     if (!pendingRequest || pendingRequest.status === "handled") return;
-
-    if (this.highlightScrollRetryTimer) {
-      clearTimeout(this.highlightScrollRetryTimer);
-      this.highlightScrollRetryTimer = null;
-    }
 
     const span = this.el.querySelector(
       `.highlight-span[data-highlight-id="${pendingRequest.id}"]`,
     );
+    if (!span || this.readerScrollContainer?.dataset.readerScrollRestoring === "true") return;
 
-    if (span) {
-      const scrollContainer = this.findScrollContainer(span);
-
-      if (scrollContainer?.dataset.readerScrollRestoring === "true") {
-        if (attempts >= 20) return;
-
-        this.highlightScrollRetryTimer = setTimeout(() => {
-          this.retryPendingHighlightScroll(attempts + 1);
-        }, 100);
-        return;
-      }
-
-      if (pendingRequest.status === "requested") {
-        window.__pendingHighlightScrollRequest = {
-          ...pendingRequest,
-          status: "scrolling",
-        };
-        this.pulseHighlight(span);
-      }
-      this.finalizePendingHighlightScroll(span, pendingRequest.id, attempts);
-      return;
-    }
-
-    if (attempts >= 20) return;
-
-    this.highlightScrollRetryTimer = setTimeout(() => {
-      this.retryPendingHighlightScroll(attempts + 1);
-    }, 100);
-  },
-
-  pulseHighlight(span) {
+    window.__pendingHighlightScrollRequest = { ...pendingRequest, status: "scrolling" };
     this.scrollHighlightIntoView(span);
-
-    const originalTransition = span.style.transition;
-    const originalColor = span.style.backgroundColor;
-
-    span.style.transition = "background-color 0.5s";
-    span.style.backgroundColor = "color-mix(in oklab, var(--color-warning) 30%, transparent)";
-
-    setTimeout(() => {
-      span.style.backgroundColor = originalColor;
-      setTimeout(() => {
-        span.style.transition = originalTransition;
-      }, 500);
-    }, 1500);
-  },
-
-  finalizePendingHighlightScroll(span, highlightId, attempts) {
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const pendingRequest = window.__pendingHighlightScrollRequest;
-
-        if (!pendingRequest || pendingRequest.id !== highlightId) return;
-
-        if (this.isHighlightInView(span)) {
-          window.__pendingHighlightScrollRequest = {
-            ...pendingRequest,
-            status: "handled",
-            completedAt: Date.now(),
-          };
-          this.findScrollContainer(span)?.dispatchEvent(
-            new CustomEvent("highlight-scroll-complete"),
-          );
-          this.closeHighlightsDrawerOnMobile();
-          return;
-        }
-
-        if (attempts >= 20) return;
-
-        this.highlightScrollRetryTimer = setTimeout(() => {
-          this.retryPendingHighlightScroll(attempts + 1);
-        }, 100);
-      });
-    });
+    window.__pendingHighlightScrollRequest = {
+      ...pendingRequest,
+      status: "handled",
+      completedAt: Date.now(),
+    };
+    this.readerScrollContainer?.dispatchEvent(new CustomEvent("highlight-scroll-complete"));
+    this.closeHighlightsDrawerOnMobile();
   },
 
   scrollHighlightIntoView(span) {
     const scrollContainer = this.findScrollContainer(span);
-    const behavior = this.highlightScrollBehavior(span);
+    const behavior = "instant";
 
     if (!scrollContainer) {
       span.scrollIntoView({ behavior, block: "center" });
@@ -282,40 +203,6 @@ const textSelectionHook = {
       top: Math.max(0, targetScrollTop),
       behavior,
     });
-  },
-
-  highlightScrollBehavior(span) {
-    const layout = span.closest("[data-reduce-motion]");
-    return layout?.dataset.reduceMotion === "true" ? "auto" : "smooth";
-  },
-
-  isHighlightInView(span) {
-    if (!span?.isConnected) return false;
-
-    const scrollContainer = this.findScrollContainer(span);
-    const spanRect = span.getBoundingClientRect();
-
-    if (!scrollContainer) {
-      const fullyVisible = spanRect.top >= 0 && spanRect.bottom <= window.innerHeight;
-      const centered =
-        Math.abs(spanRect.top + spanRect.height / 2 - window.innerHeight / 2) <= 24;
-      return centered || fullyVisible;
-    }
-
-    const containerRect = scrollContainer.getBoundingClientRect();
-    const fullyVisible =
-      spanRect.top >= containerRect.top && spanRect.bottom <= containerRect.bottom;
-    const centered =
-      Math.abs(
-        spanRect.top +
-          spanRect.height / 2 -
-          (containerRect.top + containerRect.height / 2),
-      ) <= 24;
-    const maxScrollTop = scrollContainer.scrollHeight - scrollContainer.clientHeight;
-    const atScrollBoundary =
-      scrollContainer.scrollTop <= 1 || scrollContainer.scrollTop >= maxScrollTop - 1;
-
-    return centered || (fullyVisible && atScrollBoundary);
   },
 
   closeHighlightsDrawerOnMobile() {

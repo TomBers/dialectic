@@ -46,7 +46,7 @@ describe("graph layout proportions", () => {
     const cy = cytoscape({
       headless: true,
       styleEnabled: true,
-      style: graphStyle("spaced", { reduceMotion: true }),
+      style: graphStyle("spaced"),
       elements: [
         { data: { id: "a" } },
         { data: { id: "b" } },

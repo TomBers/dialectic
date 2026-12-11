@@ -179,7 +179,7 @@ defmodule DialecticWeb.UserSettingsLiveTest do
       refute has_element?(view, "#custom-reading-settings")
       assert has_element?(view, "#user_graph_view_mode")
       assert has_element?(view, "#user_graph_direction")
-      assert has_element?(view, "#user_reduce_motion")
+      refute has_element?(view, "#user_reduce_motion")
       assert has_element?(view, "#user_high_contrast")
       assert has_element?(view, "details", "Advanced grid layout")
     end
@@ -257,7 +257,6 @@ defmodule DialecticWeb.UserSettingsLiveTest do
           "reading_style" => "large_print",
           "graph_view_mode" => "compact",
           "graph_direction" => "RL",
-          "reduce_motion" => "true",
           "high_contrast" => "true"
         }
       })
@@ -268,7 +267,6 @@ defmodule DialecticWeb.UserSettingsLiveTest do
       assert updated.reading_font == "sans"
       assert updated.graph_view_mode == "compact"
       assert updated.graph_direction == "RL"
-      assert updated.reduce_motion
       assert updated.high_contrast
       assert has_element?(view, "#appearance-form")
     end

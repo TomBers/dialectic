@@ -10,6 +10,8 @@ const stableElementSort = (elementA, elementB) => {
 };
 
 const dagreRenderingOptions = {
+  animate: false,
+  animationDuration: 0,
   nodeDimensionsIncludeLabels: true,
   sort: stableElementSort,
   minLen: 1,
@@ -32,10 +34,6 @@ export const layoutConfig = {
     fit: false, // Do not auto-fit to viewport
     // Higher quality layout algorithm
     ranker: "network-simplex", // More compact layout algorithm
-    // Animation settings
-    animate: true,
-    animationDuration: 250, // Faster animations
-    animationEasing: "ease-out-cubic",
   },
 
   // Compact layout options
@@ -54,10 +52,6 @@ export const layoutConfig = {
     fit: false, // Do not auto-fit to viewport
     // Higher quality layout algorithm
     ranker: "network-simplex", // More compact layout algorithm
-    // Animation settings
-    animate: true,
-    animationDuration: 250, // Faster animations
-    animationEasing: "ease-out-cubic",
   },
 
   // Layout options for expanded compound nodes
@@ -65,8 +59,6 @@ export const layoutConfig = {
     name: "dagre",
     fit: false,
     padding: 30,
-    animate: true,
-    animationDuration: 300,
     // Spacing for expanded compound nodes
     nodeSep: 44,
     edgeSep: 28,

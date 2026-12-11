@@ -24,7 +24,6 @@
     data-reading-font={@appearance_preferences.reading_font}
     data-graph-view-mode={@appearance_preferences.graph_view_mode}
     data-graph-direction={@appearance_preferences.graph_direction}
-    data-reduce-motion={if(@appearance_preferences.reduce_motion, do: "true", else: "false")}
     data-high-contrast={if(@appearance_preferences.high_contrast, do: "true", else: "false")}
     data-mobile-reader-path={
       graph_path(
@@ -217,7 +216,6 @@
     <%!-- Main content with drawer menu --%>
     <div
       id="graph-keyboard-workspace"
-      data-mode-switch-content
       phx-hook="GraphKeyboardNavigation"
       data-active-region="reader"
       class={[
@@ -243,7 +241,7 @@
         <div
           id="side-drawer"
           class={[
-            "w-full flex-col border-line bg-base-100 transform translate-x-0 opacity-100 transition-all duration-300 ease-in-out md:relative md:inset-auto md:z-0 md:h-full md:max-h-none md:w-[var(--desktop-side-drawer-width)] md:flex-none md:rounded-none md:border-0 md:border-r md:border-line md:bg-base-100 md:p-0 md:shadow-none",
+            "w-full flex-col border-line bg-base-100 transform translate-x-0 opacity-100 md:relative md:inset-auto md:z-0 md:h-full md:max-h-none md:w-[var(--desktop-side-drawer-width)] md:flex-none md:rounded-none md:border-0 md:border-r md:border-line md:bg-base-100 md:p-0 md:shadow-none",
             if(@mobile_inquiry?,
               do: "relative z-0 flex min-h-0 flex-1 md:flex-none",
               else:
@@ -380,9 +378,6 @@
           data-graph-id={@graph_id}
           data-graph-view-mode={@appearance_preferences.graph_view_mode}
           data-graph-direction={@appearance_preferences.graph_direction}
-          data-reduce-motion={
-            if(@appearance_preferences.reduce_motion, do: "true", else: "false")
-          }
           data-high-contrast={
             if(@appearance_preferences.high_contrast, do: "true", else: "false")
           }
@@ -554,7 +549,7 @@
         <div
           id="presentation-drawer"
           data-right-drawer
-          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out"
+          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full"
         >
           <.live_component
             module={DialecticWeb.PresentationComp}
@@ -568,7 +563,7 @@
         <div
           id="combine-drawer"
           data-right-drawer
-          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out"
+          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full"
         >
           <button
             id="mobile-combine-search"
@@ -634,7 +629,7 @@
         <div
           id="highlights-drawer"
           data-right-drawer
-          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out"
+          class="absolute inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-100 opacity-0 transform translate-x-full"
         >
           <div class="px-2 pb-2 pt-3">
             <div class="mb-2 flex items-center justify-between px-1">

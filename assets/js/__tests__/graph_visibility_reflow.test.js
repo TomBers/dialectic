@@ -85,7 +85,7 @@ describe("graph visibility reflow", () => {
       ],
     });
 
-    focusPath(cy, ["root", "path-node"], null, undefined, { animate: false });
+    focusPath(cy, ["root", "path-node"], null, undefined, { immediate: true });
     expect(cy.getElementById("sibling").hasClass("focus-hidden")).toBe(true);
 
     cy.json({
@@ -103,7 +103,7 @@ describe("graph visibility reflow", () => {
     expect(cy.getElementById("sibling").hasClass("focus-hidden")).toBe(true);
     expect(cy.getElementById("new-node").hasClass("focus-hidden")).toBe(false);
     expect(cy.getElementById("sibling-new").hasClass("focus-hidden")).toBe(false);
-    focusPath(cy, ["root", "path-node"], null, undefined, { animate: false });
+    focusPath(cy, ["root", "path-node"], null, undefined, { immediate: true });
     expect(cy.getElementById("sibling").hasClass("focus-hidden")).toBe(true);
     expect(cy.getElementById("new-node").hasClass("focus-hidden")).toBe(true);
     expect(cy.getElementById("root-sibling").hasClass("focus-hidden")).toBe(true);
@@ -152,13 +152,12 @@ describe("graph visibility reflow", () => {
     cy.destroy();
   });
 
-  it("waits for revealed nodes to render before starting layout", () => {
+  it("prepares revealed node sizes and lays them out in one frame", () => {
     const frames = [];
     const styleUpdate = vi.fn();
     const resize = vi.fn();
     const layoutRun = vi.fn();
     const onDone = vi.fn();
-    let layoutStop;
 
     vi.stubGlobal("requestAnimationFrame", (callback) => {
       frames.push(callback);
@@ -166,13 +165,9 @@ describe("graph visibility reflow", () => {
     });
 
     const cy = {
-      _reduceMotion: true,
       destroyed: () => false,
       style: () => ({ update: styleUpdate }),
       resize,
-      one: (event, callback) => {
-        if (event === "layoutstop") layoutStop = callback;
-      },
       layout: vi.fn(() => ({ run: layoutRun })),
     };
 
@@ -185,16 +180,9 @@ describe("graph visibility reflow", () => {
 
     expect(styleUpdate).toHaveBeenCalledOnce();
     expect(resize).toHaveBeenCalledOnce();
-    expect(layoutRun).not.toHaveBeenCalled();
-    expect(frames).toHaveLength(1);
-
-    frames.shift()();
-
+    expect(frames).toHaveLength(0);
     expect(cy.layout).toHaveBeenCalledOnce();
     expect(layoutRun).toHaveBeenCalledOnce();
-    expect(onDone).not.toHaveBeenCalled();
-
-    layoutStop();
     expect(onDone).toHaveBeenCalledOnce();
   });
 
@@ -219,7 +207,6 @@ describe("graph visibility reflow", () => {
         { data: { id: "b-leaf", source: "branch-b", target: "leaf-b" } },
       ],
     });
-    cy._reduceMotion = true;
     const container = document.createElement("div");
     document.body.appendChild(container);
     const fitSpy = vi.spyOn(cy, "fit");
@@ -232,8 +219,7 @@ describe("graph visibility reflow", () => {
     focusBranch(cy, cy.getElementById("branch-a"), container);
     expect(frames).toHaveLength(1);
     frames.shift()();
-    expect(frames).toHaveLength(1);
-    frames.shift()();
+    expect(frames).toHaveLength(0);
 
     const positions = ["root", "branch-a", "leaf-a"].map((id) =>
       cy.getElementById(id).position(),
@@ -258,7 +244,7 @@ describe("graph visibility reflow", () => {
     container.remove();
   });
 
-  it("can disable focus animation for reader-path transitions", () => {
+  it("can apply the initial reader path before the next frame", () => {
     const frames = [];
     vi.stubGlobal("requestAnimationFrame", (callback) => {
       frames.push(callback);
@@ -266,7 +252,6 @@ describe("graph visibility reflow", () => {
     });
 
     const cy = {
-      _reduceMotion: false,
       destroyed: () => false,
       style: () => ({ update: vi.fn() }),
       resize: vi.fn(),
@@ -274,9 +259,8 @@ describe("graph visibility reflow", () => {
       layout: vi.fn(() => ({ run: vi.fn() })),
     };
 
-    reflowAfterVisibilityChange(cy, null, { animate: false });
-    frames.shift()();
-    frames.shift()();
+    reflowAfterVisibilityChange(cy, null, { immediate: true });
+    expect(frames).toHaveLength(0);
 
     expect(cy.layout).toHaveBeenCalledWith(
       expect.objectContaining({ animate: false, animationDuration: 0 }),
@@ -285,7 +269,6 @@ describe("graph visibility reflow", () => {
 
   it("coalesces multiple reveals into one layout", () => {
     const frames = [];
-    const callbacks = [];
     const layoutRun = vi.fn();
 
     vi.stubGlobal("requestAnimationFrame", (callback) => {
@@ -294,11 +277,9 @@ describe("graph visibility reflow", () => {
     });
 
     const cy = {
-      _reduceMotion: true,
       destroyed: () => false,
       style: () => ({ update: vi.fn() }),
       resize: vi.fn(),
-      one: (_event, callback) => callbacks.push(callback),
       layout: vi.fn(() => ({ run: layoutRun })),
     };
     const firstDone = vi.fn();
@@ -306,11 +287,10 @@ describe("graph visibility reflow", () => {
 
     reflowAfterVisibilityChange(cy, firstDone);
     reflowAfterVisibilityChange(cy, secondDone);
-    frames.shift()();
+    expect(frames).toHaveLength(1);
     frames.shift()();
 
     expect(layoutRun).toHaveBeenCalledOnce();
-    callbacks[0]();
     expect(firstDone).toHaveBeenCalledOnce();
     expect(secondDone).toHaveBeenCalledOnce();
   });

@@ -583,7 +583,6 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(grid_view, "#reader-appearance-status", "saved")
     updated = Dialectic.Accounts.get_user!(user.id)
     assert updated.graph_view_mode == user.graph_view_mode
-    assert updated.reduce_motion == user.reduce_motion
     {:ok, reader_view, _} = conn |> log_in_user(user) |> live(~p"/g/#{graph.slug}")
     assert has_element?(reader_view, "#outline-layout[data-reading-font='serif']")
     assert has_element?(reader_view, "#reader-style-book[aria-pressed='true']")
@@ -655,7 +654,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
 
     assert has_element?(
              view,
-             "#outline-layout[data-reading-density='comfortable'][data-reading-font='serif'][data-graph-view-mode='spaced'][data-graph-direction='TB'][data-reduce-motion='false']"
+             "#outline-layout[data-reading-density='comfortable'][data-reading-font='serif'][data-graph-view-mode='spaced'][data-graph-direction='TB']"
            )
 
     assert has_element?(view, "#outline-scroll-shell[phx-hook='ReaderScroll']")
@@ -667,7 +666,12 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#outline-node-1[data-outline-selected='true']")
     assert has_element?(view, "#outline-mobile-node-1")
     assert has_element?(view, "#reader-workspace-bar-graph")
-    assert has_element?(view, "#reader-workspace-bar-graph[data-view-transition='mode-switch']")
+
+    assert has_element?(
+             view,
+             "#reader-workspace-bar-graph[data-view-transition-direction='graph']"
+           )
+
     assert has_element?(view, "#reading-node-1")
     assert has_element?(view, "#reading-node-2")
     assert has_element?(view, "#reading-node-1 h2.reader-heading")

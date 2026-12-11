@@ -26,10 +26,6 @@ describe("pointer detection with WebGL drawing", () => {
     renderer.registerArrowShapes();
     renderer.findContainerClientCoords = () => [30, 50, 1000, 700, 1];
     renderer.findNearestElements = vi.fn(() => { throw new Error("GPU picking"); });
-    renderer.drawing = { atlasManager: {
-      getRenderTypeOpts: () => ({ getKey: () => 123 }),
-      getAtlasCollection: () => ({ _createAtlas: () => ({ enableWrapping: true }) }),
-    } };
     prepareWebglRenderer(renderer);
   });
 

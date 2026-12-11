@@ -261,7 +261,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
           <.link
             id={"#{@id}-reader"}
             navigate={@reader_path}
-            data-view-transition="mode-switch"
             data-view-transition-direction="reader"
             aria-current={if(@mode == :reader, do: "page", else: nil)}
             class={mode_link_classes(@mode == :reader, @compact)}
@@ -275,7 +274,6 @@ defmodule DialecticWeb.WorkspaceBarComp do
           <.link
             id={"#{@id}-graph"}
             navigate={@graph_path}
-            data-view-transition="mode-switch"
             data-view-transition-direction="graph"
             aria-current={if(@mode == :graph, do: "page", else: nil)}
             class={mode_link_classes(@mode == :graph, @compact)}

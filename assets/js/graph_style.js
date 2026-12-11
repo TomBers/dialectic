@@ -111,9 +111,6 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   const line = blendColors(content, surface, 0.55);
   const muted = blendColors(content, surface, 0.8);
   const tintedSurface = (tone, strength) => blendColors(tone, surface, strength);
-  // Apply interaction states atomically. Animated style changes rebuild WebGL
-  // label textures on each frame and can briefly mix old labels with new edges.
-  const transitionDuration = () => "0ms";
   const relationshipLabelStyle = {
     label: edgeRelationLabel,
     "font-family": GRAPH_LABEL_FONT_FAMILY,
@@ -182,10 +179,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         ghost: "no",
 
         /* Keep node and relationship state changes in the same frame. */
-        "transition-property":
-          "background-color border-color border-width opacity underlay-opacity underlay-padding",
-        "transition-duration": transitionDuration("170ms"),
-        "transition-timing-function": "ease-in-out-sine",
+
       },
     },
     {
@@ -218,7 +212,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         "line-color": highContrast ? muted : line,
         "line-fill": "solid",
         "line-cap": "round",
-        "curve-style": "round-taxi",
+        // Cytoscape's WebGL edge renderer accepts straight and Bézier paths.
+        "curve-style": options.webgl ? "bezier" : "round-taxi",
         "taxi-direction": graphTaxiDirection,
         "taxi-turn": stableTaxiTurn,
         "taxi-turn-min-distance": isCompact ? 12 : 18,
@@ -228,9 +223,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         "target-arrow-color": highContrast ? muted : line,
         "arrow-scale": isCompact ? 0.58 : 0.76,
         opacity: highContrast ? 0.86 : 0.74,
-        "transition-property": "line-color target-arrow-color width opacity",
-        "transition-duration": transitionDuration("150ms"),
-        "transition-timing-function": "ease-in-out-sine",
+
       },
     },
 
@@ -370,9 +363,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "node.search-dimmed",
     style: {
       opacity: 0.15,
-      "transition-property": "opacity",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -381,9 +372,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "edge.search-dimmed",
     style: {
       opacity: 0.08,
-      "transition-property": "opacity",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -397,9 +386,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "underlay-padding": isCompact ? 10 : 14,
       "underlay-shape": "roundrectangle",
       "border-width": isCompact ? 3 : 4,
-      "transition-property": "opacity, underlay-opacity, border-width",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -408,9 +395,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "edge.search-match",
     style: {
       opacity: 0.7,
-      "transition-property": "opacity",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -431,10 +416,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       color: content,
       "line-height": isCompact ? 1.2 : 1.3,
       "ghost-opacity": 0.12,
-      "transition-property":
-        "underlay-opacity, underlay-padding, border-width, border-color, background-color, font-size",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -459,9 +441,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "target-arrow-color": line,
       "arrow-scale": isCompact ? 0.52 : 0.7,
       opacity: 0.26,
-      "transition-property": "line-color target-arrow-color width opacity",
-      "transition-duration": transitionDuration("180ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 
@@ -489,9 +469,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "border-width": isCompact ? 3 : 4,
       "border-color": colors.accent,
       "border-style": "solid",
-      "transition-property": "underlay-opacity, border-width, border-color",
-      "transition-duration": transitionDuration("200ms"),
-      "transition-timing-function": "ease-in-out-quad",
+
     },
   });
 

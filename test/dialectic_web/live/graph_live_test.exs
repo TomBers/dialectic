@@ -417,7 +417,6 @@ defmodule DialecticWeb.GraphLiveTest do
           reading_font: "serif",
           graph_view_mode: "compact",
           graph_direction: "RL",
-          reduce_motion: true,
           high_contrast: true
         })
 
@@ -433,12 +432,12 @@ defmodule DialecticWeb.GraphLiveTest do
 
       assert has_element?(
                view,
-               "#graph-layout[data-reading-density='large'][data-reading-font='serif'][data-graph-view-mode='compact'][data-graph-direction='RL'][data-reduce-motion='true'][data-high-contrast='true']"
+               "#graph-layout[data-reading-density='large'][data-reading-font='serif'][data-graph-view-mode='compact'][data-graph-direction='RL'][data-high-contrast='true']"
              )
 
       assert has_element?(
                view,
-               "#cy[data-graph-view-mode='compact'][data-graph-direction='RL'][data-reduce-motion='true'][data-high-contrast='true']"
+               "#cy[data-graph-view-mode='compact'][data-graph-direction='RL'][data-high-contrast='true']"
              )
 
       refute has_element?(view, "#settings-menu", "Appearance")

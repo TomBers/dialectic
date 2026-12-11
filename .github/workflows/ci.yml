@@ -39,8 +39,8 @@ jobs:
       - name: Set up Erlang and Elixir
         uses: erlef/setup-beam@v1
         with:
-          otp-version: 29.0.3
-          elixir-version: 1.20.3-otp-29
+          otp-version: "29.2"
+          elixir-version: 1.20.5-otp-29
 
       - name: Set up Node.js
         uses: actions/setup-node@v6
