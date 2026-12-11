@@ -1,62 +1,60 @@
-<div class="min-h-[calc(100vh-4rem)] w-screen bg-slate-950 text-white">
+<div class="min-h-[calc(100vh-4rem)] w-screen bg-neutral text-base-content">
   <div class="relative min-h-[calc(100vh-4rem)] w-screen overflow-hidden">
     <%!-- Background gradient matching home page --%>
     <div class="absolute inset-0 z-0">
-      <div class="absolute inset-0 bg-gradient-to-br from-[#3a0ca3]/95 via-slate-950 to-[#4361ee]/80">
-      </div>
+      <div class="absolute inset-0 bg-gradient-to-br from-accent/28 via-neutral to-info/21"></div>
       <%!-- Subtle decorative shapes --%>
-      <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-[#4361ee]/20 blur-3xl">
-      </div>
-      <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-[#7209b7]/20 blur-3xl">
+      <div class="absolute -top-40 -right-40 h-96 w-96 rounded-full bg-info/5 blur-3xl"></div>
+      <div class="absolute -bottom-40 -left-40 h-96 w-96 rounded-full bg-accent/20 blur-3xl">
       </div>
     </div>
 
     <div class="relative z-10 mx-auto max-w-7xl px-6 py-12">
       <%!-- Page hero --%>
       <div class="mb-10 flex flex-col items-center text-center gap-3">
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-base-content">
           My Ideas
         </h1>
-        <p class="text-indigo-200 max-w-lg">
+        <p class="text-accent max-w-lg">
           Your grids and saved notes, all in one place.
         </p>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <%!-- My Ideas Card --%>
-        <div class="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md shadow-xl">
+        <div class="rounded-2xl border border-line/15 bg-base-100/10 backdrop-blur-md shadow-xl">
           <div class="p-5 sm:p-6">
             <div class="flex items-center gap-3 mb-5">
-              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-500/20 ring-1 ring-indigo-400/30">
-                <.icon name="hero-light-bulb" class="h-5 w-5 text-indigo-300" />
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 ring-1 ring-accent/30">
+                <.icon name="hero-light-bulb" class="h-5 w-5 text-accent" />
               </span>
               <div>
-                <h2 class="text-lg font-semibold text-white">
+                <h2 class="text-lg font-semibold text-base-content">
                   Ideas
-                  <span class="ml-2 inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-indigo-200 ring-1 ring-inset ring-white/15">
+                  <span class="daisy-badge daisy-badge-sm h-auto ml-2 inline-flex items-center rounded-full bg-base-100/10 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-line/15">
                     {length(@stats.graphs)}
                   </span>
                 </h2>
-                <p class="text-xs text-white/50">Your grids</p>
+                <p class="text-xs text-base-content/50">Your grids</p>
               </div>
             </div>
 
             <div id="graphs-content" class="space-y-3">
               <%= if @stats.graphs == [] do %>
                 <div class="text-center py-12">
-                  <div class="mx-auto w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4 ring-1 ring-white/10">
-                    <.icon name="hero-document-text" class="h-8 w-8 text-white/30" />
+                  <div class="mx-auto w-16 h-16 bg-base-100/5 rounded-full flex items-center justify-center mb-4 ring-1 ring-line/10">
+                    <.icon name="hero-document-text" class="h-8 w-8 text-base-content/30" />
                   </div>
-                  <p class="text-sm text-white/60 mb-1">No grids yet</p>
-                  <p class="text-xs text-white/40 mb-4">
+                  <p class="text-sm text-base-content/60 mb-1">No grids yet</p>
+                  <p class="text-xs text-base-content/40 mb-4">
                     Ask a question to create your first one
                   </p>
                   <.link
                     navigate="/"
                     class={[
                       "inline-flex items-center gap-2 rounded-xl px-4 py-2.5",
-                      "bg-white text-[#3a0ca3] text-sm font-semibold shadow-lg ring-1 ring-white/30",
-                      "hover:bg-white/95 hover:shadow-xl transition"
+                      "bg-base-100 text-accent text-sm font-semibold shadow-lg ring-1 ring-line/30",
+                      "hover:bg-base-100/95 hover:shadow-xl transition"
                     ]}
                   >
                     <.icon name="hero-plus" class="h-4 w-4" /> Create a grid
@@ -80,31 +78,31 @@
         </div>
 
         <%!-- My Notes Card --%>
-        <div class="rounded-2xl border border-white/15 bg-white/10 backdrop-blur-md shadow-xl">
+        <div class="rounded-2xl border border-line/15 bg-base-100/10 backdrop-blur-md shadow-xl">
           <div class="p-5 sm:p-6">
             <div class="flex items-center gap-3 mb-5">
-              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-purple-500/20 ring-1 ring-purple-400/30">
-                <.icon name="hero-pencil-square" class="h-5 w-5 text-purple-300" />
+              <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 ring-1 ring-accent/30">
+                <.icon name="hero-pencil-square" class="h-5 w-5 text-accent" />
               </span>
               <div>
-                <h2 class="text-lg font-semibold text-white">
+                <h2 class="text-lg font-semibold text-base-content">
                   Notes
-                  <span class="ml-2 inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-purple-200 ring-1 ring-inset ring-white/15">
+                  <span class="daisy-badge daisy-badge-sm h-auto ml-2 inline-flex items-center rounded-full bg-base-100/10 px-2.5 py-0.5 text-xs font-medium text-accent ring-1 ring-inset ring-line/15">
                     {length(@noted_notes)}
                   </span>
                 </h2>
-                <p class="text-xs text-white/50">Saved from your explorations</p>
+                <p class="text-xs text-base-content/50">Saved from your explorations</p>
               </div>
             </div>
 
             <div id="notes-content" class="space-y-3">
               <%= if @noted_notes == [] do %>
                 <div class="text-center py-12">
-                  <div class="mx-auto w-16 h-16 bg-white/5 rounded-full flex items-center justify-center mb-4 ring-1 ring-white/10">
-                    <.icon name="hero-bookmark" class="h-8 w-8 text-white/30" />
+                  <div class="mx-auto w-16 h-16 bg-base-100/5 rounded-full flex items-center justify-center mb-4 ring-1 ring-line/10">
+                    <.icon name="hero-bookmark" class="h-8 w-8 text-base-content/30" />
                   </div>
-                  <p class="text-sm text-white/60 mb-1">No notes yet</p>
-                  <p class="text-xs text-white/40">
+                  <p class="text-sm text-base-content/60 mb-1">No notes yet</p>
+                  <p class="text-xs text-base-content/40">
                     Click the note icon on any node to save it here.
                   </p>
                 </div>
@@ -114,14 +112,14 @@
                     navigate={graph_path(note.graph, note.node_id)}
                     class={[
                       "block rounded-xl p-4 transition-all",
-                      "bg-white/5 ring-1 ring-white/10",
-                      "hover:bg-white/10 hover:ring-purple-400/30 hover:shadow-lg hover:shadow-purple-500/5"
+                      "bg-base-100/5 ring-1 ring-line/10",
+                      "hover:bg-base-100/10 hover:ring-accent/30 hover:shadow-lg hover:shadow-neutral/5"
                     ]}
                   >
-                    <div class="text-sm font-medium text-white/90 mb-1.5 line-clamp-2">
+                    <div class="text-sm font-medium text-base-content/90 mb-1.5 line-clamp-2">
                       {note.node_title}
                     </div>
-                    <div class="flex items-center gap-1.5 text-xs text-white/40">
+                    <div class="flex items-center gap-1.5 text-xs text-base-content/40">
                       <.icon name="hero-arrow-top-right-on-square" class="h-3 w-3" />
                       {note.graph_title}
                     </div>

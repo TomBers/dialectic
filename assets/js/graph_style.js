@@ -1,200 +1,27 @@
-import { INDIGO_500 } from "./colors.js";
+import { canvasPalette } from "./colors.js";
 import { edgeRelationLabel } from "./graph_relations.js";
 
-const defaultNodeStyle = {
-  text: "#1f2937", // gray-800
-  background: "#fffdf8",
-  border: "#cbd5e1", // slate-300
-  hoverBackground: "#f0fdfa", // teal-50
-  hoverBorder: "#14b8a6", // teal-500
-  selectedText: "#1f2937", // keep dark text for readability
-  selectedBackground: "#e6fffb",
-  selectedBorder: "#0f766e", // teal-700 — stronger selection indicator
-};
-
-// Modern color palette — backgrounds at *-100 for visible type tinting,
-// selected backgrounds at *-200 for WCAG AAA-level contrast (7:1+)
-const cols = {
-  question: {
-    text: "#0c4a6e", // sky-900
-    background: "#e0f2fe", // sky-100
-    border: "#0ea5e9", // sky-500
-    hoverBackground: "#bae6fd", // sky-200
-    hoverBorder: "#0284c7", // sky-600
-    selectedText: "#0c4a6e", // keep dark text
-    selectedBackground: "#bae6fd", // sky-200 (7.13:1 contrast)
-    selectedBorder: "#0369a1", // sky-700
-  },
-  user: {
-    text: "#14532d", // green-900
-    background: "#bbf7d0", // green-200
-    border: "#16a34a", // green-600
-    hoverBackground: "#86efac", // green-300
-    hoverBorder: "#15803d", // green-700
-    selectedText: "#14532d",
-    selectedBackground: "#86efac", // green-300 (7.23:1)
-    selectedBorder: "#166534", // green-800
-  },
-
-  antithesis: {
-    text: "#7f1d1d", // red-900
-    background: "#fee2e2", // red-100
-    border: "#f87171", // red-400
-    hoverBackground: "#fecaca", // red-200
-    hoverBorder: "#dc2626", // red-600
-    selectedText: "#7f1d1d",
-    selectedBackground: "#fecaca", // red-200 (6.93:1)
-    selectedBorder: "#b91c1c", // red-700
-  },
-  synthesis: {
-    text: "#581c87", // purple-900
-    background: "#f3e8ff", // purple-100
-    border: "#a78bfa", // purple-400
-    hoverBackground: "#e9d5ff", // purple-200
-    hoverBorder: "#7c3aed", // purple-600
-    selectedText: "#581c87",
-    selectedBackground: "#e9d5ff", // purple-200 (7.99:1)
-    selectedBorder: "#6d28d9", // purple-700
-  },
-  thesis: {
-    text: "#064e3b", // emerald-900
-    background: "#d1fae5", // emerald-100
-    border: "#34d399", // emerald-400
-    hoverBackground: "#a7f3d0", // emerald-200
-    hoverBorder: "#059669", // emerald-600
-    selectedText: "#064e3b",
-    selectedBackground: "#a7f3d0", // emerald-200 (7.58:1)
-    selectedBorder: "#047857", // emerald-700
-  },
-
-  ideas: {
-    text: "#7c2d12", // orange-900
-    background: "#ffedd5", // orange-100
-    border: "#fb923c", // orange-400
-    hoverBackground: "#fed7aa", // orange-200
-    hoverBorder: "#ea580c", // orange-600
-    selectedText: "#7c2d12",
-    selectedBackground: "#fed7aa", // orange-200 (6.92:1)
-    selectedBorder: "#c2410c", // orange-700
-  },
-  origin: {
-    text: "#1e293b", // slate-800
-    background: "#e2e8f0", // slate-200
-    border: "#64748b", // slate-500
-    hoverBackground: "#cbd5e1", // slate-300
-    hoverBorder: "#475569", // slate-600
-    selectedText: "#1e293b",
-    selectedBackground: "#cbd5e1", // slate-300 (9.85:1 — was 5.71 with slate-400)
-    selectedBorder: "#334155", // slate-700
-  },
-  answer: defaultNodeStyle,
-  explain: defaultNodeStyle,
-  learning_plan: {
-    text: "#312e81",
-    background: "#e0e7ff",
-    border: "#6366f1",
-    hoverBackground: "#c7d2fe",
-    hoverBorder: "#4f46e5",
-    selectedText: "#312e81",
-    selectedBackground: "#c7d2fe",
-    selectedBorder: "#4338ca",
-  },
-
-  // ── Cluster 1 — Core Inquiry Moves ──────────────────────────────────
-  clarify: {
-    text: "#134e4a", // teal-900
-    background: "#ccfbf1", // teal-100
-    border: "#14b8a6", // teal-500
-    hoverBackground: "#99f6e4", // teal-200
-    hoverBorder: "#0d9488", // teal-600
-    selectedText: "#134e4a",
-    selectedBackground: "#99f6e4", // teal-200
-    selectedBorder: "#0f766e", // teal-700
-  },
-  assumptions: {
-    text: "#78350f", // amber-900
-    background: "#fef3c7", // amber-100
-    border: "#f59e0b", // amber-500
-    hoverBackground: "#fde68a", // amber-200
-    hoverBorder: "#d97706", // amber-600
-    selectedText: "#78350f",
-    selectedBackground: "#fde68a", // amber-200
-    selectedBorder: "#b45309", // amber-700
-  },
-  counterexample: {
-    text: "#7f1d1d", // red-900
-    background: "#fee2e2", // red-100
-    border: "#ef4444", // red-500
-    hoverBackground: "#fecaca", // red-200
-    hoverBorder: "#dc2626", // red-600
-    selectedText: "#7f1d1d",
-    selectedBackground: "#fecaca", // red-200
-    selectedBorder: "#b91c1c", // red-700
-  },
-  implications: {
-    text: "#312e81", // indigo-900
-    background: "#e0e7ff", // indigo-100
-    border: "#6366f1", // indigo-500
-    hoverBackground: "#c7d2fe", // indigo-200
-    hoverBorder: "#4f46e5", // indigo-600
-    selectedText: "#312e81",
-    selectedBackground: "#c7d2fe", // indigo-200
-    selectedBorder: "#4338ca", // indigo-700
-  },
-  blind_spots: {
-    text: "#581c87", // purple-900
-    background: "#f3e8ff", // purple-100
-    border: "#a855f7", // purple-500
-    hoverBackground: "#e9d5ff", // purple-200
-    hoverBorder: "#9333ea", // purple-600
-    selectedText: "#581c87",
-    selectedBackground: "#e9d5ff", // purple-200
-    selectedBorder: "#7e22ce", // purple-700
-  },
-
-  // ── Cluster 2 — Context & Dialectical Expansion ─────────────────────
-  says_who: {
-    text: "#0c4a6e", // sky-900
-    background: "#e0f2fe", // sky-100
-    border: "#0ea5e9", // sky-500
-    hoverBackground: "#bae6fd", // sky-200
-    hoverBorder: "#0284c7", // sky-600
-    selectedText: "#0c4a6e",
-    selectedBackground: "#bae6fd", // sky-200
-    selectedBorder: "#0369a1", // sky-700
-  },
-  who_disagrees: {
-    text: "#881337", // rose-900
-    background: "#ffe4e6", // rose-100
-    border: "#f43f5e", // rose-500
-    hoverBackground: "#fecdd3", // rose-200
-    hoverBorder: "#e11d48", // rose-600
-    selectedText: "#881337",
-    selectedBackground: "#fecdd3", // rose-200
-    selectedBorder: "#be123c", // rose-700
-  },
-  steel_man: {
-    text: "#713f12", // yellow-900
-    background: "#fef9c3", // yellow-100
-    border: "#eab308", // yellow-500
-    hoverBackground: "#fef08a", // yellow-200
-    hoverBorder: "#ca8a04", // yellow-600
-    selectedText: "#713f12",
-    selectedBackground: "#fef08a", // yellow-200
-    selectedBorder: "#a16207", // yellow-700
-  },
-  what_if: {
-    text: "#701a75", // fuchsia-900
-    background: "#fae8ff", // fuchsia-100
-    border: "#d946ef", // fuchsia-500
-    hoverBackground: "#f5d0fe", // fuchsia-200
-    hoverBorder: "#c026d3", // fuchsia-600
-    selectedText: "#701a75",
-    selectedBackground: "#f5d0fe", // fuchsia-200
-    selectedBorder: "#a21caf", // fuchsia-700
-  },
-
-  default: defaultNodeStyle,
+const nodeTones = {
+  question: "info",
+  user: "primary",
+  antithesis: "error",
+  synthesis: "accent",
+  thesis: "success",
+  ideas: "secondary",
+  origin: "base-content",
+  answer: "primary",
+  explain: "primary",
+  learning_plan: "accent",
+  clarify: "info",
+  assumptions: "warning",
+  counterexample: "error",
+  implications: "accent",
+  blind_spots: "secondary",
+  says_who: "info",
+  who_disagrees: "error",
+  steel_man: "warning",
+  what_if: "accent",
+  default: "primary",
 };
 
 const SPACED_NODE_TITLE_CUTOFF = 120;
@@ -225,21 +52,26 @@ const stableTaxiTurn = (edge) => {
 };
 
 
-const mixWithWhite = (hexColor, whiteRatio) => {
-  const normalized = String(hexColor || "").replace("#", "");
-  if (!/^[0-9a-f]{6}$/i.test(normalized)) return hexColor;
-
-  const mixedChannels = [0, 2, 4].map((offset) => {
-    const channel = Number.parseInt(normalized.slice(offset, offset + 2), 16);
-    return Math.round(channel + (255 - channel) * whiteRatio);
+const blendColors = (foreground, background, proportion) => {
+  const channels = [1, 3, 5].map((offset) => {
+    const from = parseInt(background.slice(offset, offset + 2), 16);
+    const to = parseInt(foreground.slice(offset, offset + 2), 16);
+    return Math.round(from + (to - from) * proportion);
   });
 
-  return `rgb(${mixedChannels.join(", ")})`;
+  return `rgb(${channels.join(", ")})`;
 };
 
 export function graphStyle(viewMode = "spaced", options = {}) {
   const isCompact = viewMode === "compact";
   const highContrast = options.highContrast === true;
+  const colors = canvasPalette();
+  const surface = colors["base-100"];
+  const canvas = colors["base-200"];
+  const content = colors["base-content"];
+  const line = blendColors(content, surface, 0.55);
+  const muted = blendColors(content, surface, 0.8);
+  const tintedSurface = (tone, strength) => blendColors(tone, surface, strength);
   // Apply interaction states atomically. Animated style changes rebuild WebGL
   // label textures on each frame and can briefly mix old labels with new edges.
   const transitionDuration = () => "0ms";
@@ -248,16 +80,16 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     "font-family": GRAPH_LABEL_FONT_FAMILY,
     "font-size": isCompact ? 9 : 11,
     "font-weight": 600,
-    color: highContrast ? "#0f172a" : "#334155",
+    color: highContrast ? content : muted,
     "text-rotation": "none",
     "text-wrap": "wrap",
     "text-max-width": isCompact ? 100 : 140,
     "text-margin-y": isCompact ? -6 : -9,
-    "text-background-color": "#ffffff",
+    "text-background-color": surface,
     "text-background-opacity": highContrast ? 1 : 0.92,
     "text-background-padding": isCompact ? 2 : 4,
     "text-background-shape": "roundrectangle",
-    "text-border-color": highContrast ? "#475569" : "#cbd5e1",
+    "text-border-color": highContrast ? muted : line,
     "text-border-width": highContrast ? 1 : 0.5,
     "text-border-opacity": highContrast ? 0.9 : 0.7,
   };
@@ -313,10 +145,10 @@ export function graphStyle(viewMode = "spaced", options = {}) {
           : isCompact
             ? 1
             : 1.5,
-        "border-color": highContrast ? "#64748b" : "#cbd5e1",
-        "background-color": "#ffffff",
+        "border-color": highContrast ? muted : line,
+        "background-color": surface,
         "background-opacity": 0.98,
-        color: highContrast ? "#111827" : "#1f2937",
+        color: content,
         "text-outline-width": 0,
         "text-outline-opacity": 0,
 
@@ -333,8 +165,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       selector: "node:active",
       style: {
         "border-width": 3,
-        "border-color": "#0f766e",
-        "background-color": "#ecfdf5",
+        "border-color": colors.primary,
+        "background-color": tintedSurface(colors.primary, 0.18),
       },
     },
     { selector: ".hidden", style: { display: "none" } },
@@ -356,7 +188,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       style: {
         ...relationshipLabelStyle,
         width: highContrast ? (isCompact ? 1.3 : 1.8) : isCompact ? 1 : 1.4,
-        "line-color": highContrast ? "#334155" : "#64748b",
+        "line-color": highContrast ? muted : line,
         "line-fill": "solid",
         "line-cap": "round",
         "curve-style": "round-taxi",
@@ -366,7 +198,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         "taxi-radius": isCompact ? 8 : 12,
         "edge-distances": "intersection",
         "target-arrow-shape": "triangle",
-        "target-arrow-color": highContrast ? "#334155" : "#64748b",
+        "target-arrow-color": highContrast ? muted : line,
         "arrow-scale": isCompact ? 0.58 : 0.76,
         opacity: highContrast ? 0.86 : 0.74,
         "transition-property": "line-color target-arrow-color width opacity",
@@ -381,8 +213,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
         ...relationshipLabelStyle,
         width: isCompact ? 1.8 : 2.6,
         "line-fill": "solid",
-        "line-color": "#0f766e",
-        "target-arrow-color": "#0f766e",
+        "line-color": colors.primary,
+        "target-arrow-color": colors.primary,
         "z-index": 9998,
         opacity: 1,
       },
@@ -394,12 +226,12 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   base_style.push({
     selector: "node.selected",
     style: {
-      "background-color": defaultNodeStyle.selectedBackground,
-      "border-color": defaultNodeStyle.selectedBorder,
+      "background-color": tintedSurface(colors.primary, 0.18),
+      "border-color": colors.primary,
       "border-width": isCompact ? 2.5 : 3,
       "border-style": "solid",
-      color: defaultNodeStyle.selectedText,
-      "underlay-color": defaultNodeStyle.selectedBorder,
+      color: content,
+      "underlay-color": colors.primary,
       "underlay-opacity": 0.08,
       "underlay-padding": isCompact ? 4 : 6,
       "underlay-shape": "roundrectangle",
@@ -410,8 +242,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   base_style.push({
     selector: "node.node-hover",
     style: {
-      "background-color": "#f8fafc",
-      "border-color": defaultNodeStyle.hoverBorder,
+      "background-color": canvas,
+      "border-color": colors.primary,
       "border-width": isCompact ? 2 : 2.5,
       "border-style": "solid",
     },
@@ -423,24 +255,23 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       ...relationshipLabelStyle,
       width: isCompact ? 1.9 : 2.8,
       "line-fill": "solid",
-      "line-color": "#0f766e",
-      "target-arrow-color": "#0f766e",
+      "line-color": colors.primary,
+      "target-arrow-color": colors.primary,
       "arrow-scale": isCompact ? 0.66 : 0.94,
       opacity: 0.96,
       "z-index": 9996,
     },
   });
 
-  for (const nodeType of Object.keys(cols)) {
+  for (const [nodeType, tone] of Object.entries(nodeTones)) {
+    const nodeColor = colors[tone];
     base_style.push({
       selector: `node.${nodeType}`, // ← has the class
       style: {
-        "border-color": highContrast
-          ? cols[nodeType].hoverBorder || cols[nodeType].border
-          : cols[nodeType].border,
+        "border-color": highContrast ? nodeColor : tintedSurface(nodeColor, 0.64),
         "background-color": highContrast
-          ? "#ffffff"
-          : mixWithWhite(cols[nodeType].background, 0.9),
+          ? surface
+          : tintedSurface(nodeColor, 0.08),
         "border-width": highContrast
           ? isCompact
             ? 2
@@ -449,17 +280,17 @@ export function graphStyle(viewMode = "spaced", options = {}) {
             ? 1
             : 1.5,
         "border-opacity": 1,
-        color: highContrast ? cols[nodeType].text : defaultNodeStyle.text,
+        color: content,
         ...(nodeType === "question" ? {
           width: (node) => isCompact ? getCompactNodeWidth(node) : 220,
           "text-max-width": (node) => isCompact ? getCompactNodeWidth(node) - 8 : 200,
           "font-size": isCompact ? 11 : 14,
           padding: isCompact ? "6px" : "10px",
           "corner-radius": isCompact ? 10 : 14,
-          "background-color": highContrast ? "#ffffff" : "#f0f9ff",
-          "border-color": highContrast ? "#0369a1" : "#7dd3fc",
+          "background-color": highContrast ? surface : tintedSurface(nodeColor, 0.12),
+          "border-color": highContrast ? nodeColor : tintedSurface(nodeColor, 0.72),
           "border-style": "dashed",
-          color: highContrast ? "#082f49" : cols.question.text,
+          color: highContrast ? content : nodeColor,
         } : {}),
       },
     });
@@ -468,14 +299,11 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     base_style.push({
       selector: `node.${nodeType}.node-hover`,
       style: {
-        "background-color": mixWithWhite(
-          cols[nodeType].hoverBackground || cols[nodeType].background,
-          0.84,
-        ),
-        "border-color": cols[nodeType].hoverBorder || cols[nodeType].border,
+        "background-color": tintedSurface(nodeColor, 0.12),
+        "border-color": tintedSurface(nodeColor, 0.85),
         "border-width": isCompact ? 2 : 2.5,
         "border-style": nodeType === "question" ? "dashed" : "solid",
-        color: defaultNodeStyle.text,
+        color: content,
       },
     });
 
@@ -483,15 +311,12 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     base_style.push({
       selector: `node.${nodeType}.selected`,
       style: {
-        "background-color": mixWithWhite(
-          cols[nodeType].selectedBackground,
-          0.78,
-        ),
-        "border-color": cols[nodeType].selectedBorder,
+        "background-color": tintedSurface(nodeColor, 0.18),
+        "border-color": nodeColor,
         "border-width": isCompact ? 2.5 : 3,
         "border-style": nodeType === "question" ? "dashed" : "solid",
-        color: defaultNodeStyle.selectedText,
-        "underlay-color": cols[nodeType].selectedBorder,
+        color: content,
+        "underlay-color": nodeColor,
         "underlay-opacity": 0.08,
         "underlay-padding": isCompact ? 4 : 6,
         "underlay-shape": "roundrectangle",
@@ -506,7 +331,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     style: {
       "border-width": isCompact ? 2 : 2.75,
       "border-style": "solid",
-      "background-color": "#f8fafc",
+      "background-color": canvas,
     },
   });
 
@@ -539,7 +364,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     selector: "node.search-match",
     style: {
       opacity: 1,
-      "underlay-color": INDIGO_500,
+      "underlay-color": colors.accent,
       "underlay-opacity": 0.18,
       "underlay-padding": isCompact ? 10 : 14,
       "underlay-shape": "roundrectangle",
@@ -565,17 +390,17 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   base_style.push({
     selector: "node.presentation-slide",
     style: {
-      "underlay-color": "#a855f7", // purple-500
+      "underlay-color": colors.accent,
       "underlay-opacity": 0.05,
       "underlay-padding": isCompact ? 6 : 10,
       "underlay-shape": "roundrectangle",
       "border-width": isCompact ? 2 : 3,
-      "border-color": "#c084fc",
+      "border-color": colors.accent,
       "border-style": "solid",
-      "background-color": "#fffefc",
+      "background-color": surface,
       "font-size": isCompact ? COMPACT_NODE_FONT_SIZE : SPACED_NODE_FONT_SIZE,
       "font-weight": isCompact ? "normal" : "bold",
-      color: "#1e293b",
+      color: content,
       "line-height": isCompact ? 1.2 : 1.3,
       "ghost-opacity": 0.12,
       "transition-property":
@@ -591,8 +416,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "underlay-opacity": 0.18,
       "underlay-padding": isCompact ? 10 : 16,
       "border-width": isCompact ? 3 : 4.5,
-      "border-color": "#7c3aed",
-      "background-color": "#eef5ff",
+      "border-color": colors.accent,
+      "background-color": tintedSurface(colors.accent, 0.18),
       "ghost-opacity": 0.2,
     },
   });
@@ -602,8 +427,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     style: {
       width: isCompact ? 0.9 : 1.15,
       "line-fill": "solid",
-      "line-color": "#94a3b8",
-      "target-arrow-color": "#94a3b8",
+      "line-color": line,
+      "target-arrow-color": line,
       "arrow-scale": isCompact ? 0.52 : 0.7,
       opacity: 0.26,
       "transition-property": "line-color target-arrow-color width opacity",
@@ -618,8 +443,8 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       ...relationshipLabelStyle,
       width: isCompact ? 1.4 : 2,
       "line-fill": "solid",
-      "line-color": "#6366f1",
-      "target-arrow-color": "#6366f1",
+      "line-color": colors.accent,
+      "target-arrow-color": colors.accent,
       "arrow-scale": isCompact ? 0.6 : 0.85,
       opacity: 0.62,
     },
@@ -629,12 +454,12 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   base_style.push({
     selector: "node.combine-selected",
     style: {
-      "underlay-color": "#8b5cf6", // violet-500
+      "underlay-color": colors.accent,
       "underlay-opacity": 0.2,
       "underlay-padding": isCompact ? 10 : 14,
       "underlay-shape": "roundrectangle",
       "border-width": isCompact ? 3 : 4,
-      "border-color": "#8b5cf6",
+      "border-color": colors.accent,
       "border-style": "solid",
       "transition-property": "underlay-opacity, border-width, border-color",
       "transition-duration": transitionDuration("200ms"),

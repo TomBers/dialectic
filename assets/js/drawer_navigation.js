@@ -14,7 +14,7 @@ export function createDrawerNavigation(root, onClose) {
     if (!panel || event.defaultPrevented || event.key !== "Escape" ||
         !(event.target instanceof Element)) return;
     if (!panel.contains(event.target) && event.target !== returnFocus) return;
-    if (event.target.closest('[role="dialog"], [aria-modal="true"]')) return;
+    if (event.target.closest('dialog, [role="dialog"], [aria-modal="true"]')) return;
     event.preventDefault();
     event.stopPropagation();
     onClose(panel.id);

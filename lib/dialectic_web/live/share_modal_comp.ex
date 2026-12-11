@@ -133,14 +133,17 @@ defmodule DialecticWeb.ShareModalComp do
         aria-modal="true"
       >
         <div
-          class="fixed inset-0 bg-slate-950/60"
+          class="fixed inset-0 bg-neutral/60"
           aria-hidden="true"
           phx-click="close"
           phx-target={@myself}
         >
         </div>
         <div class="relative flex min-h-full items-start justify-center p-3 sm:items-center sm:p-6 pointer-events-none">
-          <div class="pointer-events-auto relative w-full max-w-lg rounded-2xl bg-white p-5 text-slate-950 shadow-xl sm:p-6">
+          <div
+            data-live-modal-box
+            class="daisy-modal-box pointer-events-auto relative max-h-none w-full max-w-lg overflow-visible p-5 text-base-content sm:p-6"
+          >
             <button
               id="share-close"
               type="button"
@@ -148,21 +151,23 @@ defmodule DialecticWeb.ShareModalComp do
               phx-click="close"
               phx-target={@myself}
               aria-label="Close sharing"
-              class="absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-teal-800"
+              class="daisy-btn daisy-btn-ghost absolute right-3 top-3 inline-flex h-11 w-11 items-center justify-center rounded-lg text-muted-content hover:bg-base-300 focus-visible:outline-2 focus-visible:outline-primary"
             ><.icon name="hero-x-mark" class="h-5 w-5" /></button>
             <div class="pr-10">
               <h2 id={"share-modal-title-#{@id}"} class="text-xl font-semibold">
                 {if(quote_share?(@selected_highlight), do: "Share quote", else: "Share grid")}
               </h2>
-              <p class="mt-1 break-words text-sm leading-5 text-slate-600">{@graph_struct.title}</p>
+              <p class="mt-1 break-words text-sm leading-5 text-muted-content">
+                {@graph_struct.title}
+              </p>
             </div>
             <p
               id="share-access-summary"
-              class="mt-4 flex items-start gap-2 text-sm leading-5 text-slate-700"
+              class="mt-4 flex items-start gap-2 text-sm leading-5 text-base-content"
             >
               <.icon
                 name={if(@graph_struct.is_public, do: "hero-globe-alt", else: "hero-lock-closed")}
-                class="mt-0.5 h-4 w-4 shrink-0 text-teal-800"
+                class="mt-0.5 h-4 w-4 shrink-0 text-primary"
               />
               <span>
                 <%= if @graph_struct.is_public do %>
@@ -184,7 +189,7 @@ defmodule DialecticWeb.ShareModalComp do
                 JS.set_attribute({"open", ""}, to: "#share-access-settings")
                 |> JS.focus(to: "#share-visibility-public")
               }
-              class="mt-1 min-h-11 text-sm font-semibold text-teal-800 underline underline-offset-2"
+              class="daisy-btn daisy-btn-link h-auto mt-1 min-h-11 text-sm font-semibold text-primary underline underline-offset-2"
             >Make the grid public</button>
 
             <div id="share-link-section" class="mt-4">
@@ -200,7 +205,7 @@ defmodule DialecticWeb.ShareModalComp do
                     readonly
                     value={share_url(assigns)}
                     data-share-link-input
-                    class="block min-h-11 w-full rounded-lg border border-stone-400 bg-stone-50 px-3 py-2 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-700"
+                    class="daisy-input block min-h-11 w-full rounded-lg border border-strong-line bg-base-200 px-3 py-2 text-sm text-base-content focus:outline-hidden focus:ring-2 focus:ring-primary"
                   />
                 </div>
                 <button
@@ -211,14 +216,14 @@ defmodule DialecticWeb.ShareModalComp do
                   data-analytics-event="grid_shared"
                   data-analytics-location="share_modal_copy"
                   data-analytics-share-method="copy_link"
-                  class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                  class="daisy-btn daisy-btn-primary min-h-11"
                 >
                   <span data-copy-icon><.icon name="hero-link" class="h-4 w-4" /></span>
                   <span data-copy-check class="hidden"><.icon name="hero-check" class="h-4 w-4" /></span>
                   <span data-copy-label>Copy link</span>
                 </button>
               </div>
-              <p :if={quote_share?(@selected_highlight)} class="mt-2 text-xs text-slate-600">
+              <p :if={quote_share?(@selected_highlight)} class="mt-2 text-xs text-muted-content">
                 Opens this exact highlight in the reader.
               </p>
             </div>
@@ -234,7 +239,7 @@ defmodule DialecticWeb.ShareModalComp do
                 data-analytics-event="grid_shared"
                 data-analytics-location="share_modal_native"
                 data-analytics-share-method="native_share"
-                class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-stone-400 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-stone-100 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-teal-800"
+                class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-strong-line px-4 py-2 text-sm font-semibold text-base-content hover:bg-base-300 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-primary"
               ><.icon name="hero-share" class="h-4 w-4" /> Share via your apps</button>
             </div>
             <p
@@ -242,7 +247,7 @@ defmodule DialecticWeb.ShareModalComp do
               role="status"
               aria-live="polite"
               aria-atomic="true"
-              class="mt-2 text-sm leading-5 text-teal-900 empty:hidden data-[state=error]:text-red-800"
+              class="mt-2 text-sm leading-5 text-primary empty:hidden data-[state=error]:text-error"
             >
             </p>
 
@@ -257,7 +262,7 @@ defmodule DialecticWeb.ShareModalComp do
                   data-analytics-event="grid_shared"
                   data-analytics-location="share_modal_social"
                   data-analytics-share-method={link.id}
-                  class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-300 px-3 py-2 text-sm font-medium text-slate-800 hover:border-teal-800 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-teal-800"
+                  class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line px-3 py-2 text-sm font-medium text-base-content hover:border-primary hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-primary"
                 ><.icon name={link.icon} class="h-4 w-4 shrink-0" />{link.label}</a>
               </div>
             </div>
@@ -266,12 +271,12 @@ defmodule DialecticWeb.ShareModalComp do
               :if={!quote_share?(@selected_highlight)}
               id="share-link-options"
               phx-mounted={JS.ignore_attributes("open")}
-              class="mt-5 border-t border-stone-300 pt-1"
+              class="daisy-collapse daisy-collapse-arrow mt-5 border-t border-line pt-1"
             >
-              <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-slate-800">
+              <summary class="daisy-collapse-title min-h-11 cursor-pointer py-3 text-sm font-semibold text-base-content">
                 Where the link opens
               </summary>
-              <div class="space-y-3 pb-3">
+              <div class="daisy-collapse-content space-y-3 pb-3">
                 <button
                   :if={@selected_node}
                   id="share-node-toggle"
@@ -280,15 +285,15 @@ defmodule DialecticWeb.ShareModalComp do
                   aria-checked={to_string(@share_node)}
                   phx-click="toggle_share_node"
                   phx-target={@myself}
-                  class="inline-flex min-h-11 w-full items-center gap-2 rounded-lg border border-stone-300 px-3 py-2 text-left text-sm text-slate-800"
+                  class="daisy-btn daisy-btn-outline h-auto whitespace-normal inline-flex min-h-11 w-full items-center gap-2 rounded-lg border border-line px-3 py-2 text-left text-sm text-base-content"
                 >
                   <.icon
                     name={if(@share_node, do: "hero-check-circle-solid", else: "hero-minus-circle")}
-                    class="h-5 w-5 shrink-0 text-teal-800"
+                    class="h-5 w-5 shrink-0 text-primary"
                   /> Start at the selected idea
                 </button>
                 <div :if={@presentation_mode != :presenting}>
-                  <p class="mb-2 text-xs font-semibold text-slate-600">Open in</p>
+                  <p class="mb-2 text-xs font-semibold text-muted-content">Open in</p>
                   <div role="group" aria-label="Shared link view" class="grid grid-cols-2 gap-2">
                     <button
                       :for={
@@ -303,7 +308,7 @@ defmodule DialecticWeb.ShareModalComp do
                       phx-value-view={value}
                       phx-target={@myself}
                       aria-pressed={to_string(@share_view == value)}
-                      class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-400 px-3 py-2 text-sm text-slate-800 aria-pressed:border-teal-800 aria-pressed:bg-teal-800 aria-pressed:text-white focus-visible:outline-2 focus-visible:outline-teal-800"
+                      class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-strong-line px-3 py-2 text-sm text-base-content aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-content focus-visible:outline-2 focus-visible:outline-primary"
                     ><.icon name={icon} class="h-4 w-4" />{label}</button>
                   </div>
                 </div>
@@ -317,12 +322,12 @@ defmodule DialecticWeb.ShareModalComp do
               }
               id="share-access-settings"
               phx-mounted={JS.ignore_attributes("open")}
-              class="border-t border-stone-300"
+              class="daisy-collapse daisy-collapse-arrow border-t border-line"
             >
-              <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-slate-800">
+              <summary class="daisy-collapse-title min-h-11 cursor-pointer py-3 text-sm font-semibold text-base-content">
                 Who can view and contribute
               </summary>
-              <div class="pb-3">
+              <div class="daisy-collapse-content pb-3">
                 <DialecticWeb.WorkspaceBarComp.visibility_dropdown
                   id="share-visibility"
                   inline

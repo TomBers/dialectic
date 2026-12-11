@@ -7,7 +7,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
 
     ~H"""
     <div class={[
-      "relative block group h-full rounded-lg ring-1 transition-colors flex flex-col",
+      "daisy-card group h-full rounded-lg ring-1 transition-colors",
       container_class(@variant)
     ]}>
       <.link navigate={@link} class="absolute inset-0 z-0 rounded-lg">
@@ -15,7 +15,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
       </.link>
 
       <div class={[
-        "flex flex-col h-full pointer-events-none relative z-10",
+        "daisy-card-body h-full gap-0 pointer-events-none relative z-10",
         @compact && "px-2.5 py-2.5",
         !@compact && "px-3 py-3"
       ]}>
@@ -31,7 +31,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
             <.link
               navigate={@author_link}
               class={[
-                "relative z-20 pointer-events-auto transition-colors hover:opacity-90",
+                "daisy-badge daisy-badge-sm h-auto relative z-20 pointer-events-auto transition-colors hover:opacity-90",
                 @compact &&
                   "mt-1.5 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset",
                 !@compact &&
@@ -44,6 +44,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
             </.link>
           <% else %>
             <p class={[
+              "daisy-badge daisy-badge-sm h-auto",
               @compact &&
                 "mt-1.5 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold ring-1 ring-inset",
               !@compact &&
@@ -63,7 +64,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
           <%= if assigns[:node_count] do %>
             <%= if @node_count < 5 do %>
               <span class={[
-                "inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset",
+                "daisy-badge daisy-badge-sm h-auto rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset",
                 badge_class(@variant, :seedling)
               ]}>
                 <.icon name="hero-sparkles" class="w-3 h-3 mr-1" /> Seedling
@@ -72,7 +73,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
 
             <%= if @node_count > 20 do %>
               <span class={[
-                "inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset",
+                "daisy-badge daisy-badge-sm h-auto rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset",
                 badge_class(@variant, :deep_dive)
               ]}>
                 <.icon name="hero-book-open" class="w-3 h-3 mr-1" /> Deep Dive
@@ -83,7 +84,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
           <%= if assigns[:tags] do %>
             <%= for tag <- @tags do %>
               <span class={[
-                "inline-flex items-center rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset transition-all hover:scale-105",
+                "daisy-badge daisy-badge-sm h-auto rounded-md px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset transition-all hover:scale-105",
                 tag_color_class(tag, @variant)
               ]}>
                 {tag_label(tag)}
@@ -100,6 +101,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
           ]}>
             <%= if assigns[:generating] do %>
               <span class={[
+                "daisy-badge daisy-badge-sm h-auto",
                 "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset animate-pulse",
                 generating_class(@variant)
               ]}>
@@ -112,6 +114,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
                   phx-click="generate_tags"
                   phx-value-title={@title}
                   class={[
+                    "daisy-btn daisy-btn-ghost h-auto",
                     "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset transition-all shadow-sm",
                     generate_button_class(@variant)
                   ]}
@@ -123,6 +126,7 @@ defmodule DialecticWeb.PageHtml.GraphComp do
                   <button
                     type="submit"
                     class={[
+                      "daisy-btn daisy-btn-ghost h-auto",
                       "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold ring-1 ring-inset transition-all shadow-sm",
                       generate_button_class(@variant)
                     ]}
@@ -144,40 +148,40 @@ defmodule DialecticWeb.PageHtml.GraphComp do
       case variant do
         :light ->
           [
-            "bg-rose-50 text-rose-700 ring-rose-600/20",
-            "bg-orange-50 text-orange-700 ring-orange-600/20",
-            "bg-amber-50 text-amber-700 ring-amber-600/20",
-            "bg-lime-50 text-lime-700 ring-lime-600/20",
-            "bg-green-50 text-green-700 ring-green-600/20",
-            "bg-emerald-50 text-emerald-700 ring-emerald-600/20",
-            "bg-teal-50 text-teal-700 ring-teal-600/20",
-            "bg-cyan-50 text-cyan-700 ring-cyan-600/20",
-            "bg-sky-50 text-sky-700 ring-sky-600/20",
-            "bg-blue-50 text-blue-700 ring-blue-600/20",
-            "bg-indigo-50 text-indigo-700 ring-indigo-600/20",
-            "bg-violet-50 text-violet-700 ring-violet-600/20",
-            "bg-purple-50 text-purple-700 ring-purple-600/20",
-            "bg-fuchsia-50 text-fuchsia-700 ring-fuchsia-600/20",
-            "bg-pink-50 text-pink-700 ring-pink-600/20"
+            "bg-error/12 text-error ring-error/20",
+            "bg-secondary/12 text-secondary ring-secondary/20",
+            "bg-warning/12 text-warning ring-warning/20",
+            "bg-primary/12 text-primary ring-primary/20",
+            "bg-primary/12 text-primary ring-primary/20",
+            "bg-success/12 text-success ring-success/20",
+            "bg-primary/12 text-primary ring-primary/20",
+            "bg-info/12 text-info ring-info/20",
+            "bg-info/12 text-info ring-info/20",
+            "bg-info/12 text-info ring-info/20",
+            "bg-accent/12 text-accent ring-accent/20",
+            "bg-accent/12 text-accent ring-accent/20",
+            "bg-accent/12 text-accent ring-accent/20",
+            "bg-accent/12 text-accent ring-accent/20",
+            "bg-accent/12 text-accent ring-accent/20"
           ]
 
         _ ->
           [
-            "bg-rose-500/15 text-rose-100 ring-rose-300/30",
-            "bg-orange-500/15 text-orange-100 ring-orange-300/30",
-            "bg-amber-500/15 text-amber-100 ring-amber-300/30",
-            "bg-lime-500/15 text-lime-100 ring-lime-300/30",
-            "bg-green-500/15 text-green-100 ring-green-300/30",
-            "bg-emerald-500/15 text-emerald-100 ring-emerald-300/30",
-            "bg-teal-500/15 text-teal-100 ring-teal-300/30",
-            "bg-cyan-500/15 text-cyan-100 ring-cyan-300/30",
-            "bg-sky-500/15 text-sky-100 ring-sky-300/30",
-            "bg-blue-500/15 text-blue-100 ring-blue-300/30",
-            "bg-indigo-500/15 text-indigo-100 ring-indigo-300/30",
-            "bg-violet-500/15 text-violet-100 ring-violet-300/30",
-            "bg-purple-500/15 text-purple-100 ring-purple-300/30",
-            "bg-fuchsia-500/15 text-fuchsia-100 ring-fuchsia-300/30",
-            "bg-pink-500/15 text-pink-100 ring-pink-300/30"
+            "bg-error/15 text-error ring-error/30",
+            "bg-secondary/15 text-secondary ring-secondary/30",
+            "bg-warning/15 text-warning ring-warning/30",
+            "bg-primary/15 text-primary ring-primary/30",
+            "bg-primary/15 text-primary ring-primary/30",
+            "bg-success/15 text-success ring-success/30",
+            "bg-primary/15 text-primary ring-primary/30",
+            "bg-info/15 text-info ring-info/30",
+            "bg-info/15 text-info ring-info/30",
+            "bg-info/15 text-info ring-info/30",
+            "bg-accent/15 text-accent ring-accent/30",
+            "bg-accent/15 text-accent ring-accent/30",
+            "bg-accent/15 text-accent ring-accent/30",
+            "bg-accent/15 text-accent ring-accent/30",
+            "bg-accent/15 text-accent ring-accent/30"
           ]
       end
 
@@ -186,75 +190,75 @@ defmodule DialecticWeb.PageHtml.GraphComp do
   end
 
   defp container_class(:light) do
-    "bg-white text-gray-900 ring-gray-200 hover:bg-gray-50 hover:ring-gray-300 shadow-sm hover:shadow-md"
+    "bg-base-100 text-base-content ring-line hover:bg-base-200 hover:ring-line shadow-sm hover:shadow-md"
   end
 
   defp container_class(:home) do
-    "bg-gradient-to-br from-slate-900/85 via-indigo-950/70 to-slate-900/85 text-white ring-white/20 hover:ring-cyan-300/40 hover:from-slate-900/95 hover:via-indigo-900/80 hover:to-slate-900/95 shadow-[0_8px_24px_rgba(15,23,42,0.45)] hover:shadow-[0_14px_34px_rgba(15,23,42,0.6)]"
+    "bg-gradient-to-br from-neutral/85 via-accent/21 to-neutral/85 text-base-content ring-line/20 hover:ring-info/40 hover:from-neutral/95 hover:via-accent/24 hover:to-neutral/95 shadow-[0_8px_24px_color-mix(in_oklab,_var(--color-info)_14%,_transparent)] hover:shadow-[0_14px_34px_color-mix(in_oklab,_var(--color-info)_19%,_transparent)]"
   end
 
   defp container_class(_glass) do
-    "bg-white/10 text-white ring-white/15 hover:bg-white/15 hover:ring-white/25 shadow-md"
+    "bg-base-100/10 text-base-content ring-line/15 hover:bg-base-100/15 hover:ring-line/25 shadow-md"
   end
 
-  defp title_class(:light), do: "text-gray-800"
-  defp title_class(:home), do: "text-white group-hover:text-cyan-100 transition-colors"
-  defp title_class(_glass), do: "text-white"
+  defp title_class(:light), do: "text-base-content"
+  defp title_class(:home), do: "text-base-content group-hover:text-info transition-colors"
+  defp title_class(_glass), do: "text-base-content"
 
-  defp author_class(:light), do: "bg-gray-100 text-gray-700 ring-gray-200"
-  defp author_class(:home), do: "bg-cyan-400/20 text-cyan-100 ring-cyan-200/40"
-  defp author_class(_glass), do: "bg-white/15 text-white ring-white/20"
+  defp author_class(:light), do: "bg-base-300 text-base-content ring-line"
+  defp author_class(:home), do: "bg-info/5 text-info ring-info/40"
+  defp author_class(_glass), do: "bg-base-100/15 text-base-content ring-line/20"
 
   defp badge_class(:light, :seedling) do
-    "bg-gradient-to-r from-emerald-50 to-teal-50 text-emerald-700 ring-emerald-600/20"
+    "bg-gradient-to-r from-success/12 to-primary/12 text-success ring-success/20"
   end
 
   defp badge_class(:light, :deep_dive) do
-    "bg-gradient-to-r from-blue-50 to-indigo-50 text-blue-700 ring-blue-700/10"
+    "bg-gradient-to-r from-info/12 to-accent/12 text-info ring-info/10"
   end
 
   defp badge_class(:home, :seedling) do
-    "bg-emerald-300/20 text-emerald-100 ring-emerald-200/40"
+    "bg-success/4 text-success ring-success/40"
   end
 
   defp badge_class(:home, :deep_dive) do
-    "bg-cyan-300/20 text-cyan-100 ring-cyan-200/40"
+    "bg-info/4 text-info ring-info/40"
   end
 
   defp badge_class(_glass, :seedling) do
-    "bg-emerald-500/15 text-emerald-100 ring-emerald-300/30"
+    "bg-success/15 text-success ring-success/30"
   end
 
   defp badge_class(_glass, :deep_dive) do
-    "bg-blue-500/15 text-blue-100 ring-blue-300/30"
+    "bg-info/15 text-info ring-info/30"
   end
 
-  defp footer_border_class(:light), do: "border-t border-gray-50"
-  defp footer_border_class(:home), do: "border-t border-white/15"
-  defp footer_border_class(_glass), do: "border-t border-white/10"
+  defp footer_border_class(:light), do: "border-t border-line"
+  defp footer_border_class(:home), do: "border-t border-line/15"
+  defp footer_border_class(_glass), do: "border-t border-line/10"
 
   defp generating_class(:light) do
-    "bg-gray-100 text-gray-500 ring-gray-500/10"
+    "bg-base-300 text-muted-content ring-strong-line/10"
   end
 
   defp generating_class(:home) do
-    "bg-black/25 text-white/80 ring-white/20"
+    "bg-neutral/25 text-base-content/80 ring-line/20"
   end
 
   defp generating_class(_glass) do
-    "bg-white/10 text-white/80 ring-white/15"
+    "bg-base-100/10 text-base-content/80 ring-line/15"
   end
 
   defp generate_button_class(:light) do
-    "bg-gradient-to-r from-violet-100 to-fuchsia-100 text-violet-700 ring-violet-700/10 hover:from-violet-200 hover:to-fuchsia-200"
+    "bg-gradient-to-r from-accent/12 to-accent/12 text-accent ring-accent/10 hover:from-accent/19 hover:to-accent/19"
   end
 
   defp generate_button_class(:home) do
-    "bg-cyan-400/20 text-cyan-100 ring-cyan-200/40 hover:bg-cyan-400/30"
+    "bg-info/5 text-info ring-info/40 hover:bg-info/8"
   end
 
   defp generate_button_class(_glass) do
-    "bg-white/10 text-white ring-white/15 hover:bg-white/15"
+    "bg-base-100/10 text-base-content ring-line/15 hover:bg-base-100/15"
   end
 
   defp author_text(author_name, author_label) do

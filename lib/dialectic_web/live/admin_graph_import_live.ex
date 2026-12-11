@@ -226,17 +226,17 @@ defmodule DialecticWeb.AdminGraphImportLive do
       <div class="mb-8">
         <.link
           navigate={~p"/admin/curated"}
-          class="text-sm font-semibold text-indigo-600 hover:text-indigo-500"
+          class="text-sm font-semibold text-accent hover:text-accent"
         >
           <.icon name="hero-arrow-left" class="h-4 w-4 inline" /> Back to admin
         </.link>
-        <h1 class="mt-4 text-2xl font-bold text-gray-900">Import Graph from JSON</h1>
-        <p class="mt-2 text-sm text-gray-500">
+        <h1 class="mt-4 text-2xl font-bold text-base-content">Import Graph from JSON</h1>
+        <p class="mt-2 text-sm text-muted-content">
           Upload a graph JSON file, preview its shape, then upsert it into the graphs table.
         </p>
       </div>
 
-      <div class="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+      <div class="rounded-xl border border-line bg-base-100 p-6 shadow-sm">
         <.form for={@form} id="graph-import-form" phx-change="validate" phx-submit="import">
           <div class="space-y-5">
             <div>
@@ -244,21 +244,21 @@ defmodule DialecticWeb.AdminGraphImportLive do
               <.live_file_input
                 upload={@uploads.graph_json}
                 id="graph-json-upload"
-                class="mt-2 block w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-700"
+                class="daisy-file-input mt-2 block w-full rounded-lg border border-line px-3 py-2 text-sm text-base-content"
               />
-              <p class="mt-1 text-xs text-gray-500">
+              <p class="mt-1 text-xs text-muted-content">
                 Accepts raw graph JSON or artifact JSON with metadata and graph keys. Max 10MB.
               </p>
 
               <%= for entry <- @uploads.graph_json.entries do %>
-                <div class="mt-2 text-sm text-gray-600">
+                <div class="mt-2 text-sm text-muted-content">
                   <span>{entry.client_name}</span>
                   <span class="ml-2">{entry.progress}%</span>
                 </div>
               <% end %>
 
               <%= for {_ref, message} <- @uploads.graph_json.errors do %>
-                <p class="mt-1 text-sm text-red-600">{inspect(message)}</p>
+                <p class="mt-1 text-sm text-error">{inspect(message)}</p>
               <% end %>
             </div>
 
@@ -304,13 +304,13 @@ defmodule DialecticWeb.AdminGraphImportLive do
               <button
                 type="button"
                 phx-click="preview"
-                class="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                class="daisy-btn daisy-btn-outline h-auto inline-flex items-center gap-2 rounded-lg border border-line px-4 py-2 text-sm font-semibold text-base-content hover:bg-base-200"
               >
                 <.icon name="hero-eye" class="h-4 w-4" /> Preview
               </button>
               <button
                 type="submit"
-                class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500"
+                class="daisy-btn daisy-btn-accent h-auto inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold"
               >
                 <.icon name="hero-arrow-up-tray" class="h-4 w-4" /> Import / Update Graph
               </button>
@@ -320,41 +320,41 @@ defmodule DialecticWeb.AdminGraphImportLive do
       </div>
 
       <%= if @preview do %>
-        <div class="mt-8 rounded-xl border border-green-200 bg-green-50 p-6">
-          <h2 class="text-lg font-semibold text-green-950">Preview</h2>
+        <div class="mt-8 rounded-xl border border-primary/35 bg-primary/12 p-6">
+          <h2 class="text-lg font-semibold text-primary">Preview</h2>
           <dl class="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
-              <dt class="text-xs text-green-700">Nodes</dt>
+              <dt class="text-xs text-primary">Nodes</dt>
               <dd class="font-semibold">{@preview.nodes}</dd>
             </div>
             <div>
-              <dt class="text-xs text-green-700">Edges</dt>
+              <dt class="text-xs text-primary">Edges</dt>
               <dd class="font-semibold">{@preview.edges}</dd>
             </div>
             <div>
-              <dt class="text-xs text-green-700">Idea nodes</dt>
+              <dt class="text-xs text-primary">Idea nodes</dt>
               <dd class="font-semibold">{@preview.idea_nodes}</dd>
             </div>
             <div>
-              <dt class="text-xs text-green-700">Group nodes</dt>
+              <dt class="text-xs text-primary">Group nodes</dt>
               <dd class="font-semibold">{@preview.compound_nodes}</dd>
             </div>
             <div>
-              <dt class="text-xs text-green-700">Title</dt>
+              <dt class="text-xs text-primary">Title</dt>
               <dd class="font-semibold">{@preview.title}</dd>
             </div>
             <div>
-              <dt class="text-xs text-green-700">Slug</dt>
+              <dt class="text-xs text-primary">Slug</dt>
               <dd class="font-semibold">{@preview.slug}</dd>
             </div>
           </dl>
 
-          <h3 class="mt-5 text-sm font-semibold text-green-950">Sample nodes</h3>
+          <h3 class="mt-5 text-sm font-semibold text-primary">Sample nodes</h3>
           <div class="mt-2 space-y-2">
             <%= for node <- @preview.sample_nodes do %>
-              <div class="rounded-lg bg-white p-3 text-sm shadow-sm">
-                <p class="font-semibold text-gray-900">{node["id"]} · {node["class"]}</p>
-                <p class="mt-1 line-clamp-2 text-gray-600">{node["content"]}</p>
+              <div class="rounded-lg bg-base-100 p-3 text-sm shadow-sm">
+                <p class="font-semibold text-base-content">{node["id"]} · {node["class"]}</p>
+                <p class="mt-1 line-clamp-2 text-muted-content">{node["content"]}</p>
               </div>
             <% end %>
           </div>
@@ -362,14 +362,14 @@ defmodule DialecticWeb.AdminGraphImportLive do
       <% end %>
 
       <%= if @imported_graph do %>
-        <div class="mt-8 rounded-xl border border-indigo-200 bg-indigo-50 p-6">
-          <h2 class="text-lg font-semibold text-indigo-950">Imported</h2>
-          <p class="mt-2 text-sm text-indigo-900">
+        <div class="mt-8 rounded-xl border border-accent/35 bg-accent/12 p-6">
+          <h2 class="text-lg font-semibold text-accent">Imported</h2>
+          <p class="mt-2 text-sm text-accent">
             {@imported_graph.title} is now saved with {@preview.nodes} nodes and {@preview.edges} edges.
           </p>
           <.link
             navigate={graph_path(@imported_graph)}
-            class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-indigo-700 hover:text-indigo-600"
+            class="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-accent hover:text-accent"
           >
             Open graph <.icon name="hero-arrow-right" class="h-4 w-4" />
           </.link>

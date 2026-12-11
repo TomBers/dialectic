@@ -6,19 +6,28 @@ defmodule DialecticWeb.ErrorHTML do
   """
   use DialecticWeb, :html
 
-  # If you want to customize your error pages,
-  # uncomment the embed_templates/1 call below
-  # and add pages to the error directory:
-  #
-  #   * lib/dialectic_web/controllers/error_html/404.html.heex
-  #   * lib/dialectic_web/controllers/error_html/500.html.heex
-  #
-  # embed_templates "error_html/*"
-
-  # The default is to render a plain text page based on
-  # the template name. For example, "404.html" becomes
-  # "Not Found".
   def render(template, _assigns) do
-    Phoenix.Controller.status_message_from_template(template)
+    assigns = %{message: Phoenix.Controller.status_message_from_template(template)}
+
+    ~H"""
+    <!DOCTYPE html>
+    <html lang="en" data-theme="dim">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="color-scheme" content="dark" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{@message}</title>
+        <link rel="stylesheet" href={~p"/assets/app.css"} />
+      </head>
+      <body class="bg-base-200 text-base-content">
+        <main id="error-page" class="mx-auto max-w-xl px-6 py-16">
+          <h1 class="text-3xl font-semibold">{@message}</h1>
+          <a id="error-home-link" href={~p"/"} class="daisy-btn daisy-btn-primary mt-6">
+            Back to RationalGrid
+          </a>
+        </main>
+      </body>
+    </html>
+    """
   end
 end

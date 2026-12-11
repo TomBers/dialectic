@@ -1,13 +1,13 @@
-<div class="min-h-screen bg-[#f4f1e9] text-slate-950">
-  <section id="guide-hero" class="border-b border-stone-300 bg-white">
+<div class="min-h-screen bg-base-300 text-base-content">
+  <section id="guide-hero" class="border-b border-line bg-base-100">
     <div class="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-20">
-      <p class="border-l-2 border-teal-700 pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-teal-800">
+      <p class="border-l-2 border-primary pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
         How RationalGrid works
       </p>
       <h1 class="mt-5 max-w-4xl font-serif text-5xl font-semibold leading-[1.02] tracking-tight sm:text-7xl">
         Get to know your AI workshop.
       </h1>
-      <p class="mt-5 max-w-2xl text-lg leading-8 text-slate-600">
+      <p class="mt-5 max-w-2xl text-lg leading-8 text-muted-content">
         Use tools to question, explain, and challenge ideas. Work in connected grids,
         organise them in My Learning, and build on them with others.
       </p>
@@ -15,13 +15,13 @@
         <a
           id="guide-start-grid-link"
           href={start_grid_path(@current_user)}
-          class="inline-flex items-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+          class="daisy-btn daisy-btn-primary min-h-11 px-5"
         >
           Create a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
         </a>
         <a
           href="#guide-flow"
-          class="inline-flex items-center gap-2 border-b border-slate-500 px-1 py-2 text-sm font-semibold text-slate-900 transition hover:border-teal-700 hover:text-teal-800"
+          class="inline-flex items-center gap-2 border-b border-strong-line px-1 py-2 text-sm font-semibold text-base-content transition hover:border-primary hover:text-primary"
         >
           Follow the flow <.icon name="hero-arrow-down" class="h-4 w-4" />
         </a>
@@ -32,23 +32,23 @@
   <main class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
     <section
       id="guide-flow"
-      class="relative isolate overflow-hidden border border-slate-700 bg-slate-950 px-5 py-7 text-white shadow-[0_24px_60px_-42px_rgba(15,23,42,0.9)] sm:px-8 sm:py-9"
+      class="relative isolate overflow-hidden border border-line bg-neutral px-5 py-7 text-base-content shadow-[0_24px_60px_-42px_color-mix(in_oklab,_var(--color-info)_29%,_transparent)] sm:px-8 sm:py-9"
       aria-labelledby="guide-flow-heading"
     >
       <div
         aria-hidden="true"
-        class="absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-indigo-500/15 blur-3xl"
+        class="absolute -right-24 -top-28 -z-10 h-72 w-72 rounded-full bg-accent/15 blur-3xl"
       >
       </div>
       <div
         aria-hidden="true"
-        class="absolute -bottom-28 -left-20 -z-10 h-64 w-64 rounded-full bg-teal-400/10 blur-3xl"
+        class="absolute -bottom-28 -left-20 -z-10 h-64 w-64 rounded-full bg-primary/4 blur-3xl"
       >
       </div>
 
       <div class="grid gap-5 lg:grid-cols-[minmax(0,0.85fr)_minmax(18rem,1.15fr)] lg:items-end">
         <div>
-          <p class="border-l-2 border-teal-300 pl-3 text-xs font-semibold uppercase tracking-[0.18em] text-teal-200">
+          <p class="border-l-2 border-primary/35 pl-3 text-xs font-semibold uppercase tracking-[0.18em] text-primary">
             The core loop
           </p>
           <h2
@@ -58,23 +58,23 @@
             What happens inside a grid?
           </h2>
         </div>
-        <p class="max-w-xl leading-7 text-slate-300 lg:justify-self-end">
+        <p class="max-w-xl leading-7 text-muted-content lg:justify-self-end">
           Start with your own question or build on a community grid. Follow the ideas that interest you and return as your understanding develops.
         </p>
       </div>
 
-      <ol class="mt-8 grid overflow-hidden border border-white/15 bg-white/10 sm:grid-cols-2 lg:grid-cols-6">
+      <ol class="mt-8 grid overflow-hidden border border-line/15 bg-base-100/10 sm:grid-cols-2 lg:grid-cols-6">
         <%= for {number, slug, title, copy, tone} <- [
-          {"1", "ask", "Ask", "Name the question or topic.", "border-sky-300/40 bg-sky-300/10 text-sky-200"},
-          {"2", "read", "Read", "See the answer and what led to it.", "border-cyan-300/40 bg-cyan-300/10 text-cyan-200"},
-          {"3", "branch", "Branch", "Ask AI or add your own idea.", "border-violet-300/40 bg-violet-300/10 text-violet-200"},
-          {"4", "examine", "Examine", "Check the idea from more than one side.", "border-rose-300/40 bg-rose-300/10 text-rose-200"},
-          {"5", "keep", "Keep", "Save ideas and highlight passages.", "border-amber-300/40 bg-amber-300/10 text-amber-200"},
-          {"6", "share", "Share", "Edit together or publish.", "border-emerald-300/40 bg-emerald-300/10 text-emerald-200"}
+          {"1", "ask", "Ask", "Name the question or topic.", "border-info/40 bg-info/4 text-info"},
+          {"2", "read", "Read", "See the answer and what led to it.", "border-info/40 bg-info/4 text-info"},
+          {"3", "branch", "Branch", "Ask AI or add your own idea.", "border-accent/40 bg-accent/4 text-accent"},
+          {"4", "examine", "Examine", "Check the idea from more than one side.", "border-error/40 bg-error/4 text-error"},
+          {"5", "keep", "Keep", "Save ideas and highlight passages.", "border-warning/40 bg-warning/4 text-warning"},
+          {"6", "share", "Share", "Edit together or publish.", "border-success/40 bg-success/4 text-success"}
         ] do %>
           <li
             id={"guide-flow-step-#{slug}"}
-            class="relative min-h-36 border-b border-white/10 bg-slate-950/70 p-4 last:border-b-0 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0"
+            class="relative min-h-36 border-b border-line/10 bg-neutral/70 p-4 last:border-b-0 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0"
           >
             <div class="flex items-center gap-3">
               <span class={[
@@ -86,11 +86,11 @@
               <span
                 :if={number != "6"}
                 aria-hidden="true"
-                class="hidden h-px flex-1 bg-gradient-to-r from-white/30 to-white/5 lg:block"
+                class="hidden h-px flex-1 bg-gradient-to-r from-base-100/30 to-base-100/5 lg:block"
               ></span>
             </div>
-            <h3 class="mt-5 text-base font-semibold text-white">{title}</h3>
-            <p class="mt-1 text-sm leading-5 text-slate-400">{copy}</p>
+            <h3 class="mt-5 text-base font-semibold text-base-content">{title}</h3>
+            <p class="mt-1 text-sm leading-5 text-muted-content">{copy}</p>
           </li>
         <% end %>
       </ol>
@@ -98,11 +98,11 @@
 
     <section class="mt-12" aria-labelledby="guide-ask-heading">
       <div class="max-w-3xl">
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">Step 1 · Ask</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary">Step 1 · Ask</p>
         <h2 id="guide-ask-heading" class="mt-2 font-serif text-4xl font-semibold tracking-tight">
           What would you like to explore?
         </h2>
-        <p class="mt-3 leading-7 text-slate-600">
+        <p class="mt-3 leading-7 text-muted-content">
           Create a free account, open My Learning and choose <strong>Create a grid</strong>. Start with your own question or one of the examples below. You can also explore community grids and build on an idea someone else has started.
         </p>
       </div>
@@ -117,48 +117,48 @@
         ] do %>
           <a
             href={~p"/my/learning?#{%{new: true, initial_prompt: prompt}}"}
-            class="group border border-stone-300 border-l-4 border-l-teal-700 bg-white p-5 shadow-sm transition hover:border-slate-500"
+            class="group border border-line border-l-4 border-l-primary bg-base-100 p-5 shadow-sm transition hover:border-strong-line"
           >
-            <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">{category}</p>
-            <p class="mt-2 text-sm font-semibold leading-6 text-slate-950 group-hover:text-teal-800">
+            <p class="text-xs font-semibold uppercase tracking-wide text-primary">{category}</p>
+            <p class="mt-2 text-sm font-semibold leading-6 text-base-content group-hover:text-primary">
               {label}
             </p>
-            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 group-hover:text-teal-700">
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-content group-hover:text-primary">
               <.icon name="hero-arrow-right" class="h-3.5 w-3.5" /> Open this question
             </span>
           </a>
         <% end %>
       </div>
-      <p id="guide-new-grid-privacy" class="mt-4 text-xs leading-5 text-slate-600">
+      <p id="guide-new-grid-privacy" class="mt-4 text-xs leading-5 text-muted-content">
         Grids created in My Learning start private. Visibility is a separate choice: use
         <strong>Share</strong>
         when you are ready to invite people or make a grid public. Anyone with access can read without an account; contributing requires signing in and an unlocked grid.
       </p>
-      <div class="mt-5 border border-stone-300 bg-white p-5 sm:flex sm:items-center sm:justify-between sm:gap-5">
+      <div class="mt-5 border border-line bg-base-100 p-5 sm:flex sm:items-center sm:justify-between sm:gap-5">
         <div>
-          <p class="text-sm font-semibold text-teal-950">Have your own question?</p>
-          <p class="mt-1 text-sm text-teal-900">
+          <p class="text-sm font-semibold text-primary">Have your own question?</p>
+          <p class="mt-1 text-sm text-primary">
             Start with it now.
           </p>
         </div>
         <a
           id="guide-own-question-link"
           href={start_grid_path(@current_user)}
-          class="mt-4 inline-flex shrink-0 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800 sm:mt-0"
+          class="daisy-btn daisy-btn-neutral h-auto mt-4 inline-flex shrink-0 items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition sm:mt-0"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Ask your own question
         </a>
       </div>
       <div
         id="guide-explanation-level"
-        class="mt-3 flex gap-3 border border-stone-300 bg-[#f8f6f0] p-5"
+        class="mt-3 flex gap-3 border border-line bg-base-200 p-5"
       >
-        <.icon name="hero-adjustments-horizontal" class="mt-0.5 h-5 w-5 shrink-0 text-indigo-700" />
+        <.icon name="hero-adjustments-horizontal" class="mt-0.5 h-5 w-5 shrink-0 text-accent" />
         <div>
-          <h3 class="text-sm font-semibold text-slate-950">
+          <h3 class="text-sm font-semibold text-base-content">
             Adjust the next AI answer if needed
           </h3>
-          <p class="mt-1 text-sm leading-6 text-slate-600">
+          <p class="mt-1 text-sm leading-6 text-muted-content">
             Choose <strong>Simple</strong>, <strong>Expanded</strong>, or
             <strong>In-depth</strong>
             when creating a grid. Later, select the level beside <strong>Ask AI</strong>
@@ -172,43 +172,43 @@
       class="mt-12 grid gap-6 lg:grid-cols-[1.1fr,0.9fr] lg:items-center"
       aria-labelledby="guide-response-heading"
     >
-      <figure class="order-2 overflow-hidden border border-slate-300 bg-slate-950 p-3 shadow-sm lg:order-1">
+      <figure class="order-2 overflow-hidden border border-line bg-neutral p-3 shadow-sm lg:order-1">
         <img
           src="/images/guide/grid-workspace.webp"
           alt="RationalGrid workspace showing a connected response map"
           class="w-full"
           loading="lazy"
         />
-        <figcaption class="px-2 pt-3 text-xs text-slate-300">
+        <figcaption class="px-2 pt-3 text-xs text-muted-content">
           An answer becomes a set of connected ideas you can read and revisit.
         </figcaption>
       </figure>
       <div class="order-1 lg:order-2">
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">Step 2 · Read</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary">Step 2 · Read</p>
         <h2
           id="guide-response-heading"
           class="mt-2 font-serif text-4xl font-semibold tracking-tight"
         >
           Read each answer beside what led to it.
         </h2>
-        <p class="mt-3 leading-7 text-slate-600">
+        <p class="mt-3 leading-7 text-muted-content">
           Choose an idea to read it, follow its links, or open a new branch from that point.
         </p>
-        <ul class="mt-5 space-y-3 text-sm leading-6 text-slate-700">
+        <ul class="mt-5 space-y-3 text-sm leading-6 text-base-content">
           <li class="flex gap-3">
-            <.icon name="hero-cursor-arrow-rays" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+            <.icon name="hero-cursor-arrow-rays" class="mt-1 h-4 w-4 shrink-0 text-primary" />
             <span>
               <strong>Select an idea</strong> to read it.
             </span>
           </li>
           <li class="flex gap-3">
-            <.icon name="hero-document-text" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+            <.icon name="hero-document-text" class="mt-1 h-4 w-4 shrink-0 text-primary" />
             <span>
               <strong>Check what came before</strong> before opening a new branch.
             </span>
           </li>
           <li class="flex gap-3">
-            <.icon name="hero-magnifying-glass" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+            <.icon name="hero-magnifying-glass" class="mt-1 h-4 w-4 shrink-0 text-primary" />
             <span>
               <strong>Switch between Read and Grid</strong>
               using the top bar. Read follows a conversation with an outline beside it; Grid shows how the ideas connect. On mobile, use
@@ -217,19 +217,19 @@
             </span>
           </li>
           <li id="guide-translate-node" class="flex gap-3">
-            <.icon name="hero-language" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+            <.icon name="hero-language" class="mt-1 h-4 w-4 shrink-0 text-primary" />
             <span>
               <strong>Translate the current idea</strong> under More → Translate this idea.
             </span>
           </li>
           <li id="guide-search-grid" class="flex gap-3">
-            <.icon name="hero-magnifying-glass" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+            <.icon name="hero-magnifying-glass" class="mt-1 h-4 w-4 shrink-0 text-primary" />
             <span>
               <strong>Search the whole grid</strong> from the top bar or press <kbd>⌘K</kbd>.
             </span>
           </li>
           <li id="guide-follow-thread" class="flex gap-3">
-            <.icon name="hero-folder" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+            <.icon name="hero-folder" class="mt-1 h-4 w-4 shrink-0 text-primary" />
             <span>
               <strong>Follow one thread</strong>
               from the outline in Read, or select a connected idea in Grid to explore another branch.
@@ -241,14 +241,14 @@
 
     <section class="mt-12" aria-labelledby="guide-branch-heading">
       <div class="max-w-3xl">
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">Step 3 · Branch</p>
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary">Step 3 · Branch</p>
         <h2
           id="guide-branch-heading"
           class="mt-2 font-serif text-4xl font-semibold tracking-tight"
         >
           Choose how to go deeper.
         </h2>
-        <p class="mt-3 leading-7 text-slate-600">
+        <p class="mt-3 leading-7 text-muted-content">
           Sign in and start from the idea you are reading. Write a question or thought in the response form, then choose
           <strong>Ask AI</strong>
           for an answer or <strong>Post thought</strong>
@@ -256,51 +256,51 @@
         </p>
       </div>
       <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <article class="border-t-4 border-sky-600 bg-white p-5 shadow-sm">
+        <article class="daisy-card border-t-4 border-info bg-base-100 p-5 shadow-sm">
           <div class="flex items-center gap-2">
-            <.icon name="hero-question-mark-circle" class="h-5 w-5 shrink-0 text-sky-600" />
+            <.icon name="hero-question-mark-circle" class="h-5 w-5 shrink-0 text-info" />
             <h3 class="text-base font-semibold">Ask AI</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Create an answer connected to the idea you selected.
           </p>
         </article>
-        <article class="border-t-4 border-teal-600 bg-white p-5 shadow-sm">
+        <article class="daisy-card border-t-4 border-primary bg-base-100 p-5 shadow-sm">
           <div class="flex items-center gap-2">
             <.icon
               name="hero-chat-bubble-bottom-center-text"
-              class="h-5 w-5 shrink-0 text-teal-600"
+              class="h-5 w-5 shrink-0 text-primary"
             />
             <h3 class="text-base font-semibold">Post thought</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Add your own point, concern, example, or question.
           </p>
         </article>
-        <article class="border-t-4 border-amber-600 bg-white p-5 shadow-sm">
+        <article class="daisy-card border-t-4 border-warning bg-base-100 p-5 shadow-sm">
           <div class="flex items-center gap-2">
-            <.icon name="hero-cursor-arrow-rays" class="h-5 w-5 shrink-0 text-amber-600" />
+            <.icon name="hero-cursor-arrow-rays" class="h-5 w-5 shrink-0 text-warning" />
             <h3 class="text-base font-semibold">Select a phrase</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Highlight text to ask about a particular phrase or save the passage.
           </p>
         </article>
-        <article class="border-t-4 border-indigo-600 bg-white p-5 shadow-sm">
+        <article class="daisy-card border-t-4 border-accent bg-base-100 p-5 shadow-sm">
           <div class="flex items-center gap-2">
-            <.icon name="hero-squares-plus" class="h-5 w-5 shrink-0 text-indigo-600" />
+            <.icon name="hero-squares-plus" class="h-5 w-5 shrink-0 text-accent" />
             <h3 class="text-base font-semibold">Find related ideas</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Explore nearby topics and new directions.
           </p>
         </article>
       </div>
-      <div id="guide-learning-plan" class="mt-5 border border-stone-300 bg-white p-5">
+      <div id="guide-learning-plan" class="mt-5 border border-line bg-base-100 p-5">
         <h3 class="flex items-center gap-2 text-base font-semibold">
-          <.icon name="hero-academic-cap" class="h-5 w-5 text-teal-800" /> Guide my thinking
+          <.icon name="hero-academic-cap" class="h-5 w-5 text-primary" /> Guide my thinking
         </h3>
-        <p class="mt-2 text-sm leading-6 text-slate-600">
+        <p class="mt-2 text-sm leading-6 text-muted-content">
           Want help deciding what to ask next? Select
           <.tool_link tool="learning_plan">Add a learning plan</.tool_link>
           before asking AI. It suggests key questions to examine the idea and develop your understanding, much like a critical-thinking teacher. Suggested follow-up questions appear as buttons in both Read and Grid.
@@ -310,11 +310,11 @@
 
     <section
       id="guide-critical-thinking-tools"
-      class="mt-12 scroll-mt-20 border border-slate-700 bg-slate-950 p-6 text-white shadow-sm sm:p-8"
+      class="mt-12 scroll-mt-20 border border-line bg-neutral p-6 text-base-content shadow-sm sm:p-8"
       aria-labelledby="guide-examine-heading"
     >
       <div class="max-w-3xl">
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-300">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary">
           Step 4 · Examine
         </p>
         <h2
@@ -323,24 +323,24 @@
         >
           Use the <.tool_link>critical-thinking tools</.tool_link>.
         </h2>
-        <p class="mt-3 leading-7 text-slate-300">
+        <p class="mt-3 leading-7 text-muted-content">
           Below the response form, select <strong>Show thinking tools</strong>. The tools expand inline: choose a way to examine the idea or a selected passage. Start with your own question whenever you already know what you want to ask.
         </p>
       </div>
 
       <div
         id="guide-critical-thinking-collaboration"
-        class="mt-6 grid gap-5 border border-teal-300/30 bg-teal-300/[0.08] p-5 sm:p-6 lg:grid-cols-[minmax(15rem,0.7fr)_minmax(0,1.3fr)] lg:items-center"
+        class="mt-6 grid gap-5 border border-primary/30 bg-primary/8 p-5 sm:p-6 lg:grid-cols-[minmax(15rem,0.7fr)_minmax(0,1.3fr)] lg:items-center"
       >
         <div>
-          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-teal-300">
+          <p class="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
             Built for critical thinking
           </p>
-          <h3 class="mt-2 font-serif text-2xl font-semibold text-white sm:text-3xl">
+          <h3 class="mt-2 font-serif text-2xl font-semibold text-base-content sm:text-3xl">
             More than a list of AI prompts.
           </h3>
         </div>
-        <div class="space-y-3 text-sm leading-6 text-slate-300">
+        <div class="space-y-3 text-sm leading-6 text-muted-content">
           <p>
             RationalGrid’s Examine tools were developed as a practical critical-thinking framework in collaboration with Philosophy for All and philosopher and educator Peter Worley.
           </p>
@@ -362,42 +362,42 @@
           {"blind_spots", "hero-eye-slash", "Blind spots", "What are we missing?", "Find facts or limits that were missed."},
           {"what_if", "hero-question-mark-circle", "What if", "What could change?", "Try the idea in a different situation."}
         ] do %>
-          <article class="border-l-2 border-teal-300 bg-white/[0.06] p-4">
+          <article class="daisy-card border-l-2 border-primary/35 bg-base-content/6 p-4">
             <div class="flex items-center gap-2">
-              <.icon name={icon} class="h-5 w-5 shrink-0 text-teal-300" />
+              <.icon name={icon} class="h-5 w-5 shrink-0 text-primary" />
               <h3 class="text-sm font-semibold"><.tool_link tool={key}>{title}</.tool_link></h3>
             </div>
-            <p class="mt-0.5 text-xs font-medium text-teal-200">{question}</p>
-            <p class="mt-1 text-xs leading-5 text-slate-300">{copy}</p>
+            <p class="mt-0.5 text-xs font-medium text-primary">{question}</p>
+            <p class="mt-1 text-xs leading-5 text-muted-content">{copy}</p>
           </article>
         <% end %>
       </div>
 
       <p
         id="guide-evidence-grounding"
-        class="mt-5 border-l-2 border-sky-300 pl-4 text-sm leading-6 text-slate-300"
+        class="mt-5 border-l-2 border-info/35 pl-4 text-sm leading-6 text-muted-content"
       >
         Match the source to the claim. Look for primary material and original research for direct findings, and strong reviews or consensus reports for the wider picture. RationalGrid asks AI to keep documented fact, interpretation, and speculation separate, but important claims still need checking.
       </p>
 
       <p
         id="guide-echo-chambers"
-        class="mt-5 border-l-2 border-amber-300 pl-4 text-sm leading-6 text-slate-300"
+        class="mt-5 border-l-2 border-warning/35 pl-4 text-sm leading-6 text-muted-content"
       >
         No source is neutral or complete. Make room for dissenting voices and other interpretations, then compare their evidence. Being overlooked does not automatically make a view correct.
       </p>
 
       <div
         id="guide-create-synthesis"
-        class="mt-6 grid gap-4 border-t border-slate-700 pt-6 sm:grid-cols-[2.5rem_minmax(0,1fr)]"
+        class="mt-6 grid gap-4 border-t border-line pt-6 sm:grid-cols-[2.5rem_minmax(0,1fr)]"
       >
-        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-violet-400/15 text-violet-200 ring-1 ring-violet-300/30">
+        <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-accent/4 text-accent ring-1 ring-accent/30">
           <.icon name="hero-arrows-pointing-in" class="h-5 w-5" />
         </span>
         <div>
           <h3 class="font-serif text-xl font-semibold">Bring two ideas together.</h3>
-          <p class="mt-1 max-w-3xl text-sm leading-6 text-slate-300">
-            Choose <.tool_link tool="synthesis" class="text-white">Synthesis</.tool_link>
+          <p class="mt-1 max-w-3xl text-sm leading-6 text-muted-content">
+            Choose <.tool_link tool="synthesis" class="text-base-content">Synthesis</.tool_link>
             from the thinking tools, then select a second idea. RationalGrid creates a synthesis while keeping both original paths attached.
           </p>
         </div>
@@ -410,59 +410,59 @@
       aria-labelledby="guide-keep-heading"
     >
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary">
           Step 5 · Keep
         </p>
         <h2 id="guide-keep-heading" class="mt-2 font-serif text-4xl font-semibold tracking-tight">
           Build a trail back to useful ideas.
         </h2>
-        <p class="mt-3 leading-7 text-slate-600">
+        <p class="mt-3 leading-7 text-muted-content">
           Save whole ideas or exact passages as you read. My Learning keeps them together so you can return to the original text, test what you remember and continue exploring.
         </p>
         <div class="mt-5 grid gap-3">
-          <div id="guide-bookmark-nodes" class="border-t-2 border-amber-600 bg-white p-4">
+          <div id="guide-bookmark-nodes" class="border-t-2 border-warning bg-base-100 p-4">
             <div class="flex items-center gap-2">
-              <.icon name="hero-bookmark" class="h-5 w-5 shrink-0 text-amber-600" />
+              <.icon name="hero-bookmark" class="h-5 w-5 shrink-0 text-warning" />
               <h3 class="text-sm font-semibold">Save an idea for later</h3>
             </div>
-            <p class="mt-1 text-xs leading-5 text-slate-600">
+            <p class="mt-1 text-xs leading-5 text-muted-content">
               Select <strong>Save for later</strong>
               at the top of an answer. Find it again in <strong>My Learning → Bookmarks</strong>
               and jump back to its place in the grid.
             </p>
           </div>
-          <div id="guide-save-highlights" class="border-t-2 border-indigo-600 bg-white p-4">
+          <div id="guide-save-highlights" class="border-t-2 border-accent bg-base-100 p-4">
             <div class="flex items-center gap-2">
-              <.icon name="hero-bookmark-square" class="h-5 w-5 shrink-0 text-indigo-600" />
+              <.icon name="hero-bookmark-square" class="h-5 w-5 shrink-0 text-accent" />
               <h3 class="text-sm font-semibold">Highlight a passage</h3>
             </div>
-            <p class="mt-1 text-xs leading-5 text-slate-600">
+            <p class="mt-1 text-xs leading-5 text-muted-content">
               Select text and choose <strong>Highlight</strong>. Use <strong>Highlights</strong>
               at the top of the answer to expand its saved passages inline, or find them in <strong>My Learning → Highlights</strong>. This works the same way in Read and Grid.
             </p>
           </div>
-          <div id="guide-export-grid" class="border-t-2 border-sky-600 bg-white p-4">
+          <div id="guide-export-grid" class="border-t-2 border-info bg-base-100 p-4">
             <div class="flex items-center gap-2">
-              <.icon name="hero-arrow-down-tray" class="h-5 w-5 shrink-0 text-sky-700" />
+              <.icon name="hero-arrow-down-tray" class="h-5 w-5 shrink-0 text-info" />
               <h3 class="text-sm font-semibold">Export the grid</h3>
             </div>
-            <p class="mt-1 text-xs leading-5 text-slate-600">
+            <p class="mt-1 text-xs leading-5 text-muted-content">
               Under <strong>More → Download</strong>, export Markdown for your notes or JSON for other tools. Grid also offers an image download.
             </p>
           </div>
         </div>
-        <p id="guide-private-saves-note" class="mt-3 text-xs leading-5 text-slate-600">
+        <p id="guide-private-saves-note" class="mt-3 text-xs leading-5 text-muted-content">
           Bookmarks and highlights stay private. They do not appear on your public profile.
         </p>
       </div>
-      <figure class="overflow-hidden border border-slate-300 bg-slate-950 p-3 shadow-sm">
+      <figure class="overflow-hidden border border-line bg-neutral p-3 shadow-sm">
         <img
           src="/images/guide/grid-dense-example.webp"
           alt="A large RationalGrid map with many connected branches"
           class="w-full"
           loading="lazy"
         />
-        <figcaption class="px-2 pt-3 text-xs text-slate-300">
+        <figcaption class="px-2 pt-3 text-xs text-muted-content">
           The structure stays clear as the grid grows.
         </figcaption>
       </figure>
@@ -470,11 +470,11 @@
 
     <section
       id="guide-present-grid"
-      class="mt-12 grid gap-8 border border-slate-700 bg-slate-950 p-6 text-white sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(24rem,1.2fr)] lg:items-center"
+      class="mt-12 grid gap-8 border border-line bg-neutral p-6 text-base-content sm:p-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(24rem,1.2fr)] lg:items-center"
       aria-labelledby="guide-present-grid-heading"
     >
       <div>
-        <p class="text-xs font-semibold uppercase tracking-wide text-indigo-300">
+        <p class="text-xs font-semibold uppercase tracking-wide text-accent">
           From map to presentation
         </p>
         <h2
@@ -483,23 +483,23 @@
         >
           Guide people through what you found.
         </h2>
-        <p class="mt-3 max-w-xl leading-7 text-slate-300">
+        <p class="mt-3 max-w-xl leading-7 text-muted-content">
           A large grid can hold every branch. A presentation lets you choose the path your audience sees first.
         </p>
       </div>
 
-      <ol class="grid gap-px overflow-hidden border border-slate-700 bg-slate-700 sm:grid-cols-3">
+      <ol class="grid gap-px overflow-hidden border border-line bg-neutral sm:grid-cols-3">
         <%= for {number, title, copy} <- [
           {"01", "Choose", "On desktop, open Grid → More → Presentation, then select the ideas you want to show."},
           {"02", "Order", "Drag the selected nodes into a clear sequence."},
           {"03", "Share", "Present the path live or send its presentation link."}
         ] do %>
-          <li class="bg-slate-950 p-4">
+          <li class="bg-neutral p-4">
             <div class="flex items-center gap-2">
-              <p class="font-mono text-xs font-bold text-indigo-300">{number}</p>
-              <h3 class="text-sm font-semibold text-white">{title}</h3>
+              <p class="font-mono text-xs font-bold text-accent">{number}</p>
+              <h3 class="text-sm font-semibold text-base-content">{title}</h3>
             </div>
-            <p class="mt-1 text-xs leading-5 text-slate-300">{copy}</p>
+            <p class="mt-1 text-xs leading-5 text-muted-content">{copy}</p>
           </li>
         <% end %>
       </ol>
@@ -507,11 +507,11 @@
 
     <section
       id="guide-collaborate"
-      class="mt-12 border border-stone-300 bg-white p-6 shadow-sm sm:p-8"
+      class="mt-12 border border-line bg-base-100 p-6 shadow-sm sm:p-8"
       aria-labelledby="guide-collaborate-heading"
     >
       <div class="max-w-3xl">
-        <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">
+        <p class="text-xs font-semibold uppercase tracking-wide text-primary">
           Step 6 · Share
         </p>
         <h2
@@ -520,31 +520,31 @@
         >
           Work together live, then choose what becomes public.
         </h2>
-        <p class="mt-3 leading-7 text-slate-600">
+        <p class="mt-3 leading-7 text-muted-content">
           Select <strong>Share</strong>
           in the top bar to copy a link or share through your apps. People can read without an account; they need to sign in to contribute, and the grid must be unlocked.
         </p>
       </div>
 
-      <div class="mt-6 grid gap-px overflow-hidden border border-stone-300 bg-stone-300 lg:grid-cols-3">
-        <article id="guide-live-editing" class="bg-[#f8f6f0] p-5">
+      <div class="mt-6 grid gap-px overflow-hidden border border-line bg-strong-line lg:grid-cols-3">
+        <article id="guide-live-editing" class="bg-base-200 p-5">
           <div class="flex items-center gap-2">
-            <.icon name="hero-users" class="h-5 w-5 shrink-0 text-emerald-700" />
-            <h3 class="text-base font-semibold text-slate-950">
+            <.icon name="hero-users" class="h-5 w-5 shrink-0 text-success" />
+            <h3 class="text-base font-semibold text-base-content">
               Edit and talk together live
             </h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Invite people to ask questions and post thoughts in the same unlocked grid. See who is viewing and use chat to coordinate. The last 100 chat messages are saved only in this browser when browser storage is available; they do not follow you to another device. Post a thought when an idea should remain part of the grid.
           </p>
         </article>
 
-        <article id="guide-grid-visibility" class="bg-[#f8f6f0] p-5">
+        <article id="guide-grid-visibility" class="bg-base-200 p-5">
           <div class="flex items-center gap-2">
-            <.icon name="hero-lock-closed" class="h-5 w-5 shrink-0 text-sky-700" />
-            <h3 class="text-base font-semibold text-slate-950">Choose public or private</h3>
+            <.icon name="hero-lock-closed" class="h-5 w-5 shrink-0 text-info" />
+            <h3 class="text-base font-semibold text-base-content">Choose public or private</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             As the owner, open <strong>Share → Who can view and contribute</strong>
             to choose <strong>Public</strong>
             or <strong>Private</strong>
@@ -552,56 +552,56 @@
           </p>
         </article>
 
-        <article id="guide-public-profile" class="bg-[#f8f6f0] p-5">
+        <article id="guide-public-profile" class="bg-base-200 p-5">
           <div class="flex items-center gap-2">
-            <.icon name="hero-identification" class="h-5 w-5 shrink-0 text-indigo-700" />
-            <h3 class="text-base font-semibold text-slate-950">
+            <.icon name="hero-identification" class="h-5 w-5 shrink-0 text-accent" />
+            <h3 class="text-base font-semibold text-base-content">
               Publish through your profile
             </h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Your public profile shows your bio and public grids. Share it as a growing record of your work. Private grids and saved ideas remain visible only to you.
           </p>
         </article>
 
-        <article id="guide-contribution-history" class="bg-[#f8f6f0] p-5">
+        <article id="guide-contribution-history" class="bg-base-200 p-5">
           <div class="flex items-center gap-2">
-            <.icon name="hero-clipboard-document-list" class="h-5 w-5 shrink-0 text-emerald-700" />
-            <h3 class="text-base font-semibold text-slate-950">See who added what</h3>
+            <.icon name="hero-clipboard-document-list" class="h-5 w-5 shrink-0 text-success" />
+            <h3 class="text-base font-semibold text-base-content">See who added what</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Open <strong>Grid history</strong>
             from the top bar to see how the grid was built and who contributed each question, thought or change. It helps you retrace the reasoning and pick up work that has evolved over time.
           </p>
         </article>
 
-        <article id="guide-follow-updates" class="bg-[#f8f6f0] p-5">
+        <article id="guide-follow-updates" class="bg-base-200 p-5">
           <div class="flex items-center gap-2">
-            <.icon name="hero-bell" class="h-5 w-5 shrink-0 text-amber-700" />
-            <h3 class="text-base font-semibold text-slate-950">Follow future updates</h3>
+            <.icon name="hero-bell" class="h-5 w-5 shrink-0 text-warning" />
+            <h3 class="text-base font-semibold text-base-content">Follow future updates</h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Sign in and choose <strong>More → Follow this grid</strong>. New changes appear in <strong>Activity</strong>, available from the Account menu. Use the
             <strong>Following</strong>
             tab to manage the grids and people you follow.
           </p>
         </article>
 
-        <article id="guide-focused-sharing" class="bg-[#f8f6f0] p-5">
+        <article id="guide-focused-sharing" class="bg-base-200 p-5">
           <div class="flex items-center gap-2">
-            <.icon name="hero-cursor-arrow-rays" class="h-5 w-5 shrink-0 text-rose-700" />
-            <h3 class="text-base font-semibold text-slate-950">
+            <.icon name="hero-cursor-arrow-rays" class="h-5 w-5 shrink-0 text-error" />
+            <h3 class="text-base font-semibold text-base-content">
               Share or question exact text
             </h3>
           </div>
-          <p class="mt-2 text-sm leading-6 text-slate-600">
+          <p class="mt-2 text-sm leading-6 text-muted-content">
             Select a word or passage to save it with its own link. You can also ask about an unfamiliar word, book, or topic. The full passage stays attached to your question.
           </p>
         </article>
       </div>
 
-      <p id="guide-shared-paths" class="mt-5 flex gap-2 text-sm leading-6 text-slate-600">
-        <.icon name="hero-link" class="mt-1 h-4 w-4 shrink-0 text-teal-700" />
+      <p id="guide-shared-paths" class="mt-5 flex gap-2 text-sm leading-6 text-muted-content">
+        <.icon name="hero-link" class="mt-1 h-4 w-4 shrink-0 text-primary" />
         <span>
           In <strong>Share → Choose where the link starts</strong>, link to the current answer and choose
           <strong>Read</strong>
@@ -610,26 +610,26 @@
       </p>
     </section>
 
-    <section class="mt-12 border border-stone-300 border-l-4 border-l-teal-700 bg-white p-6 sm:p-8">
-      <p class="text-xs font-semibold uppercase tracking-wide text-teal-700">
+    <section class="mt-12 border border-line border-l-4 border-l-primary bg-base-100 p-6 sm:p-8">
+      <p class="text-xs font-semibold uppercase tracking-wide text-primary">
         Start now
       </p>
       <h2 class="mt-2 font-serif text-4xl font-semibold tracking-tight">
         Ask one question. Follow the next useful branch.
       </h2>
-      <p class="mt-3 max-w-2xl leading-7 text-slate-700">
+      <p class="mt-3 max-w-2xl leading-7 text-base-content">
         Learn the other tools as you go.
       </p>
       <div class="mt-5 flex flex-wrap gap-3">
         <a
           href={start_grid_path(@current_user)}
-          class="inline-flex items-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+          class="daisy-btn daisy-btn-primary min-h-11 px-5"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Create a grid
         </a>
         <a
           href="/about"
-          class="inline-flex items-center gap-2 rounded-md border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-teal-800 transition hover:border-teal-700"
+          class="inline-flex items-center gap-2 rounded-md border border-line bg-base-100 px-5 py-3 text-sm font-semibold text-primary transition hover:border-primary"
         >
           <.icon name="hero-information-circle" class="h-4 w-4" /> About RationalGrid
         </a>

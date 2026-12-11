@@ -115,14 +115,14 @@ defmodule DialecticWeb.NodeComp do
       <section id="guided-plan-actions">
         <div class="flex items-end justify-between gap-4">
           <div>
-            <h3 class="font-serif text-lg font-semibold leading-6 text-slate-950">
+            <h3 class="font-serif text-lg font-semibold leading-6 text-base-content">
               Best next actions
             </h3>
-            <p class="mt-0.5 text-xs leading-5 text-slate-500">
+            <p class="mt-0.5 text-xs leading-5 text-muted-content">
               Choose one to continue immediately.
             </p>
           </div>
-          <span class="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 sm:block">
+          <span class="hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-content sm:block">
             One action
           </span>
         </div>
@@ -140,12 +140,13 @@ defmodule DialecticWeb.NodeComp do
               aria-disabled={to_string(action_disabled)}
               aria-describedby={"guided-plan-action-tooltip-#{index}"}
               class={[
-                "group flex w-full flex-col rounded-2xl border p-4 text-left shadow-sm transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2",
-                action_disabled && "cursor-not-allowed border-slate-200 bg-slate-100/80",
+                "daisy-btn daisy-btn-ghost h-auto whitespace-normal",
+                "group flex w-full flex-col rounded-2xl border p-4 text-left shadow-sm transition duration-200 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+                action_disabled && "cursor-not-allowed border-line bg-base-300/80",
                 !action_disabled && recommendation.recommended &&
-                  "border-indigo-300 bg-gradient-to-br from-indigo-50 via-white to-white ring-1 ring-indigo-100 hover:border-indigo-400 hover:shadow-md",
+                  "border-accent/35 bg-gradient-to-br from-accent/12 via-base-100 to-base-100 ring-1 ring-accent hover:border-accent/35 hover:shadow-md",
                 !action_disabled && !recommendation.recommended &&
-                  "border-slate-200 bg-white hover:border-slate-300 hover:shadow-md"
+                  "border-line bg-base-100 hover:border-line hover:shadow-md"
               ]}
             >
               <span class="flex w-full items-start justify-between gap-2">
@@ -154,7 +155,7 @@ defmodule DialecticWeb.NodeComp do
                     <span
                       data-guided-action-icon={recommendation.action}
                       class={[
-                        "inline-flex h-8 w-8 items-center justify-center rounded-lg shadow-sm ring-1 ring-inset ring-black/5",
+                        "inline-flex h-8 w-8 items-center justify-center rounded-lg shadow-sm ring-1 ring-inset ring-line/5",
                         DialecticWeb.ColUtils.advanced_tool_icon_class(recommendation.action)
                       ]}
                     >
@@ -165,47 +166,47 @@ defmodule DialecticWeb.NodeComp do
                     </span>
                     <span
                       aria-hidden="true"
-                      class="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-52 rounded-lg bg-slate-950 px-3 py-2 text-xs font-medium leading-4 text-white opacity-0 shadow-xl transition-opacity group-hover/tool:visible group-hover/tool:opacity-100"
+                      class="pointer-events-none invisible absolute bottom-full left-0 z-30 mb-2 w-52 rounded-lg bg-neutral px-3 py-2 text-xs font-medium leading-4 text-base-content opacity-0 shadow-xl transition-opacity group-hover/tool:visible group-hover/tool:opacity-100"
                     >
                       {recommendation.tool_description}
                     </span>
                   </span>
                   <span class={[
                     "min-w-0 pt-1 text-sm font-semibold leading-5",
-                    if(action_disabled, do: "text-slate-500", else: "text-slate-950")
+                    if(action_disabled, do: "text-muted-content", else: "text-base-content")
                   ]}>
                     {recommendation.label}
                   </span>
                 </span>
                 <span
                   :if={recommendation.recommended}
-                  class="shrink-0 rounded-full bg-indigo-700 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-white"
+                  class="daisy-badge daisy-badge-sm h-auto shrink-0 rounded-full bg-accent px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-accent-content"
                 >
                   Recommended
                 </span>
                 <span
                   :if={recommendation.disabled}
-                  class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-slate-500"
+                  class="daisy-badge daisy-badge-sm h-auto shrink-0 rounded-full bg-base-300 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wide text-muted-content"
                 >
                   Already asked
                 </span>
               </span>
               <span class={[
                 "mt-2 block text-sm leading-5",
-                if(action_disabled, do: "text-slate-500", else: "text-slate-600")
+                if(action_disabled, do: "text-muted-content", else: "text-muted-content")
               ]}>
                 {recommendation.reason}
               </span>
               <span
                 :if={Map.get(recommendation, :target)}
                 id={"guided-plan-action-target-#{index}"}
-                class="mt-2 block text-xs leading-5 text-slate-600"
+                class="mt-2 block text-xs leading-5 text-muted-content"
               >
                 Applies to: {recommendation.target.title}
               </span>
               <span
                 :if={!action_disabled}
-                class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-700"
+                class="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-accent"
               >
                 Continue <.icon name="hero-arrow-right" class="h-3.5 w-3.5" />
               </span>
@@ -214,10 +215,12 @@ defmodule DialecticWeb.NodeComp do
         </div>
       </section>
 
-      <section :if={@guided_paths != []} id="guided-plan-paths" class="border-t border-slate-200 pt-6">
+      <section :if={@guided_paths != []} id="guided-plan-paths" class="border-t border-line pt-6">
         <div>
-          <h3 class="font-serif text-lg font-semibold leading-6 text-slate-950">Paths to explore</h3>
-          <p class="mt-0.5 text-xs leading-5 text-slate-500">
+          <h3 class="font-serif text-lg font-semibold leading-6 text-base-content">
+            Paths to explore
+          </h3>
+          <p class="mt-0.5 text-xs leading-5 text-muted-content">
             Select up to {@max_explore_items}. Each path creates one AI request.
           </p>
         </div>
@@ -235,9 +238,9 @@ defmodule DialecticWeb.NodeComp do
               class={[
                 "rounded-2xl border p-4 shadow-sm transition",
                 if(path_disabled,
-                  do: "border-slate-200 bg-slate-100/80",
+                  do: "border-line bg-base-300/80",
                   else:
-                    "border-slate-200 bg-white hover:border-indigo-300 has-[:checked]:border-indigo-400 has-[:checked]:bg-indigo-50/70 has-[:checked]:ring-1 has-[:checked]:ring-indigo-200"
+                    "border-line bg-base-100 hover:border-accent/35 has-[:checked]:border-accent/35 has-[:checked]:bg-accent/8 has-[:checked]:ring-1 has-[:checked]:ring-accent"
                 )
               ]}
             >
@@ -252,20 +255,20 @@ defmodule DialecticWeb.NodeComp do
                 />
                 <span
                   :if={path.disabled}
-                  class="shrink-0 rounded-full bg-slate-200 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-slate-600"
+                  class="daisy-badge daisy-badge-sm h-auto shrink-0 rounded-full bg-base-300 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-muted-content"
                 >
                   Already explored
                 </span>
               </div>
               <p class={[
                 "mt-3 font-serif text-base font-semibold leading-5",
-                if(path_disabled, do: "text-slate-500", else: "text-slate-950")
+                if(path_disabled, do: "text-muted-content", else: "text-base-content")
               ]}>
                 {path.question}
               </p>
               <p class={[
                 "mt-1.5 text-xs leading-5",
-                if(path_disabled, do: "text-slate-500", else: "text-slate-600")
+                if(path_disabled, do: "text-muted-content", else: "text-muted-content")
               ]}>
                 {path.reason}
               </p>
@@ -276,7 +279,7 @@ defmodule DialecticWeb.NodeComp do
             id="guided-plan-path-submit"
             type="submit"
             disabled={!@can_edit || Enum.all?(@guided_paths, & &1.disabled)}
-            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            class="daisy-btn daisy-btn-neutral h-auto inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-sm transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-strong-line focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Explore selected paths <.icon name="hero-arrow-right" class="h-4 w-4" />
           </button>
@@ -328,14 +331,14 @@ defmodule DialecticWeb.NodeComp do
                     :if={@search_highlight && @search_highlight.node_id == @node.id}
                     id="graph-search-match-notice"
                     role="status"
-                    class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+                    class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/35 bg-warning/12 px-3 py-2 text-sm text-warning"
                   >
                     <span>Search matches: “{@search_highlight.query}”</span>
                     <button
                       id="graph-clear-search-matches"
                       type="button"
                       phx-click="clear_search_highlight"
-                      class="min-h-11 rounded-md px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-amber-800"
+                      class="daisy-btn daisy-btn-link h-auto min-h-11 rounded-md px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-warning"
                     >
                       Clear
                     </button>
@@ -347,8 +350,8 @@ defmodule DialecticWeb.NodeComp do
                       "relative",
                       if(starting_question?,
                         do:
-                          "mb-5 rounded-xl border border-teal-200 border-l-4 border-l-teal-600 bg-teal-50 px-4 py-4 sm:px-5",
-                        else: "mb-5 border-b border-stone-300 pb-5"
+                          "mb-5 rounded-xl border border-primary/35 border-l-4 border-l-primary bg-primary/12 px-4 py-4 sm:px-5",
+                        else: "mb-5 border-b border-line pb-5"
                       )
                     ]}
                   >
@@ -367,8 +370,9 @@ defmodule DialecticWeb.NodeComp do
                         id={"node-title-type-#{@node.id}"}
                         class={[
                           "text-xs font-semibold",
-                          starting_question? && "inline-flex items-center gap-2 text-teal-900",
-                          !starting_question? && "rounded-full px-2.5 py-1",
+                          starting_question? && "inline-flex items-center gap-2 text-primary",
+                          !starting_question? &&
+                            "daisy-badge daisy-badge-sm h-auto rounded-full px-2.5 py-1",
                           !starting_question? && DialecticWeb.ColUtils.badge_class(@node.class)
                         ]}
                       >
@@ -402,7 +406,7 @@ defmodule DialecticWeb.NodeComp do
                     </div>
                     <div class="min-w-0">
                       <h2 class={[
-                        "reader-heading reader-title break-words font-semibold leading-[1.15] tracking-tight text-slate-950",
+                        "reader-heading reader-title break-words font-semibold leading-[1.15] tracking-tight text-base-content",
                         starting_question? && "reader-title-origin text-balance"
                       ]}>
                         <span
@@ -423,16 +427,16 @@ defmodule DialecticWeb.NodeComp do
                     />
                   </header>
                   <article
-                    class="reader-prose prose prose-slate max-w-none w-full prose-headings:font-serif prose-headings:tracking-tight prose-a:break-words"
+                    class="reader-prose prose max-w-none w-full prose-headings:tracking-tight prose-a:break-words"
                     data-role="node-content"
                   >
                     <%!-- Client-side Markdown rendering via Markdown hook --%>
                     <p
                       :if={starting_question? && graph_tags(@graph_struct) != []}
                       id={"origin-intro-subheading-#{@node.id}"}
-                      class="not-prose mb-4 text-sm leading-6 text-slate-600"
+                      class="not-prose mb-4 text-sm leading-6 text-muted-content"
                     >
-                      <span class="font-semibold text-slate-700">Topics</span>
+                      <span class="font-semibold text-base-content">Topics</span>
                       {Enum.map_join(graph_tags(@graph_struct), ", ", &tag_label/1)}
                     </p>
 
@@ -449,11 +453,11 @@ defmodule DialecticWeb.NodeComp do
                         id={"branch-from-text-hint-#{@node.id}"}
                         phx-hook="DismissibleHint"
                         data-dismiss-key="rg:dismissed:branch-from-text:v1"
-                        class="not-prose relative my-4 rounded-md border border-teal-200 bg-teal-50 px-3 py-2 pr-11"
+                        class="not-prose relative my-4 rounded-md border border-primary/35 bg-primary/12 px-3 py-2 pr-11"
                         hidden
                       >
                         <div class="flex items-center gap-2.5">
-                          <p class="min-w-0 text-sm leading-5 text-teal-950">
+                          <p class="min-w-0 text-sm leading-5 text-primary">
                             Select a phrase to ask about it.
                           </p>
                         </div>
@@ -461,7 +465,7 @@ defmodule DialecticWeb.NodeComp do
                           id={"branch-from-text-hint-dismiss-#{@node.id}"}
                           type="button"
                           data-dismiss-hint
-                          class="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-500 transition hover:bg-white/90 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 focus-visible:ring-offset-2"
+                          class="daisy-btn daisy-btn-ghost daisy-btn-sm absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full text-muted-content transition hover:bg-base-100/90 hover:text-base-content focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                           aria-label="Dismiss selection tip"
                           title="Dismiss tip"
                         >
@@ -491,19 +495,19 @@ defmodule DialecticWeb.NodeComp do
                         <% else %>
                           <div
                             id={"guided-learning-login-#{@node.id}"}
-                            class="not-prose rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4"
+                            class="not-prose rounded-2xl border border-accent/35 bg-accent/8 p-4"
                           >
-                            <p class="text-sm font-semibold text-indigo-950">
+                            <p class="text-sm font-semibold text-accent">
                               Create an account to use this learning plan
                             </p>
-                            <p class="mt-1 text-xs leading-5 text-indigo-800">
+                            <p class="mt-1 text-xs leading-5 text-accent">
                               Registration is free and unlocks recommended branches and parallel exploration paths.
                             </p>
                             <button
                               id={"guided-learning-login-button-#{@node.id}"}
                               type="button"
                               phx-click="show_login_required"
-                              class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-indigo-700 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+                              class="daisy-btn daisy-btn-accent h-auto mt-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold shadow-sm transition focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2"
                             >
                               Create account or sign in
                               <.icon name="hero-arrow-right" class="h-3.5 w-3.5" />
@@ -514,7 +518,7 @@ defmodule DialecticWeb.NodeComp do
                         <div
                           phx-hook="Markdown"
                           phx-update="ignore"
-                          class="cursor-text selection:bg-amber-200/80 selection:text-slate-900"
+                          class="cursor-text selection:bg-warning/15 selection:text-base-content"
                           id={"markdown-body-#{@node.id}"}
                           data-md={@node.content || ""}
                           data-grounding={DialecticWeb.MarkdownGrounding.encode(@node)}
@@ -534,7 +538,7 @@ defmodule DialecticWeb.NodeComp do
                     <% first_branch = Enum.find(@node.children || [], &(&1 && !Map.get(&1, :deleted))) %>
                     <div
                       id={"origin-intro-#{@node.id}"}
-                      class="mt-3 border-t border-stone-200 pt-3"
+                      class="mt-3 border-t border-line pt-3"
                       data-external="true"
                       data-role="origin-intro"
                     >
@@ -545,7 +549,7 @@ defmodule DialecticWeb.NodeComp do
                           type="button"
                           phx-click={JS.push("node_clicked") |> JS.focus(to: "#side-drawer-scroll")}
                           phx-value-id={first_branch.id}
-                          class="inline-flex min-h-11 items-center gap-2 rounded-md bg-teal-800 px-3 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                          class="daisy-btn daisy-btn-primary h-auto inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                         >
                           {if(first_branch.class == "answer",
                             do: "Open first answer",
@@ -557,7 +561,7 @@ defmodule DialecticWeb.NodeComp do
                           id="origin-quick-help"
                           type="button"
                           phx-click="open_help_modal"
-                          class="min-h-11 text-sm font-semibold text-teal-800 underline underline-offset-4 hover:text-teal-950"
+                          class="daisy-btn daisy-btn-link h-auto min-h-11 text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary"
                         >How it works</button>
                       </div>
                       <DialecticWeb.WorkspaceBarComp.contribution_sign_in
@@ -593,11 +597,11 @@ defmodule DialecticWeb.NodeComp do
             >
               <div
                 :if={@can_edit && show_regenerate_cta?(@node)}
-                class="thinking-regenerate-cta flex flex-col gap-3 rounded-2xl border border-indigo-200 bg-white/90 p-4 shadow-lg shadow-indigo-100/70 backdrop-blur sm:flex-row sm:items-center sm:justify-between"
+                class="thinking-regenerate-cta flex flex-col gap-3 rounded-2xl border border-accent/35 bg-base-100/90 p-4 shadow-lg shadow-neutral/70 backdrop-blur sm:flex-row sm:items-center sm:justify-between"
               >
                 <div class="min-w-0">
-                  <p class="text-sm font-semibold text-slate-900">Taking longer than expected?</p>
-                  <p class="mt-0.5 text-sm text-slate-600">
+                  <p class="text-sm font-semibold text-base-content">Taking longer than expected?</p>
+                  <p class="mt-0.5 text-sm text-muted-content">
                     You can safely replace this placeholder and try generating it again.
                   </p>
                 </div>
@@ -605,7 +609,7 @@ defmodule DialecticWeb.NodeComp do
                 <button
                   id={"regenerate-thinking-node-#{@node.id}"}
                   type="button"
-                  class="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-indigo-200/80 transition hover:bg-indigo-700 hover:shadow-indigo-300/80 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-200"
+                  class="daisy-btn daisy-btn-accent h-auto inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-lg shadow-neutral/80 transition hover:shadow-neutral/80 focus-visible:outline-hidden focus-visible:ring-4 focus-visible:ring-accent"
                   phx-click="node_regenerate"
                   phx-value-id={@node.id}
                   data-confirm="Try generating this node again? The stuck placeholder will be replaced."

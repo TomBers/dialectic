@@ -159,19 +159,19 @@ defmodule DialecticWeb.UserProfileLive do
     ~H"""
     <div id={@id} class={["profile-social-panel", @hidden && "hidden"]}>
       <div class="mb-5">
-        <p class="text-xs font-semibold uppercase text-cyan-700">
+        <p class="text-xs font-semibold uppercase text-info">
           {@effective_username}
         </p>
-        <h2 id={"#{@id}-title"} class="mt-1 text-2xl font-semibold text-slate-950">
+        <h2 id={"#{@id}-title"} class="mt-1 text-2xl font-semibold text-base-content">
           {@title}
         </h2>
       </div>
 
-      <div id={"#{@id}-users"} class="max-h-[28rem] overflow-y-auto divide-y divide-slate-100">
+      <div id={"#{@id}-users"} class="max-h-[28rem] overflow-y-auto divide-y divide-line">
         <%= if @users == [] do %>
-          <div id={"#{@id}-empty"} class="rounded-xl border border-slate-200 p-8 text-center">
-            <.icon name="hero-user-group" class="mx-auto mb-3 h-10 w-10 text-slate-400" />
-            <p class="text-sm text-slate-500">
+          <div id={"#{@id}-empty"} class="rounded-xl border border-line p-8 text-center">
+            <.icon name="hero-user-group" class="mx-auto mb-3 h-10 w-10 text-muted-content" />
+            <p class="text-sm text-muted-content">
               {@empty_text}
             </p>
           </div>
@@ -180,9 +180,9 @@ defmodule DialecticWeb.UserProfileLive do
             <.link
               navigate={profile_user_path(user)}
               id={"#{@id}-user-#{user.id}"}
-              class="flex items-center gap-3 px-1 py-3 transition hover:bg-slate-50 sm:px-3"
+              class="flex items-center gap-3 px-1 py-3 transition hover:bg-base-200 sm:px-3"
             >
-              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-slate-900 text-sm font-semibold text-white">
+              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral text-sm font-semibold text-base-content">
                 <%= if user.avatar_path do %>
                   <img
                     src={user.avatar_path}
@@ -194,10 +194,13 @@ defmodule DialecticWeb.UserProfileLive do
                 <% end %>
               </span>
               <span class="min-w-0">
-                <span class="block truncate text-sm font-semibold text-slate-950">
+                <span class="block truncate text-sm font-semibold text-base-content">
                   {User.effective_username(user)}
                 </span>
-                <span :if={user.bio && user.bio != ""} class="block truncate text-xs text-slate-500">
+                <span
+                  :if={user.bio && user.bio != ""}
+                  class="block truncate text-xs text-muted-content"
+                >
                   {user.bio}
                 </span>
               </span>
@@ -224,20 +227,20 @@ defmodule DialecticWeb.UserProfileLive do
     <article
       id={@id}
       data-role="profile-public-grid-row"
-      class="group relative grid gap-5 px-5 py-5 pl-6 transition hover:bg-[#fbfaf6] sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6 sm:pl-7"
+      class="daisy-card group grid gap-5 px-5 py-5 pl-6 transition hover:bg-base-200 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:px-6 sm:pl-7"
     >
       <div aria-hidden="true" class="absolute inset-y-0 left-0 w-1" style={@accent_style}></div>
       <div class="min-w-0">
         <.link
           navigate={graph_path(@graph)}
-          class="text-balance font-serif text-xl font-semibold leading-7 tracking-tight text-slate-950 transition group-hover:text-teal-800 hover:text-teal-900 sm:text-2xl"
+          class="text-balance font-serif text-xl font-semibold leading-7 tracking-tight text-base-content transition group-hover:text-primary hover:text-primary sm:text-2xl"
         >
           {@title}
         </.link>
 
         <div
           data-role="profile-public-grid-meta"
-          class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500"
+          class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-content"
         >
           <span aria-label={"Created " <> @created_label}>{@created_label}</span>
           <span aria-hidden="true">·</span>
@@ -246,16 +249,16 @@ defmodule DialecticWeb.UserProfileLive do
 
         <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <%= if @tags == [] do %>
-            <span class="text-xs font-medium text-slate-500">Untagged</span>
+            <span class="text-xs font-medium text-muted-content">Untagged</span>
           <% else %>
             <span
               :for={tag <- @tags}
-              class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"
+              class="daisy-badge daisy-badge-outline daisy-badge-sm gap-1.5 border-line text-muted-content"
             >
               <span
                 aria-hidden="true"
                 class="h-1.5 w-1.5 shrink-0 rounded-full"
-                style={"background-color: " <> tag_color_hex(tag)}
+                style={"background-color: " <> tag_color_value(tag)}
               ></span>
               {tag_label(tag)}
             </span>
@@ -263,10 +266,10 @@ defmodule DialecticWeb.UserProfileLive do
         </div>
       </div>
 
-      <div class="flex items-center border-t border-stone-200 pt-4 sm:border-t-0 sm:pt-0">
+      <div class="flex items-center border-t border-line pt-4 sm:border-t-0 sm:pt-0">
         <.link
           navigate={graph_path(@graph)}
-          class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 transition hover:text-teal-950"
+          class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition hover:text-primary"
           aria-label={"Read grid: " <> @title}
         >
           Read grid
@@ -311,7 +314,7 @@ defmodule DialecticWeb.UserProfileLive do
           <div
             id="public-profile-header"
             class={[
-              "relative overflow-hidden rounded-[2rem] border border-slate-900/10 bg-slate-950 text-white shadow-[0_36px_110px_-56px_rgba(15,23,42,0.85)]"
+              "relative overflow-hidden rounded-[2rem] border border-line/10 bg-neutral text-base-content shadow-[0_36px_110px_-56px_color-mix(in_oklab,_var(--color-info)_27%,_transparent)]"
             ]}
           >
             <%!-- Banner area --%>
@@ -326,14 +329,14 @@ defmodule DialecticWeb.UserProfileLive do
                 <% true -> %>
                   <div class={["absolute inset-0", theme_banner_class(@theme)]}></div>
               <% end %>
-              <div class="absolute inset-x-0 bottom-0 h-px bg-white/10"></div>
+              <div class="absolute inset-x-0 bottom-0 h-px bg-base-100/10"></div>
             </div>
 
             <div class="relative px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-6">
               <%!-- Avatar --%>
               <div class="flex flex-col gap-4 sm:flex-row sm:items-end">
                 <div class={[
-                  "h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-2xl shadow-slate-950/35",
+                  "h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 flex items-center justify-center overflow-hidden flex-shrink-0 shadow-2xl shadow-neutral/35",
                   theme_avatar_border_class(@theme)
                 ]}>
                   <%= if @avatar_url do %>
@@ -353,7 +356,7 @@ defmodule DialecticWeb.UserProfileLive do
                 </div>
 
                 <div class="min-w-0 flex-1 pb-1">
-                  <h1 class="break-words text-4xl font-semibold leading-[1.15] text-white sm:text-6xl sm:leading-[1.15]">
+                  <h1 class="break-words text-4xl font-semibold leading-[1.15] text-base-content sm:text-6xl sm:leading-[1.15]">
                     {@effective_username}
                   </h1>
                 </div>
@@ -363,7 +366,7 @@ defmodule DialecticWeb.UserProfileLive do
                     :if={@is_own_profile?}
                     id="profile-settings-link"
                     navigate={~p"/users/settings"}
-                    class="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-950"
+                    class="inline-flex items-center gap-2 rounded-xl bg-base-100 px-4 py-2 text-sm font-semibold text-base-content"
                   >
                     <.icon name="hero-pencil-square" class="h-4 w-4" /> Edit public profile
                   </.link>
@@ -376,10 +379,12 @@ defmodule DialecticWeb.UserProfileLive do
                           if(@following_profile?, do: "unfollow_profile", else: "follow_profile")
                         }
                         class={[
+                          "daisy-btn daisy-btn-ghost h-auto",
                           "inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-sm font-semibold shadow-sm transition",
                           if(@following_profile?,
-                            do: "border border-white/15 bg-white/10 text-white hover:bg-white/15",
-                            else: "bg-white text-slate-950 hover:bg-cyan-50"
+                            do:
+                              "border border-line/15 bg-base-100/10 text-base-content hover:bg-base-100/15",
+                            else: "bg-base-100 text-base-content hover:bg-info/12"
                           )
                         ]}
                       >
@@ -397,7 +402,7 @@ defmodule DialecticWeb.UserProfileLive do
                       <.link
                         navigate={~p"/users/log_in"}
                         id="profile-follow-login-link"
-                        class="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-950 shadow-sm transition hover:bg-cyan-50"
+                        class="inline-flex items-center gap-1.5 rounded-xl bg-base-100 px-4 py-2 text-sm font-semibold text-base-content shadow-sm transition hover:bg-info/12"
                       >
                         <.icon name="hero-plus" class="w-4 h-4" /> Follow
                       </.link>
@@ -412,7 +417,7 @@ defmodule DialecticWeb.UserProfileLive do
                     <p
                       id="profile-bio"
                       class={[
-                        "max-w-3xl font-semibold text-white",
+                        "max-w-3xl font-semibold text-base-content",
                         profile_bio_text_class(@profile_user.bio)
                       ]}
                     >
@@ -421,8 +426,8 @@ defmodule DialecticWeb.UserProfileLive do
                   <% end %>
 
                   <%= if @current_focus do %>
-                    <div class="mt-5 inline-flex max-w-2xl items-start gap-2 rounded-2xl bg-white/10 px-3 py-2 text-sm leading-6 text-slate-100 ring-1 ring-white/15">
-                      <.icon name="hero-sparkles" class="mt-0.5 h-4 w-4 shrink-0 text-cyan-200" />
+                    <div class="mt-5 inline-flex max-w-2xl items-start gap-2 rounded-2xl bg-base-100/10 px-3 py-2 text-sm leading-6 text-base-content ring-1 ring-line/15">
+                      <.icon name="hero-sparkles" class="mt-0.5 h-4 w-4 shrink-0 text-info" />
                       <p>{@current_focus}</p>
                     </div>
                   <% end %>
@@ -434,59 +439,59 @@ defmodule DialecticWeb.UserProfileLive do
                         href={link.href}
                         target={if link.kind == "url", do: "_blank", else: nil}
                         rel={if link.kind == "url", do: "noopener noreferrer me", else: "me"}
-                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-cyan-200 transition hover:text-white"
+                        class="inline-flex items-center gap-1.5 text-sm font-semibold text-info transition hover:text-base-content"
                       >
                         <.icon name={profile_link_icon(link)} class="w-4 h-4" />
                         {link.label}
                       </a>
                     <% end %>
 
-                    <span class="inline-flex items-center gap-1.5 text-sm text-slate-300">
+                    <span class="inline-flex items-center gap-1.5 text-sm text-muted-content">
                       <.icon name="hero-calendar-days" class="w-4 h-4" />
                       Member since {Calendar.strftime(@stats.member_since, "%B %Y")}
                     </span>
                   </div>
                 </div>
 
-                <div class="rounded-2xl border border-white/10 bg-white/10 p-3 shadow-2xl shadow-slate-950/20 backdrop-blur">
+                <div class="rounded-2xl border border-line/10 bg-base-100/10 p-3 shadow-2xl shadow-neutral/20 backdrop-blur">
                   <div class="grid grid-cols-3 gap-2 text-center">
                     <div class="px-1 py-1">
-                      <p class="text-2xl font-semibold leading-7 text-white">
+                      <p class="text-2xl font-semibold leading-7 text-base-content">
                         {@stats.graphs_created}
                       </p>
-                      <p class="mt-1 text-[10px] font-semibold uppercase text-slate-300">
+                      <p class="mt-1 text-[10px] font-semibold uppercase text-muted-content">
                         Grids
                       </p>
                     </div>
                     <div class="px-1 py-1">
-                      <p class="text-2xl font-semibold leading-7 text-white">
+                      <p class="text-2xl font-semibold leading-7 text-base-content">
                         {@stats.total_nodes}
                       </p>
-                      <p class="mt-1 text-[10px] font-semibold uppercase text-slate-300">
+                      <p class="mt-1 text-[10px] font-semibold uppercase text-muted-content">
                         Ideas
                       </p>
                     </div>
                     <div class="px-1 py-1">
-                      <p class="text-2xl font-semibold leading-7 text-white">
+                      <p class="text-2xl font-semibold leading-7 text-base-content">
                         {format_member_duration(@stats.member_since)}
                       </p>
-                      <p class="mt-1 text-[10px] font-semibold uppercase text-slate-300">
+                      <p class="mt-1 text-[10px] font-semibold uppercase text-muted-content">
                         Days
                       </p>
                     </div>
                   </div>
 
-                  <div class="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-2 text-center">
+                  <div class="mt-2 grid grid-cols-2 gap-2 border-t border-line/10 pt-2 text-center">
                     <button
                       id="profile-following-stat"
                       type="button"
                       phx-click={show_social_modal("following")}
-                      class="rounded-xl px-2 py-1 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                      class="daisy-btn daisy-btn-ghost h-auto rounded-xl px-2 py-1 transition hover:bg-base-100/10 focus:outline-hidden focus:ring-2 focus:ring-info"
                     >
-                      <p class="text-2xl font-semibold leading-7 text-white">
+                      <p class="text-2xl font-semibold leading-7 text-base-content">
                         {length(@following_users)}
                       </p>
-                      <p class="mt-1 text-[10px] font-semibold uppercase text-slate-300">
+                      <p class="mt-1 text-[10px] font-semibold uppercase text-muted-content">
                         Following
                       </p>
                     </button>
@@ -494,12 +499,12 @@ defmodule DialecticWeb.UserProfileLive do
                       id="profile-followers-stat"
                       type="button"
                       phx-click={show_social_modal("followers")}
-                      class="rounded-xl px-2 py-1 transition hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-cyan-200"
+                      class="daisy-btn daisy-btn-ghost h-auto rounded-xl px-2 py-1 transition hover:bg-base-100/10 focus:outline-hidden focus:ring-2 focus:ring-info"
                     >
-                      <p class="text-2xl font-semibold leading-7 text-white">
+                      <p class="text-2xl font-semibold leading-7 text-base-content">
                         {length(@follower_users)}
                       </p>
-                      <p class="mt-1 text-[10px] font-semibold uppercase text-slate-300">
+                      <p class="mt-1 text-[10px] font-semibold uppercase text-muted-content">
                         Followers
                       </p>
                     </button>
@@ -509,12 +514,12 @@ defmodule DialecticWeb.UserProfileLive do
 
               <%!-- Common Tags --%>
               <%= if @common_tags != [] do %>
-                <div class="mt-6 flex flex-wrap items-center gap-1.5 border-t border-white/10 pt-4">
-                  <span class="text-xs font-semibold uppercase text-slate-300">
+                <div class="mt-6 flex flex-wrap items-center gap-1.5 border-t border-line/10 pt-4">
+                  <span class="text-xs font-semibold uppercase text-muted-content">
                     Topics
                   </span>
                   <%= for tag <- @common_tags do %>
-                    <span class="inline-flex items-center rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-semibold text-white ring-1 ring-white/15">
+                    <span class="daisy-badge daisy-badge-sm h-auto inline-flex items-center rounded-full bg-base-100/10 px-2.5 py-0.5 text-xs font-semibold text-base-content ring-1 ring-line/15">
                       {tag_label(tag)}
                     </span>
                   <% end %>
@@ -527,15 +532,15 @@ defmodule DialecticWeb.UserProfileLive do
             <section id="profile-start-here" class="mt-12">
               <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p class="text-xs font-semibold uppercase text-teal-700">
+                  <p class="text-xs font-semibold uppercase text-primary">
                     Start here
                   </p>
-                  <h2 class="mt-1 text-3xl font-semibold text-slate-950">
+                  <h2 class="mt-1 text-3xl font-semibold text-base-content">
                     Entry points
                   </h2>
                 </div>
 
-                <p class="max-w-xl text-sm leading-6 text-slate-600 sm:text-right">
+                <p class="max-w-xl text-sm leading-6 text-muted-content sm:text-right">
                   A few substantial public grids selected from depth, tags, and recency.
                 </p>
               </div>
@@ -559,17 +564,17 @@ defmodule DialecticWeb.UserProfileLive do
           <% end %>
 
           <%!-- Graphs Section --%>
-          <div class="mt-10 border-t border-slate-200 pt-8">
+          <div class="mt-10 border-t border-line pt-8">
             <div class="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-teal-700">
+                <p class="text-xs font-semibold uppercase tracking-[0.14em] text-primary">
                   Public thinking
                 </p>
-                <h2 class="mt-1 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+                <h2 class="mt-1 text-2xl font-semibold tracking-tight text-base-content sm:text-3xl">
                   Public grids
                 </h2>
               </div>
-              <p class="text-sm text-slate-600">
+              <p class="text-sm text-muted-content">
                 <span class={[
                   "mr-1 inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium",
                   theme_tag_class(@theme)
@@ -595,7 +600,7 @@ defmodule DialecticWeb.UserProfileLive do
                 <div
                   id="profile-public-grid-list"
                   phx-update="stream"
-                  class="divide-y divide-slate-200 overflow-hidden border border-slate-200 bg-white"
+                  class="divide-y divide-line overflow-hidden border border-line bg-base-100"
                 >
                   <%= for {id, graph} <- @streams.public_grids do %>
                     <.public_grid_row
@@ -694,12 +699,12 @@ defmodule DialecticWeb.UserProfileLive do
   end
 
   defp profile_grid_row_accent(tags) do
-    colors = tags |> Enum.map(&tag_color_hex/1) |> Enum.uniq()
+    colors = tags |> Enum.map(&tag_color_value/1) |> Enum.uniq()
 
     gradient_colors =
       case colors do
-        [] -> [tag_color_hex(""), "#cbd5e1"]
-        [color] -> [color, "#cbd5e1"]
+        [] -> [tag_color_value(""), "var(--color-line)"]
+        [color] -> [color, "var(--color-line)"]
         colors -> colors
       end
 
@@ -728,21 +733,23 @@ defmodule DialecticWeb.UserProfileLive do
   # --- Profile class helpers ---
 
   defp theme_bg_class(_),
-    do: "bg-[linear-gradient(180deg,#f8fafc_0%,#eef7f6_46%,#fff7ed_100%)]"
+    do:
+      "bg-[linear-gradient(180deg,var(--color-base-100),var(--color-base-200),var(--color-base-300))]"
 
-  defp theme_card_class(_), do: "bg-white border-gray-200"
+  defp theme_card_class(_), do: "bg-base-100 border-line"
 
   defp theme_banner_class(_),
-    do: "bg-[linear-gradient(135deg,#0f172a_0%,#0f766e_58%,#d97706_100%)]"
+    do:
+      "bg-[linear-gradient(135deg,var(--color-neutral),color-mix(in_oklab,_var(--color-primary)_20%,_var(--color-neutral)),color-mix(in_oklab,_var(--color-secondary)_20%,_var(--color-neutral)))]"
 
-  defp theme_avatar_border_class(_), do: "border-white bg-white"
+  defp theme_avatar_border_class(_), do: "border-line bg-base-100"
 
-  defp theme_avatar_default_class(_), do: "bg-indigo-100 text-indigo-600"
+  defp theme_avatar_default_class(_), do: "bg-accent/12 text-accent"
 
-  defp theme_subtext_class(_), do: "text-gray-500"
-  defp theme_link_class(_), do: "text-teal-700 hover:text-teal-600"
+  defp theme_subtext_class(_), do: "text-muted-content"
+  defp theme_link_class(_), do: "text-primary hover:text-primary"
 
-  defp theme_tag_class(_), do: "bg-teal-50 text-teal-700 ring-1 ring-teal-200"
+  defp theme_tag_class(_), do: "bg-primary/12 text-primary ring-1 ring-primary"
 
   defp profile_bio_size(bio) when is_binary(bio) do
     bio

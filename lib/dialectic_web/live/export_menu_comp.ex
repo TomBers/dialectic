@@ -32,9 +32,9 @@ defmodule DialecticWeb.ExportMenuComp do
   def render(assigns) do
     ~H"""
     <div class={"relative inline-block " <> @class}>
-      <details class="group">
+      <details class="daisy-collapse group">
         <summary
-          class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-md border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 hover:text-gray-900 transition-colors shadow-sm cursor-pointer list-none"
+          class="daisy-collapse-title inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-md border border-line bg-base-100 text-base-content hover:bg-base-200 hover:text-base-content transition-colors shadow-sm cursor-pointer list-none"
           role="button"
           aria-haspopup="true"
           aria-expanded="false"
@@ -57,20 +57,21 @@ defmodule DialecticWeb.ExportMenuComp do
         </summary>
 
         <div class={[
-          "absolute z-20 mt-2 w-56 bg-white rounded-md shadow-lg border border-gray-200 p-2 space-y-1",
+          "daisy-collapse-content",
+          "absolute z-20 mt-2 w-56 bg-base-100 rounded-md shadow-lg border border-line p-2 space-y-1",
           @align == "right" && "right-0",
           @align == "left" && "left-0"
         ]}>
           <!-- PNG -->
           <button
             type="button"
-            class="download-png w-full text-left inline-flex items-center gap-2 text-xs font-medium px-2.5 py-2 rounded-md hover:bg-gray-50 transition-colors"
+            class="daisy-btn daisy-btn-ghost h-auto whitespace-normal download-png w-full text-left inline-flex items-center gap-2 text-xs font-medium px-2.5 py-2 rounded-md hover:bg-base-200 transition-colors"
             aria-label="Download PNG"
             title="Download PNG (Alt-click to capture full graph)"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4 text-green-600"
+              class="h-4 w-4 text-primary"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -102,11 +103,11 @@ defmodule DialecticWeb.ExportMenuComp do
                 do: "#{@graph_struct.slug}.md",
                 else: "#{@graph_id}.md"
             }
-            class="w-full inline-flex items-center gap-2 text-xs font-medium px-2.5 py-2 rounded-md hover:bg-gray-50 transition-colors"
+            class="w-full inline-flex items-center gap-2 text-xs font-medium px-2.5 py-2 rounded-md hover:bg-base-200 transition-colors"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4 text-purple-600"
+              class="h-4 w-4 text-accent"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -139,11 +140,11 @@ defmodule DialecticWeb.ExportMenuComp do
                 do: "#{@graph_struct.slug}.json",
                 else: "#{@graph_id}.json"
             }
-            class="w-full inline-flex items-center gap-2 text-xs font-medium px-2.5 py-2 rounded-md hover:bg-gray-50 transition-colors"
+            class="w-full inline-flex items-center gap-2 text-xs font-medium px-2.5 py-2 rounded-md hover:bg-base-200 transition-colors"
           >
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              class="h-4 w-4 text-blue-600"
+              class="h-4 w-4 text-info"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"

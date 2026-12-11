@@ -1455,7 +1455,10 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
              "#reading-highlight-5[phx-hook='TextSelectionHook'][data-highlights-only='false']"
            )
 
-    assert has_element?(view, "#reading-highlight-5 article.reader-prose")
+    assert has_element?(
+             view,
+             "#reading-highlight-5 article.reader-prose.prose #outline-markdown-body-5"
+           )
 
     assert has_element?(view, "#reader-selection-actions-hook[phx-hook='SelectionActions']")
 

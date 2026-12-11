@@ -6,13 +6,13 @@ defmodule DialecticWeb.UserConfirmationLive do
   def render(%{live_action: :edit} = assigns) do
     ~H"""
     <div class="mx-auto max-w-md px-6 py-14">
-      <div class="rounded-2xl border border-zinc-200/70 bg-white shadow-sm">
-        <div class="border-b border-zinc-100 px-6 py-5">
-          <h1 class="text-xl font-semibold tracking-tight text-zinc-900">
+      <div class="rounded-2xl border border-line/70 bg-base-100 shadow-sm">
+        <div class="border-b border-line px-6 py-5">
+          <h1 class="text-xl font-semibold tracking-tight text-base-content">
             Confirm your account
           </h1>
 
-          <p class="mt-1 text-sm text-zinc-600">
+          <p class="mt-1 text-sm text-muted-content">
             Click confirm to finish setting up your account.
           </p>
         </div>
@@ -24,7 +24,7 @@ defmodule DialecticWeb.UserConfirmationLive do
             <:actions>
               <.button
                 phx-disable-with="Confirming..."
-                class="w-full inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                class="daisy-btn daisy-btn-primary w-full min-h-11"
               >
                 Confirm my account
               </.button>
@@ -34,14 +34,14 @@ defmodule DialecticWeb.UserConfirmationLive do
           <div class="mt-6 flex items-center justify-between">
             <.link
               href={~p"/users/log_in"}
-              class="text-sm font-semibold text-indigo-600 hover:text-indigo-500"
+              class="text-sm font-semibold text-accent hover:text-accent"
             >
               Back to log in
             </.link>
 
             <.link
               href={~p"/users/register"}
-              class="text-sm font-semibold text-zinc-700 hover:text-zinc-900"
+              class="text-sm font-semibold text-base-content hover:text-base-content"
             >
               Create an account
             </.link>

@@ -18,12 +18,12 @@ defmodule DialecticWeb.AboutLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div class="min-h-screen bg-[#f4f1e9] text-slate-950">
+      <div class="min-h-screen bg-base-300 text-base-content">
         <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
           <section id="about-team" aria-labelledby="about-team-heading">
-            <div class="grid gap-5 border-b border-slate-400 pb-5 sm:grid-cols-[minmax(0,1fr)_18rem] sm:items-end">
+            <div class="grid gap-5 border-b border-strong-line pb-5 sm:grid-cols-[minmax(0,1fr)_18rem] sm:items-end">
               <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-800">
+                <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                   People behind the project
                 </p>
                 <h1
@@ -33,7 +33,7 @@ defmodule DialecticWeb.AboutLive do
                   The team behind RationalGrid
                 </h1>
               </div>
-              <p class="text-sm leading-6 text-slate-600">
+              <p class="text-sm leading-6 text-muted-content">
                 Product, philosophy, education, and independent advice.
               </p>
             </div>
@@ -45,16 +45,16 @@ defmodule DialecticWeb.AboutLive do
                 {"Peter Worley", "Advisor", ~p"/images/pete.webp"},
                 {"Alexandra Konoplyanik", "Advisor", ~p"/images/alex.webp"}
               ] do %>
-                <article class="border-t border-slate-400 pt-4">
+                <article class="border-t border-strong-line pt-4">
                   <img src={image} alt={name} class="h-20 w-20 rounded-full object-cover" />
-                  <h3 class="mt-3 font-serif text-lg font-semibold text-slate-950">{name}</h3>
-                  <p class="mt-1 text-xs leading-5 text-slate-700">{role}</p>
+                  <h3 class="mt-3 font-serif text-lg font-semibold text-base-content">{name}</h3>
+                  <p class="mt-1 text-xs leading-5 text-base-content">{role}</p>
                 </article>
               <% end %>
             </div>
             <article
               id="about-tom-berman"
-              class="mt-8 grid gap-3 border-t border-slate-400 pt-6 lg:grid-cols-[18rem_1fr]"
+              class="mt-8 grid gap-3 border-t border-strong-line pt-6 lg:grid-cols-[18rem_1fr]"
             >
               <div>
                 <h3 class="font-serif text-2xl font-semibold">Tom Berman</h3>
@@ -63,12 +63,12 @@ defmodule DialecticWeb.AboutLive do
                   href="https://www.linkedin.com/in/tom-berman-213a4711/"
                   target="_blank"
                   rel="noopener noreferrer"
-                  class="mt-2 inline-flex border-b border-slate-500 pb-0.5 text-sm font-semibold hover:border-teal-700 hover:text-teal-800"
+                  class="mt-2 inline-flex border-b border-strong-line pb-0.5 text-sm font-semibold hover:border-primary hover:text-primary"
                 >
                   LinkedIn profile
                 </a>
               </div>
-              <div class="max-w-3xl space-y-3 text-sm leading-6 text-slate-600">
+              <div class="max-w-3xl space-y-3 text-sm leading-6 text-muted-content">
                 <p>
                   Tom was one of the first engineers at Octopus Energy, co-founded Ecopush as CTO,
                   and later led three engineering teams at Limejump. He also worked in software
@@ -77,7 +77,7 @@ defmodule DialecticWeb.AboutLive do
                     href="https://github.com/gaiandb/gaiandb"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="underline hover:text-teal-800"
+                    class="underline hover:text-primary"
                   >GaianDB</a>.
                 </p>
                 <p>
@@ -89,8 +89,8 @@ defmodule DialecticWeb.AboutLive do
           </section>
 
           <section id="about-key-facts" class="mt-12" aria-labelledby="about-key-facts-heading">
-            <div class="border-b border-slate-400 pb-5">
-              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-800">
+            <div class="border-b border-strong-line pb-5">
+              <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
                 At a glance
               </p>
               <h2
@@ -100,7 +100,7 @@ defmodule DialecticWeb.AboutLive do
                 Key facts
               </h2>
             </div>
-            <dl class="mt-6 divide-y divide-stone-300 border-y border-stone-300 bg-white">
+            <dl class="mt-6 divide-y divide-line border-y border-line bg-base-100">
               <div class="grid gap-1 px-4 py-3 sm:grid-cols-[13rem_1fr]">
                 <dt class="font-semibold">Type</dt><dd>
                   Free, not-for-profit software project
@@ -139,7 +139,7 @@ defmodule DialecticWeb.AboutLive do
               href={start_grid_path(@current_user)}
               data-analytics-event="start_grid_clicked"
               data-analytics-location="about"
-              class="mcp-primary-button mt-6"
+              class="daisy-btn daisy-btn-primary min-h-11 px-5 mt-6"
             >
               Start a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
             </.link>

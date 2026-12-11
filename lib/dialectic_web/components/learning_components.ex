@@ -17,7 +17,7 @@ defmodule DialecticWeb.LearningComponents do
             id="learning-browse-close"
             type="button"
             aria-label="Close topics and collections"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-white"
+            class="daisy-btn daisy-btn-ghost inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-content hover:bg-base-100"
           >
             <.icon name="hero-x-mark" class="h-5 w-5" />
           </button>
@@ -39,12 +39,15 @@ defmodule DialecticWeb.LearningComponents do
       <h2
         id="learning-collections-heading"
         data-learning-folder-drop="root"
-        class="mb-1 mt-6 rounded px-3 text-sm font-semibold text-slate-700 data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500"
+        class="mb-1 mt-6 rounded px-3 text-sm font-semibold text-base-content data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-primary"
       >
         Collections
       </h2>
       <div id="learning-collections" phx-update="stream" class="space-y-1">
-        <p id="learning-collections-empty" class="hidden px-3 py-2 text-sm text-slate-600 only:block">
+        <p
+          id="learning-collections-empty"
+          class="hidden px-3 py-2 text-sm text-muted-content only:block"
+        >
           Create a collection to group your grids.
         </p>
         <div
@@ -61,7 +64,7 @@ defmodule DialecticWeb.LearningComponents do
             phx-value-id={folder.id}
             aria-expanded={to_string(folder.expanded?)}
             aria-label={"#{if(folder.expanded?, do: "Collapse", else: "Expand")} #{folder.name}"}
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-white lg:h-auto lg:w-auto lg:p-1"
+            class="daisy-btn daisy-btn-ghost inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted-content hover:bg-base-100 lg:h-auto lg:w-auto lg:p-1"
           >
             <.icon
               name={if(folder.expanded?, do: "hero-chevron-down", else: "hero-chevron-right")}
@@ -78,10 +81,10 @@ defmodule DialecticWeb.LearningComponents do
             aria-current={if(@selected && @selected.id == folder.id, do: "page")}
             title={folder.path}
             class={[
-              "flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-3 text-sm data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500",
+              "flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-3 text-sm data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-primary",
               if(@selected && @selected.id == folder.id,
-                do: "bg-teal-800 font-semibold text-white",
-                else: "hover:bg-white"
+                do: "bg-primary font-semibold text-primary-content",
+                else: "hover:bg-base-100"
               )
             ]}
           >

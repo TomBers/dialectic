@@ -192,7 +192,8 @@ defmodule DialecticWeb.UserProfileLiveTest do
       assert html =~ "Deep dive"
       assert html =~ "find thinking on"
       assert html =~ "public grids"
-      assert has_element?(lv, ~s([data-role="featured-grid-card"]), "connected ideas")
+      assert has_element?(lv, ~s([data-role="featured-grid-card"].daisy-card), "connected ideas")
+      assert has_element?(lv, ~s([data-role="featured-grid-card"] .daisy-badge))
       assert has_element?(lv, ~s([data-role="featured-grid-card"] strong), "22")
     end
   end

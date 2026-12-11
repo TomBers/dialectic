@@ -74,10 +74,10 @@ defmodule DialecticWeb.HomeLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div id="home" class="min-h-screen bg-[#f4f1e9] text-slate-950 antialiased">
+      <div id="home" class="min-h-screen bg-base-300 text-base-content antialiased">
         <section
           id="home-hero"
-          class="relative isolate min-h-[72svh] overflow-hidden border-b border-slate-700 bg-slate-950 text-white sm:min-h-[78svh]"
+          class="relative isolate min-h-[72svh] overflow-hidden border-b border-line bg-neutral text-base-content sm:min-h-[78svh]"
           aria-labelledby="home-hero-title"
         >
           <img
@@ -95,22 +95,22 @@ defmodule DialecticWeb.HomeLive do
             class="absolute inset-0 -z-20 h-full w-full object-cover opacity-55 saturate-[1.15]"
             aria-hidden="true"
           />
-          <div class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(2,6,23,0.94)_0%,rgba(2,6,23,0.72)_48%,rgba(2,6,23,0.54)_100%)]">
+          <div class="absolute inset-0 -z-10 bg-[linear-gradient(90deg,color-mix(in_oklab,_var(--color-neutral)_94%,_transparent)_0%,color-mix(in_oklab,_var(--color-neutral)_72%,_transparent)_48%,color-mix(in_oklab,_var(--color-neutral)_54%,_transparent)_100%)]">
           </div>
           <div
             aria-hidden="true"
-            class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_24%,rgba(99,102,241,0.25),transparent_30%),radial-gradient(circle_at_18%_90%,rgba(20,184,166,0.20),transparent_34%),radial-gradient(circle_at_92%_86%,rgba(245,158,11,0.12),transparent_24%)]"
+            class="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_78%_24%,color-mix(in_oklab,_var(--color-accent)_7%,_transparent),transparent_30%),radial-gradient(circle_at_18%_90%,color-mix(in_oklab,_var(--color-info)_5%,_transparent),transparent_34%),radial-gradient(circle_at_92%_86%,color-mix(in_oklab,_var(--color-warning)_3%,_transparent),transparent_24%)]"
           >
           </div>
           <div
             aria-hidden="true"
-            class="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,#2dd4bf_0%,#818cf8_52%,#fbbf24_100%)]"
+            class="absolute inset-x-0 bottom-0 h-1 bg-[linear-gradient(90deg,var(--color-primary),var(--color-accent),var(--color-warning))]"
           >
           </div>
 
           <div class="mx-auto grid min-h-[72svh] w-full max-w-7xl items-center gap-12 px-5 py-16 sm:min-h-[78svh] sm:px-8 lg:grid-cols-2 lg:items-center lg:px-10">
             <div class="max-w-4xl">
-              <p class="flex items-center gap-3 text-xl font-semibold text-slate-200">
+              <p class="flex items-center gap-3 text-xl font-semibold text-base-content">
                 <img
                   id="home-hero-logo"
                   src={~p"/images/brandmark.svg"}
@@ -120,17 +120,17 @@ defmodule DialecticWeb.HomeLive do
                   class="h-9 w-9 shrink-0"
                 />
                 <span id="home-hero-brand">RationalGrid</span>
-                <span id="home-hero-descriptor" class="text-sm font-normal text-teal-200">
+                <span id="home-hero-descriptor" class="text-sm font-normal text-primary">
                   Your AI workshop
                 </span>
               </p>
               <h1
                 id="home-hero-title"
-                class="mt-7 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-white sm:text-5xl xl:text-6xl"
+                class="mt-7 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-base-content sm:text-5xl xl:text-6xl"
               >
-                Learn today. <span class="text-teal-200">Remember tomorrow.</span>
+                Learn today. <span class="text-primary">Remember tomorrow.</span>
               </h1>
-              <p id="home-hero-subheading" class="mt-6 max-w-xl text-lg leading-8 text-slate-200">
+              <p id="home-hero-subheading" class="mt-6 max-w-xl text-lg leading-8 text-base-content">
                 Go beyond easy answers and arguments that hide behind jargon. Explore ideas in depth, remember what you learn, and share your thinking with others.
               </p>
               <div id="start-here" class="mt-7 scroll-mt-24">
@@ -144,7 +144,7 @@ defmodule DialecticWeb.HomeLive do
                     if @current_user, do: "start_grid_clicked", else: "sign_up_cta_clicked"
                   }
                   data-analytics-location="home_hero"
-                  class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-teal-300 px-5 py-3 text-base font-semibold text-slate-950 transition hover:bg-teal-200 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-500"
+                  class="daisy-btn daisy-btn-accent daisy-btn-lg px-5 text-base focus-visible:outline-primary"
                 >
                   {if @current_user, do: "Create a grid", else: "Create a free account"}
                   <.icon name="hero-arrow-right" class="h-4 w-4" />
@@ -153,11 +153,11 @@ defmodule DialecticWeb.HomeLive do
             </div>
 
             <div id="home-hero-tour" class="min-w-0">
-              <p class="mb-3 text-sm font-semibold text-teal-100">See how RationalGrid works</p>
-              <div class="border border-slate-700 bg-black p-2 shadow-2xl sm:p-3">
+              <p class="mb-3 text-sm font-semibold text-primary">See how RationalGrid works</p>
+              <div class="border border-line bg-neutral p-2 shadow-2xl sm:p-3">
                 <div
                   id="home-example-video"
-                  class="relative aspect-video w-full overflow-hidden bg-slate-900"
+                  class="relative aspect-video w-full overflow-hidden bg-neutral"
                   phx-hook="YouTubeFacade"
                   phx-update="ignore"
                   data-video-id="nZOqbspGPfY"
@@ -179,10 +179,10 @@ defmodule DialecticWeb.HomeLive do
                   <button
                     id="home-example-video-play"
                     type="button"
-                    class="absolute inset-0 flex items-center justify-center bg-slate-950/30 text-white transition hover:bg-slate-950/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-300"
+                    class="daisy-btn daisy-btn-ghost h-auto whitespace-normal absolute inset-0 flex items-center justify-center bg-neutral/30 text-base-content transition hover:bg-neutral/45 focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary"
                     aria-label="Play RationalGrid product video"
                   >
-                    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-teal-300 text-slate-950 shadow-xl transition hover:scale-105">
+                    <span class="flex h-16 w-16 items-center justify-center rounded-full bg-primary/19 text-base-content shadow-xl transition hover:scale-105">
                       <.icon name="hero-play-solid" class="ml-1 h-8 w-8" />
                     </span>
                   </button>
@@ -201,7 +201,7 @@ defmodule DialecticWeb.HomeLive do
               >
                 Explore a question
               </h2>
-              <p class="mt-4 max-w-prose text-pretty text-base leading-7 text-slate-700">
+              <p class="mt-4 max-w-prose text-pretty text-base leading-7 text-base-content">
                 Select a phrase in an answer and follow the questions it raises. The grid keeps each branch connected to the passage that sparked it.
               </p>
             </div>
@@ -220,14 +220,14 @@ defmodule DialecticWeb.HomeLive do
                     <.link
                       id={"home-tool-#{key}"}
                       href={ThinkingTools.href(key)}
-                      class="flex min-h-11 items-center gap-3 rounded-lg border border-stone-300 bg-white px-3 py-2 hover:border-teal-700 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+                      class="flex min-h-11 items-center gap-3 rounded-lg border border-line bg-base-100 px-3 py-2 hover:border-primary hover:bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                     >
                       <ThinkingTools.tool_icon name={control.icon} tone={control.tone} />
                       <span class="min-w-0 flex-1">
                         <span class="block text-sm font-semibold">{control.label}</span>
-                        <span class="block text-pretty text-sm leading-5 text-slate-600">{prompt}</span>
+                        <span class="block text-pretty text-sm leading-5 text-muted-content">{prompt}</span>
                       </span>
-                      <.icon name="hero-chevron-right" class="h-4 w-4 shrink-0 text-teal-800" />
+                      <.icon name="hero-chevron-right" class="h-4 w-4 shrink-0 text-primary" />
                     </.link>
                   </li>
                 <% end %>
@@ -235,7 +235,7 @@ defmodule DialecticWeb.HomeLive do
               <.link
                 id="home-thinking-tools-link"
                 href={~p"/features/thinking-tools"}
-                class="mt-3 inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                class="mt-3 inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 See all thinking tools
               </.link>
@@ -245,7 +245,7 @@ defmodule DialecticWeb.HomeLive do
 
         <section
           id="home-learning-story"
-          class="border-t border-indigo-100 bg-[#eeeffa]"
+          class="border-t border-accent/35 bg-base-200"
           aria-labelledby="home-learning-title"
         >
           <div class="mx-auto grid w-full max-w-6xl items-center gap-7 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-2 lg:gap-16">
@@ -258,56 +258,56 @@ defmodule DialecticWeb.HomeLive do
               </h2>
               <div class="mt-5 space-y-4">
                 <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-teal-100 text-teal-950">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
                     <.icon name="hero-folder" class="size-4" />
                   </span>
                   <div>
                     <h3 class="font-semibold leading-6">Organise by topic or project</h3>
                     <p
                       id="home-learning-organise"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
                     >
                       Grid tags become Topics in My Learning. Build your own Collections and folders to organise a subject or project your way.
                     </p>
                   </div>
                 </div>
                 <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-sky-950">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-info/12 text-info">
                     <.icon name="hero-magnifying-glass" class="size-4" />
                   </span>
                   <div>
                     <h3 class="font-semibold leading-6">Find the passage you remember</h3>
                     <p
                       id="home-learning-search"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
                     >
                       Search across My Learning or within a collection. Find matches in grid titles, answers, sources and highlights, then open them in context.
                     </p>
                   </div>
                 </div>
                 <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 text-amber-950">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/12 text-warning">
                     <.icon name="hero-bookmark" class="size-4" />
                   </span>
                   <div>
                     <h3 class="font-semibold leading-6">Revisit what you saved</h3>
                     <p
                       id="home-recall"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
                     >
                       Bookmark an answer or highlight a passage. A few days later, explain an idea from memory and reopen what you saved to check it.
                     </p>
                   </div>
                 </div>
                 <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-violet-200 text-violet-950">
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/19 text-accent">
                     <.icon name="hero-share" class="size-4" />
                   </span>
                   <div>
                     <h3 class="font-semibold leading-6">Share what you found</h3>
                     <p
                       id="home-share"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-slate-700"
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
                     >
                       Send someone a link to a grid or a highlighted passage. Make a grid public to let others discover it in Community.
                     </p>
@@ -319,7 +319,7 @@ defmodule DialecticWeb.HomeLive do
                   :if={@current_user}
                   id="home-my-learning-link"
                   href={~p"/my/learning"}
-                  class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                  class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
                   Open My Learning <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
@@ -330,7 +330,7 @@ defmodule DialecticWeb.HomeLive do
                   data-preserve-auth-return="false"
                   data-analytics-event="sign_up_cta_clicked"
                   data-analytics-location="home_learning_story"
-                  class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-teal-900 underline decoration-teal-800/50 underline-offset-4 hover:text-teal-950 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800"
+                  class="inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
                   Start your first grid <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
@@ -341,9 +341,9 @@ defmodule DialecticWeb.HomeLive do
           </div>
         </section>
 
-        <footer id="home-footer" class="border-t border-slate-800 bg-slate-950 text-slate-200">
+        <footer id="home-footer" class="border-t border-line bg-neutral text-base-content">
           <div class="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-1 px-5 py-3 sm:px-8">
-            <p class="text-sm text-slate-300">Free and not-for-profit.</p>
+            <p class="text-sm text-muted-content">Free and not-for-profit.</p>
             <nav aria-label="About and help" class="flex flex-wrap items-center gap-x-4 text-sm">
               <.link
                 id="home-footer-guide-link"
@@ -392,7 +392,7 @@ defmodule DialecticWeb.HomeLive do
                 data-analytics-event="social_channel_clicked"
                 data-analytics-location="home_social_proof"
                 data-analytics-channel={channel.id}
-                class="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-slate-800 hover:text-white focus-visible:outline-2 focus-visible:outline-teal-200"
+                class="inline-flex h-11 w-11 items-center justify-center rounded-md hover:bg-neutral hover:text-base-content focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <.icon name={channel.icon} class="h-4 w-4" />
               </.link>

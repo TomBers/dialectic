@@ -23,7 +23,7 @@ defmodule DialecticWeb.DocumentMenuComp do
             detail: %{id: "right-panel"}
           )
         }
-        class={action_button_classes(@compact)}
+        class={["daisy-btn daisy-btn-ghost h-auto", action_button_classes(@compact)]}
         data-panel-toggle="right-panel"
         aria-controls="right-panel"
         aria-expanded="false"
@@ -35,7 +35,7 @@ defmodule DialecticWeb.DocumentMenuComp do
       </button>
 
       <%= if @can_edit == false do %>
-        <div class="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700">
+        <div class="inline-flex items-center gap-1 rounded-full border border-warning/35 bg-warning/12 px-2.5 py-1 text-[11px] font-semibold text-warning">
           <.icon name="hero-lock-closed" class="h-3.5 w-3.5" /> Read only
         </div>
       <% end %>
@@ -57,15 +57,15 @@ defmodule DialecticWeb.DocumentMenuComp do
 
   defp action_button_classes(true) do
     [
-      "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-600 transition duration-150 md:w-20",
-      "hover:bg-slate-100 hover:text-slate-950"
+      "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-base-100 text-xs font-semibold text-muted-content transition duration-150 md:w-20",
+      "hover:bg-base-300 hover:text-base-content"
     ]
   end
 
   defp action_button_classes(false) do
     [
-      "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-slate-50 text-sm font-semibold text-slate-600 transition duration-150 sm:w-auto sm:justify-start sm:bg-transparent sm:px-3",
-      "hover:bg-slate-100 hover:text-slate-950"
+      "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-base-200 text-sm font-semibold text-muted-content transition duration-150 sm:w-auto sm:justify-start sm:bg-transparent sm:px-3",
+      "hover:bg-base-300 hover:text-base-content"
     ]
   end
 

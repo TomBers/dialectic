@@ -1,8 +1,8 @@
 <article id="thinking-tools-guide" class="mcp-page">
-  <header class="border-b border-stone-300 bg-white">
+  <header class="border-b border-line bg-base-100">
     <div class="mcp-shell py-10 sm:py-12">
       <h1 class="mcp-title max-w-3xl">Thinking tools</h1>
-      <p class="mt-4 max-w-2xl text-lg leading-8 text-slate-600">
+      <p class="mt-4 max-w-2xl text-lg leading-8 text-muted-content">
         Select a passage or open <strong>Show thinking tools</strong>
         below an answer. Choose a tool for what you want to find out.
       </p>
@@ -14,7 +14,7 @@
               if(key == "explain", do: "thinking-tools-start", else: "thinking-tools-jump-#{key}")
             }
             href={ThinkingTools.href(key)}
-            class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-stone-300 bg-white py-1.5 pl-1.5 pr-3 text-sm font-medium hover:border-teal-700 hover:bg-stone-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-base-100 py-1.5 pl-1.5 pr-3 text-sm font-medium hover:border-primary hover:bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ThinkingTools.tool_icon name={control.icon} tone={control.tone} /> {control.label}
           </.link>
@@ -29,10 +29,13 @@
         id={group.id}
         name="thinking-goal"
         data-thinking-goal
-        class="thinking-guide-group rounded-xl"
+        class="daisy-collapse thinking-guide-group rounded-xl"
       >
         <% starting_control = ThinkingTools.control(starting_tool.key) %>
-        <summary id={"thinking-goals-#{group.id}"} class="thinking-guide-summary">
+        <summary
+          id={"thinking-goals-#{group.id}"}
+          class="daisy-collapse-title thinking-guide-summary"
+        >
           <h2 class="flex min-w-0 flex-1 items-center gap-4">
             <ThinkingTools.tool_icon
               name={starting_control.icon}
@@ -41,18 +44,18 @@
             />
             <span class="min-w-0 flex-1">
               <span class="font-serif text-xl font-semibold sm:text-2xl">{group.title}</span>
-              <span class="mt-1 block text-sm font-normal leading-6 text-slate-600">
+              <span class="mt-1 block text-sm font-normal leading-6 text-muted-content">
                 {group.question}
               </span>
             </span>
             <.icon
               name="hero-chevron-down"
-              class="thinking-guide-chevron h-5 w-5 shrink-0 text-teal-800"
+              class="thinking-guide-chevron h-5 w-5 shrink-0 text-primary"
             />
           </h2>
         </summary>
-        <div class="space-y-2 border-t border-stone-200 p-4 sm:p-6">
-          <p class="pb-2 text-sm leading-6 text-slate-600">{group.description}</p>
+        <div class="daisy-collapse-content space-y-2 border-t border-line p-4 sm:p-6">
+          <p class="pb-2 text-sm leading-6 text-muted-content">{group.description}</p>
           <%= for {tool, index} <- Enum.with_index(group.tools) do %>
             <% control = ThinkingTools.control(tool.key) %>
             <article
@@ -60,38 +63,41 @@
               data-thinking-tool
               tabindex="-1"
               class={[
-                "thinking-guide-tool rounded-lg border bg-white",
-                if(index == 0, do: "border-teal-700/40", else: "border-stone-300")
+                "daisy-card",
+                "thinking-guide-tool rounded-lg border bg-base-100",
+                if(index == 0, do: "border-primary/40", else: "border-line")
               ]}
             >
               <details
                 id={"thinking-example-#{tool.key}"}
                 name={"thinking-tools-#{group.id}"}
                 open={index == 0}
-                class="thinking-guide-tool-disclosure"
+                class="daisy-collapse thinking-guide-tool-disclosure"
               >
-                <summary class="thinking-guide-summary items-start gap-3 rounded-lg p-3 hover:bg-stone-50 sm:p-4">
+                <summary class="daisy-collapse-title thinking-guide-summary items-start gap-3 rounded-lg p-3 hover:bg-base-200 sm:p-4">
                   <ThinkingTools.tool_icon name={control.icon} tone={control.tone} />
                   <div class="min-w-0 flex-1">
                     <h3 class="font-semibold leading-6">{control.label}</h3>
-                    <p class="mt-0.5 text-pretty text-sm leading-5 text-slate-600">{tool.help}</p>
+                    <p class="mt-0.5 text-pretty text-sm leading-5 text-muted-content">
+                      {tool.help}
+                    </p>
                   </div>
                   <.icon
                     name="hero-chevron-down"
-                    class="thinking-guide-chevron mt-1 h-4 w-4 shrink-0 text-teal-800"
+                    class="thinking-guide-chevron mt-1 h-4 w-4 shrink-0 text-primary"
                   />
                 </summary>
-                <div class="space-y-4 border-t border-stone-200 p-4 text-sm leading-7 text-slate-600 sm:p-5">
-                  <div class="border-l-2 border-teal-700 pl-4">
-                    <p class="text-xs font-semibold uppercase tracking-wider text-teal-800">
+                <div class="daisy-collapse-content space-y-4 border-t border-line p-4 text-sm leading-7 text-muted-content sm:p-5">
+                  <div class="border-l-2 border-primary pl-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-primary">
                       Try asking
                     </p>
-                    <blockquote class="mt-2 font-serif text-lg leading-7 text-slate-950">
+                    <blockquote class="mt-2 font-serif text-lg leading-7 text-base-content">
                       {tool.example}
                     </blockquote>
                   </div>
                   <div>
-                    <p class="font-semibold text-slate-800">What to look for in the result</p>
+                    <p class="font-semibold text-base-content">What to look for in the result</p>
                     <p class="mt-1">{tool.insight}</p>
                   </div>
                   <p :if={Map.get(tool, :availability)} class="text-xs leading-6">
@@ -104,19 +110,22 @@
         </div>
       </details>
     </div>
-    <section class="mt-8 border-t border-stone-300 pt-6">
+    <section class="mt-8 border-t border-line pt-6">
       <h2 class="font-serif text-xl font-semibold">One useful step can be enough.</h2>
-      <p class="mt-2 max-w-2xl text-sm leading-7 text-slate-600">
+      <p class="mt-2 max-w-2xl text-sm leading-7 text-muted-content">
         Read the result before choosing another tool. What is clearer? What still needs checking? Stop when you have something useful.
       </p>
-      <details id="using-thinking-tools" class="mcp-disclosure mt-4">
-        <summary class="min-h-11 cursor-pointer py-3 text-sm font-semibold text-teal-800">
+      <details
+        id="using-thinking-tools"
+        class="daisy-collapse daisy-collapse-arrow mcp-disclosure mt-4"
+      >
+        <summary class="daisy-collapse-title min-h-11 cursor-pointer py-3 text-sm font-semibold text-primary">
           How to use these tools in the app or with an AI assistant
         </summary>
-        <div class="grid gap-6 pb-4 pt-2 sm:grid-cols-2">
+        <div class="daisy-collapse-content grid gap-6 pb-4 pt-2 sm:grid-cols-2">
           <div>
             <h3 class="font-semibold">In a RationalGrid grid</h3>
-            <p class="mt-2 text-sm leading-7 text-slate-600">
+            <p class="mt-2 text-sm leading-7 text-muted-content">
               Open <strong>Show thinking tools</strong>
               beneath the response form, or select a passage to work on that exact point. Available tools depend on your selection and editing access.
             </p>
@@ -130,7 +139,7 @@
           </div>
           <div>
             <h3 class="font-semibold">With your AI assistant</h3>
-            <p class="mt-2 text-sm leading-7 text-slate-600">
+            <p class="mt-2 text-sm leading-7 text-muted-content">
               Name the idea or passage and ask in ordinary language. Your connected assistant can use a tool and read its result before choosing another step.
             </p>
             <.link
@@ -143,19 +152,19 @@
           </div>
         </div>
       </details>
-      <p class="mt-4 max-w-2xl text-xs leading-6 text-slate-600">
+      <p class="mt-4 max-w-2xl text-xs leading-6 text-muted-content">
         AI-generated arguments and source suggestions need your judgement. Check important claims against their sources, and distinguish facts, interpretations and hypothetical cases.
       </p>
     </section>
     <section
-      class="mcp-panel mt-8 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-teal-700"
+      class="mcp-panel mt-8 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-primary"
       aria-labelledby="thinking-tools-get-started-heading"
     >
       <div>
         <h2 id="thinking-tools-get-started-heading" class="font-serif text-2xl font-semibold">
           Try a tool on your own question
         </h2>
-        <p class="mt-1 text-sm leading-6 text-slate-600">
+        <p class="mt-1 text-sm leading-6 text-muted-content">
           Start a grid, then use a thinking tool on the first answer.
         </p>
       </div>
@@ -164,7 +173,7 @@
         href={start_grid_path(@current_user)}
         data-analytics-event="start_grid_clicked"
         data-analytics-location="thinking_tools"
-        class="mcp-primary-button"
+        class="daisy-btn daisy-btn-primary min-h-11 px-5"
       >
         Get started <.icon name="hero-arrow-right" class="h-4 w-4" />
       </.link>

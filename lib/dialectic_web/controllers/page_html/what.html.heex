@@ -1,5 +1,5 @@
 <div class="container mx-auto p-4">
-  <article class="prose prose-stone prose-md">
+  <article class="prose">
     <h1>RationalGrid</h1>
     <p>
       Dialectics is a method of reasoning that seeks to understand things in their movement and change. It is a way of thinking that is based on the idea that everything is interconnected and that change is constant. Dialectics is a powerful tool for understanding complex systems and for making sense of the world around us.
@@ -13,7 +13,7 @@
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <%= for {instruction, index} <- @instructions |> Enum.with_index() do %>
       <!-- Instruction card -->
-      <div class="bg-white rounded-lg shadow p-4 flex flex-col md:flex-row">
+      <div class="bg-base-100 rounded-lg shadow p-4 flex flex-col md:flex-row">
         <!-- Graph container -->
         <div class="w-full md:w-1/2">
           <div
@@ -32,7 +32,7 @@
         <!-- Description container -->
         <div class="w-full md:w-1/2 p-4">
           <h3 class="text-xl font-bold mb-2">{instruction.title}</h3>
-          <p class="text-gray-700">{instruction.description}</p>
+          <p class="text-base-content">{instruction.description}</p>
         </div>
       </div>
     <% end %>

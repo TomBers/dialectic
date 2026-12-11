@@ -25,11 +25,11 @@ defmodule DialecticWeb.PresentationStageComp do
     ~H"""
     <section
       id="presentation-stage"
-      class="w-full shrink-0 border-b border-slate-200/80 bg-slate-950 text-slate-100 md:h-full md:w-[clamp(20rem,42vw,34rem)] md:border-b-0 md:border-r md:border-slate-800"
+      class="w-full shrink-0 border-b border-line/80 bg-neutral text-base-content md:h-full md:w-[clamp(20rem,42vw,34rem)] md:border-b-0 md:border-r md:border-line"
     >
       <div class="flex h-full flex-col">
-        <div class="border-b border-slate-800 px-5 py-5 sm:px-6">
-          <h2 class="text-2xl font-semibold tracking-tight text-white sm:text-[2rem]">
+        <div class="border-b border-line px-5 py-5 sm:px-6">
+          <h2 class="text-2xl font-semibold tracking-tight text-base-content sm:text-[2rem]">
             {if @active_slide,
               do: NodeTitleHelper.extract_node_title(@active_slide, max_length: :infinity),
               else: @presentation_title}
@@ -42,10 +42,11 @@ defmodule DialecticWeb.PresentationStageComp do
               phx-value-direction="previous"
               disabled={is_nil(@previous_slide)}
               class={[
+                "daisy-btn daisy-btn-ghost h-auto",
                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition",
                 if(is_nil(@previous_slide),
-                  do: "cursor-not-allowed border border-slate-800 bg-slate-900 text-slate-600",
-                  else: "border border-slate-700 bg-slate-900 text-slate-100 hover:border-slate-500"
+                  do: "cursor-not-allowed border border-line bg-neutral text-muted-content",
+                  else: "border border-line bg-neutral text-base-content hover:border-strong-line"
                 )
               ]}
             >
@@ -57,11 +58,12 @@ defmodule DialecticWeb.PresentationStageComp do
               phx-value-direction="next"
               disabled={is_nil(@next_slide)}
               class={[
+                "daisy-btn daisy-btn-ghost h-auto",
                 "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-medium transition",
                 if(is_nil(@next_slide),
-                  do: "cursor-not-allowed border border-slate-800 bg-slate-900 text-slate-600",
+                  do: "cursor-not-allowed border border-line bg-neutral text-muted-content",
                   else:
-                    "border border-indigo-400/40 bg-indigo-500/10 text-indigo-100 hover:border-indigo-300 hover:bg-indigo-500/20"
+                    "border border-accent/40 bg-accent/10 text-accent hover:border-accent/35 hover:bg-accent/20"
                 )
               ]}
             >
@@ -71,13 +73,13 @@ defmodule DialecticWeb.PresentationStageComp do
         </div>
 
         <div class="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-          <section class="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_20px_60px_-40px_rgba(15,23,42,0.95)]">
+          <section class="rounded-2xl border border-line/10 bg-base-100/5 p-4 shadow-[0_20px_60px_-40px_color-mix(in_oklab,_var(--color-info)_30%,_transparent)]">
             <div class="flex items-center justify-between gap-3">
               <div>
-                <h3 class="text-sm font-semibold text-white">Agenda</h3>
-                <p class="mt-1 text-xs text-slate-400">Jump between selected talking points.</p>
+                <h3 class="text-sm font-semibold text-base-content">Agenda</h3>
+                <p class="mt-1 text-xs text-muted-content">Jump between selected talking points.</p>
               </div>
-              <span class="text-xs text-slate-500">
+              <span class="text-xs text-muted-content">
                 {@active_index || 1} of {max(length(@slides), 1)}
               </span>
             </div>
@@ -89,29 +91,29 @@ defmodule DialecticWeb.PresentationStageComp do
                   phx-click="presentation_go_to_slide"
                   phx-value-node-id={slide.id}
                   class={[
+                    "daisy-btn daisy-btn-ghost h-auto whitespace-normal",
                     "flex w-full items-start gap-3 rounded-2xl border px-3 py-3 text-left transition",
                     if(slide.id == @active_slide_id,
                       do:
-                        "border-indigo-300/60 bg-indigo-400/15 shadow-[0_20px_45px_-30px_rgba(99,102,241,0.8)]",
-                      else:
-                        "border-white/10 bg-slate-900/60 hover:border-slate-600 hover:bg-slate-900"
+                        "border-accent/60 bg-accent/4 shadow-[0_20px_45px_-30px_color-mix(in_oklab,_var(--color-accent)_26%,_transparent)]",
+                      else: "border-line/10 bg-neutral/60 hover:border-strong-line hover:bg-neutral"
                     )
                   ]}
                 >
                   <span class={[
                     "mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold",
                     if(slide.id == @active_slide_id,
-                      do: "bg-white text-slate-950",
-                      else: "bg-slate-800 text-slate-200"
+                      do: "bg-base-100 text-base-content",
+                      else: "bg-neutral text-base-content"
                     )
                   ]}>
                     {idx}
                   </span>
                   <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-semibold text-white">
+                    <span class="block truncate text-sm font-semibold text-base-content">
                       {NodeTitleHelper.extract_node_title(slide, max_length: :infinity)}
                     </span>
-                    <span class="mt-1 block text-xs text-slate-400">
+                    <span class="mt-1 block text-xs text-muted-content">
                       {type_label(slide.class)}
                     </span>
                   </span>
@@ -122,13 +124,13 @@ defmodule DialecticWeb.PresentationStageComp do
 
           <section
             id="presentation-current-slide"
-            class="overflow-hidden rounded-[1.75rem] border border-slate-200/70 bg-white text-slate-900 shadow-[0_35px_90px_-55px_rgba(15,23,42,0.55)]"
+            class="overflow-hidden rounded-[1.75rem] border border-line/70 bg-base-100 text-base-content shadow-[0_35px_90px_-55px_color-mix(in_oklab,_var(--color-info)_18%,_transparent)]"
           >
-            <div class="border-b border-slate-200 bg-slate-50/90 px-5 py-4">
-              <p class="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">
+            <div class="border-b border-line bg-base-200/90 px-5 py-4">
+              <p class="text-xs font-semibold uppercase tracking-[0.22em] text-muted-content">
                 Current slide
               </p>
-              <p class="mt-2 text-lg font-semibold tracking-tight text-slate-950">
+              <p class="mt-2 text-lg font-semibold tracking-tight text-base-content">
                 {if @active_slide,
                   do: NodeTitleHelper.extract_node_title(@active_slide, max_length: :infinity),
                   else: "Select a slide"}
@@ -137,7 +139,7 @@ defmodule DialecticWeb.PresentationStageComp do
 
             <div class="px-5 py-5">
               <%= if @active_slide && body_markdown(@active_slide) != "" do %>
-                <article class="prose prose-slate max-w-none prose-headings:tracking-tight prose-p:leading-7 prose-li:leading-7">
+                <article class="prose max-w-none prose-headings:tracking-tight prose-p:leading-7 prose-li:leading-7">
                   <div
                     phx-hook="Markdown"
                     id={"presentation-markdown-body-#{@active_slide.id}"}
@@ -147,7 +149,7 @@ defmodule DialecticWeb.PresentationStageComp do
                   </div>
                 </article>
               <% else %>
-                <p class="text-sm leading-6 text-slate-600">
+                <p class="text-sm leading-6 text-muted-content">
                   This talking point works best as a title slide. Use the agenda and graph structure to elaborate live.
                 </p>
               <% end %>
@@ -155,14 +157,14 @@ defmodule DialecticWeb.PresentationStageComp do
           </section>
 
           <section class="grid gap-4 lg:grid-cols-2">
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <h3 class="text-sm font-semibold text-white">Builds On</h3>
-              <p class="mt-1 text-xs text-slate-400">
+            <div class="rounded-2xl border border-line/10 bg-base-100/5 p-4">
+              <h3 class="text-sm font-semibold text-base-content">Builds On</h3>
+              <p class="mt-1 text-xs text-muted-content">
                 Earlier points in the deck that set this up.
               </p>
               <div class="mt-4 space-y-2">
                 <%= if @parent_slides == [] do %>
-                  <p class="text-sm leading-6 text-slate-400">
+                  <p class="text-sm leading-6 text-muted-content">
                     No earlier deck node links into this point yet.
                   </p>
                 <% else %>
@@ -170,13 +172,13 @@ defmodule DialecticWeb.PresentationStageComp do
                     <button
                       phx-click="presentation_go_to_slide"
                       phx-value-node-id={slide.id}
-                      class="flex w-full items-start gap-2 rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-left transition hover:border-slate-500 hover:bg-slate-900"
+                      class="daisy-btn daisy-btn-outline h-auto whitespace-normal flex w-full items-start gap-2 rounded-xl border border-line/10 bg-neutral/60 px-3 py-2 text-left transition hover:border-strong-line hover:bg-neutral"
                     >
                       <.icon
                         name="hero-arrow-turn-up-left"
-                        class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-content"
                       />
-                      <span class="text-sm leading-5 text-slate-200">
+                      <span class="text-sm leading-5 text-base-content">
                         {NodeTitleHelper.extract_node_title(slide, max_length: :infinity)}
                       </span>
                     </button>
@@ -185,14 +187,14 @@ defmodule DialecticWeb.PresentationStageComp do
               </div>
             </div>
 
-            <div class="rounded-2xl border border-white/10 bg-white/5 p-4">
-              <h3 class="text-sm font-semibold text-white">Leads To</h3>
-              <p class="mt-1 text-xs text-slate-400">
+            <div class="rounded-2xl border border-line/10 bg-base-100/5 p-4">
+              <h3 class="text-sm font-semibold text-base-content">Leads To</h3>
+              <p class="mt-1 text-xs text-muted-content">
                 Where this idea can take the audience next.
               </p>
               <div class="mt-4 space-y-2">
                 <%= if @child_slides == [] do %>
-                  <p class="text-sm leading-6 text-slate-400">
+                  <p class="text-sm leading-6 text-muted-content">
                     No later deck node branches from this point yet.
                   </p>
                 <% else %>
@@ -200,13 +202,13 @@ defmodule DialecticWeb.PresentationStageComp do
                     <button
                       phx-click="presentation_go_to_slide"
                       phx-value-node-id={slide.id}
-                      class="flex w-full items-start gap-2 rounded-xl border border-white/10 bg-slate-900/60 px-3 py-2 text-left transition hover:border-slate-500 hover:bg-slate-900"
+                      class="daisy-btn daisy-btn-outline h-auto whitespace-normal flex w-full items-start gap-2 rounded-xl border border-line/10 bg-neutral/60 px-3 py-2 text-left transition hover:border-strong-line hover:bg-neutral"
                     >
                       <.icon
                         name="hero-arrow-uturn-right"
-                        class="mt-0.5 h-4 w-4 shrink-0 text-slate-400"
+                        class="mt-0.5 h-4 w-4 shrink-0 text-muted-content"
                       />
-                      <span class="text-sm leading-5 text-slate-200">
+                      <span class="text-sm leading-5 text-base-content">
                         {NodeTitleHelper.extract_node_title(slide, max_length: :infinity)}
                       </span>
                     </button>

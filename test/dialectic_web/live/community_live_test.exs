@@ -89,6 +89,11 @@ defmodule DialecticWeb.CommunityLiveTest do
       {:ok, view, _html} = live(conn, ~p"/community?category=all")
       selector = "#community-grid-#{graph.slug}"
 
+      assert has_element?(
+               view,
+               "#community-grid-list.daisy-list " <> selector <> ".daisy-list-row"
+             )
+
       assert has_element?(view, selector <> "-title")
       refute has_element?(view, selector <> ~s( [aria-label^="Created "]))
       refute has_element?(view, selector, "Aug 2026")
@@ -98,8 +103,14 @@ defmodule DialecticWeb.CommunityLiveTest do
       {:ok, view, _html} = live(conn, ~p"/community")
 
       assert has_element?(view, "#community-page-title", "Community grids")
-      assert has_element?(view, "#community-search-form")
-      assert has_element?(view, "#community-search")
+
+      assert has_element?(
+               view,
+               ~s(#community-search-form #community-search-input[aria-label="Search all grids"])
+             )
+
+      assert has_element?(view, "#community-search #community-format-filters")
+      assert has_element?(view, ~s(#community-format-curated[aria-current="page"]))
 
       assert has_element?(
                view,
@@ -107,11 +118,15 @@ defmodule DialecticWeb.CommunityLiveTest do
                "Curated grids"
              )
 
+      view |> element("#community-format-all") |> render_click()
+      assert_patch(view, ~p"/community?category=all")
+      assert has_element?(view, ~s(#community-format-all[aria-current="page"]))
+
+      view |> form("#community-search-form", search: "ethics") |> render_change()
+      assert has_element?(view, "#community-results-heading", "Search results for \"ethics\"")
+
       render_patch(view, ~p"/community?category=deep_dives")
       assert has_element?(view, "#community-results-heading", "Large grids")
-
-      render_patch(view, ~p"/community?search=ethics")
-      assert has_element?(view, "#community-results-heading", "Search results for \"ethics\"")
     end
 
     test "lets admins generate missing tags and updates the row when they arrive", %{conn: conn} do

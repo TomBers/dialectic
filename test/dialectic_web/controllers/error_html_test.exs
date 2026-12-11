@@ -5,10 +5,24 @@ defmodule DialecticWeb.ErrorHTMLTest do
   import Phoenix.Template
 
   test "renders 404.html" do
-    assert render_to_string(DialecticWeb.ErrorHTML, "404", "html", []) == "Not Found"
+    document = error_document("404")
+
+    assert LazyHTML.query(document, "html[data-theme='dim'] #error-page h1")
+           |> LazyHTML.text() == "Not Found"
+
+    assert LazyHTML.query(document, "#error-home-link") |> LazyHTML.attribute("href") == ["/"]
   end
 
   test "renders 500.html" do
-    assert render_to_string(DialecticWeb.ErrorHTML, "500", "html", []) == "Internal Server Error"
+    document = error_document("500")
+
+    assert LazyHTML.query(document, "html[data-theme='dim'] #error-page h1")
+           |> LazyHTML.text() == "Internal Server Error"
+  end
+
+  defp error_document(status) do
+    DialecticWeb.ErrorHTML
+    |> render_to_string(status, "html", [])
+    |> LazyHTML.from_document()
   end
 end

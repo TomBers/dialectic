@@ -106,44 +106,44 @@ defmodule DialecticWeb.GridHistoryComp do
   def render(assigns) do
     ~H"""
     <div id="grid-history-content" class="px-3 pb-4">
-      <p id="grid-history-description" class="mb-5 text-sm leading-6 text-slate-600">
+      <p id="grid-history-description" class="mb-5 text-sm leading-6 text-muted-content">
         Follow the questions, contributions, and edits that shaped this grid, and meet the people behind them.
       </p>
       <div
         id="grid-history-origin"
-        class="mb-5 rounded-xl border border-stone-300 border-l-4 border-l-teal-800 bg-white p-4"
+        class="mb-5 rounded-xl border border-line border-l-4 border-l-primary bg-base-100 p-4"
       >
-        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-teal-800">
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-primary">
           This grid began
         </p>
         <.activity_actor id="grid-history-creator" actor={@creator} name="Community contributor" />
-        <p class="mt-2 text-sm text-slate-600">
+        <p class="mt-2 text-sm text-muted-content">
           Created
           <time datetime={activity_datetime(@graph_struct.inserted_at)}>{activity_timestamp(
             @graph_struct.inserted_at
           )}</time>
         </p>
-        <p class="mt-2 text-sm font-medium text-slate-900">{@graph_struct.title}</p>
+        <p class="mt-2 text-sm font-medium text-base-content">{@graph_struct.title}</p>
       </div>
-      <p :if={!@empty?} class="mb-2 text-[11px] font-medium text-slate-600">
+      <p :if={!@empty?} class="mb-2 text-[11px] font-medium text-muted-content">
         Questions, contributions, and edits · newest first
       </p>
       <ol
         id="grid-activity-log"
         phx-update="stream"
-        class="divide-y divide-stone-300"
+        class="divide-y divide-line"
       >
         <li
           :for={{dom_id, log} <- @streams.events}
           id={dom_id}
           class="py-4"
         >
-          <h3 :if={log.day_label} class="mb-4 text-xs font-semibold text-slate-600">
+          <h3 :if={log.day_label} class="mb-4 text-xs font-semibold text-muted-content">
             {log.day_label}
           </h3>
           <% node_ref = activity_node_ref(log, @graph_id) %>
           <div class="min-w-0">
-            <p class="flex flex-wrap items-center gap-1.5 text-sm leading-6 text-slate-700">
+            <p class="flex flex-wrap items-center gap-1.5 text-sm leading-6 text-base-content">
               <.activity_actor
                 id={"grid-activity-actor-#{log.id}"}
                 actor={log.actor}
@@ -154,14 +154,14 @@ defmodule DialecticWeb.GridHistoryComp do
             <time
               id={"grid-activity-time-#{log.id}"}
               datetime={activity_datetime(log.inserted_at)}
-              class="block text-[11px] font-medium uppercase tracking-[0.08em] text-slate-600"
+              class="block text-[11px] font-medium uppercase tracking-[0.08em] text-muted-content"
             >
               {activity_timestamp(log.inserted_at)}
             </time>
             <%= if node_ref && node_ref.deleted do %>
               <span
                 id={"grid-activity-node-#{log.id}"}
-                class="mt-2 flex max-w-full items-start gap-2 border border-stone-200 bg-stone-50 px-2.5 py-2 text-[11px] font-medium leading-4 text-slate-600"
+                class="mt-2 flex max-w-full items-start gap-2 border border-line bg-base-200 px-2.5 py-2 text-[11px] font-medium leading-4 text-muted-content"
                 title={node_ref.title}
               >
                 <.icon name="hero-trash" class="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -174,12 +174,12 @@ defmodule DialecticWeb.GridHistoryComp do
                   id={"grid-activity-node-#{log.id}"}
                   phx-click="navigate_to_node"
                   phx-value-node_id={node_ref.id}
-                  class="mt-2 flex w-full items-start gap-2 border border-stone-200 bg-stone-50 px-2.5 py-2 text-left text-[11px] font-medium leading-4 text-slate-700 transition-colors hover:border-teal-600 hover:bg-white hover:text-slate-950"
+                  class="daisy-btn daisy-btn-outline h-auto whitespace-normal mt-2 flex w-full items-start gap-2 border border-line bg-base-200 px-2.5 py-2 text-left text-[11px] font-medium leading-4 text-base-content transition-colors hover:border-primary hover:bg-base-100 hover:text-base-content"
                   title={node_ref.title}
                 >
                   <.icon
                     name="hero-arrow-top-right-on-square"
-                    class="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal-700"
+                    class="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
                   />
                   <span class="line-clamp-2">{node_ref.title}</span>
                 </button>
@@ -188,7 +188,7 @@ defmodule DialecticWeb.GridHistoryComp do
           </div>
         </li>
       </ol>
-      <p :if={@empty?} id="grid-activity-log-empty" class="py-6 text-sm leading-6 text-slate-600">
+      <p :if={@empty?} id="grid-activity-log-empty" class="py-6 text-sm leading-6 text-muted-content">
         This grid’s history will appear here as people ask questions, add ideas, and make edits.
       </p>
       <button
@@ -197,7 +197,7 @@ defmodule DialecticWeb.GridHistoryComp do
         type="button"
         phx-click="load_earlier"
         phx-target={@myself}
-        class="mt-4 min-h-11 w-full rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        class="daisy-btn daisy-btn-outline h-auto mt-4 min-h-11 w-full rounded-lg border border-line bg-base-100 px-4 py-2 text-sm font-semibold text-base-content hover:bg-base-200"
         phx-disable-with="Loading…"
       >
         Load earlier activity

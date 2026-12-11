@@ -45,7 +45,7 @@ defmodule DialecticWeb.NodeReadingTools do
         }
         aria-pressed={to_string(@bookmarked?)}
         title={@bookmark_title}
-        class="node-menu-action node-save-action"
+        class="daisy-btn daisy-btn-ghost h-auto node-menu-action node-save-action"
       >
         <span aria-hidden="true" class="inline-flex">
           <.icon
@@ -67,7 +67,7 @@ defmodule DialecticWeb.NodeReadingTools do
         aria-expanded={to_string(@open?)}
         aria-controls={"#{@prefix}-node-#{@node_id}-highlight-list"}
         aria-label={"Highlights (#{@highlight_count})"}
-        class="node-menu-action node-highlights-action"
+        class="daisy-btn daisy-btn-ghost h-auto node-menu-action node-highlights-action"
       >
         <span aria-hidden="true" class="inline-flex">
           <.icon name="hero-pencil" class="h-3.5 w-3.5" />
@@ -88,14 +88,14 @@ defmodule DialecticWeb.NodeReadingTools do
   def node_highlights(assigns) do
     ~H"""
     <ol :if={@open?} id={"#{@prefix}-node-#{@node_id}-highlight-list"} class="node-highlight-list">
-      <li :if={@highlights == []} class="py-3 text-xs leading-5 text-slate-700">
+      <li :if={@highlights == []} class="py-3 text-xs leading-5 text-base-content">
         Select text in this answer to save a highlighted passage.
       </li>
       <li
         :for={{highlight, index} <- Enum.with_index(@highlights, 1)}
         class="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-2 py-3"
       >
-        <span class="pt-0.5 text-right text-xs font-semibold leading-5 text-amber-900">{index}.</span>
+        <span class="pt-0.5 text-right text-xs font-semibold leading-5 text-warning">{index}.</span>
         <div class="min-w-0">
           <button
             id={"#{@prefix}-highlight-link-#{highlight.id}"}
@@ -105,21 +105,21 @@ defmodule DialecticWeb.NodeReadingTools do
                 value: %{id: highlight.id, node_id: @node_id, source: "node_list"}
               )
             }
-            class="w-full rounded-md text-left text-sm italic leading-5 text-slate-950 hover:text-teal-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="daisy-btn daisy-btn-ghost h-auto whitespace-normal w-full rounded-md text-left text-sm italic leading-5 text-base-content hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             title="Jump to this highlighted passage"
           >{highlight_excerpt(highlight)}</button>
           <div
             :if={highlight.links && highlight.links != []}
             class="mt-2 flex flex-wrap items-center gap-1.5"
           >
-            <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-teal-900">Connected ideas</span>
+            <span class="text-[10px] font-semibold uppercase tracking-[0.12em] text-primary">Connected ideas</span>
             <button
               :for={link <- highlight.links}
               id={"#{@prefix}-highlight-link-#{highlight.id}-node-#{link.node_id}"}
               type="button"
               phx-click="navigate_to_node"
               phx-value-node_id={link.node_id}
-              class="inline-flex max-w-full items-start gap-1.5 rounded-md border border-stone-300 bg-white px-2.5 py-1.5 text-left text-xs font-medium leading-4 text-teal-900 hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+              class="daisy-btn daisy-btn-outline h-auto whitespace-normal inline-flex max-w-full items-start gap-1.5 rounded-md border border-line bg-base-100 px-2.5 py-1.5 text-left text-xs font-medium leading-4 text-primary hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               title="Open connected idea"
             >
               <.icon name="hero-link" class="mt-0.5 h-3 w-3 shrink-0" />

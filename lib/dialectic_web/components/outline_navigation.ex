@@ -36,9 +36,9 @@ defmodule DialecticWeb.OutlineNavigation do
             class={[
               "flex min-h-11 min-w-0 flex-1 items-start gap-2 rounded-lg border px-2.5 py-2.5 text-sm leading-5 transition",
               if(@selected_id == row.id,
-                do: "border-teal-900 bg-teal-800 font-semibold text-white",
+                do: "border-primary bg-primary font-semibold text-primary-content",
                 else:
-                  "border-transparent text-slate-800 hover:border-stone-300 hover:bg-white hover:text-slate-950"
+                  "border-transparent text-base-content hover:border-line hover:bg-base-100 hover:text-base-content"
               ),
               row.class == "user" && "text-xs"
             ]}
@@ -53,7 +53,7 @@ defmodule DialecticWeb.OutlineNavigation do
               }
               class={[
                 "mt-0.5 h-4 w-4 shrink-0",
-                if(@selected_id == row.id, do: "text-teal-100", else: "text-slate-600")
+                if(@selected_id == row.id, do: "text-primary", else: "text-muted-content")
               ]}
             />
             <span class="min-w-0 flex-1">
@@ -62,7 +62,7 @@ defmodule DialecticWeb.OutlineNavigation do
                 :if={row.branch?}
                 class={[
                   "mt-0.5 block text-[11px] font-normal",
-                  if(@selected_id == row.id, do: "text-stone-200", else: "text-slate-600")
+                  if(@selected_id == row.id, do: "text-base-content", else: "text-muted-content")
                 ]}
               >{row.directions} paths</span>
             </span>
@@ -75,7 +75,7 @@ defmodule DialecticWeb.OutlineNavigation do
             phx-value-id={row.id}
             aria-expanded={to_string(MapSet.member?(@expanded_ids, row.id))}
             aria-label={"#{if(MapSet.member?(@expanded_ids, row.id), do: "Collapse", else: "Expand")} #{row.title}"}
-            class="inline-flex h-11 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-800"
+            class="daisy-btn daisy-btn-ghost inline-flex h-11 w-8 shrink-0 items-center justify-center rounded-lg text-muted-content hover:bg-base-300 hover:text-base-content"
           >
             <.icon
               name={
@@ -95,7 +95,7 @@ defmodule DialecticWeb.OutlineNavigation do
           phx-click="toggle_outline_comments"
           phx-value-id={row.id}
           aria-expanded={to_string(MapSet.member?(@comment_ids, row.id))}
-          class="ml-8 inline-flex min-h-8 items-center gap-1.5 text-xs text-slate-500 hover:text-teal-800"
+          class="daisy-btn daisy-btn-ghost h-auto ml-8 inline-flex min-h-8 items-center gap-1.5 text-xs text-muted-content hover:text-primary"
         >
           <.icon name="hero-chat-bubble-left" class="h-3.5 w-3.5" /> {row.comments} {if(
             row.comments == 1,
@@ -108,7 +108,7 @@ defmodule DialecticWeb.OutlineNavigation do
           id={if(@mobile, do: "outline-mobile-choose-path", else: "outline-choose-path")}
           type="button"
           phx-click="choose_path"
-          class="mb-2 ml-3 inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-medium text-teal-800 hover:underline"
+          class="daisy-btn daisy-btn-link h-auto mb-2 ml-3 inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-medium text-primary hover:underline"
         >
           <.icon name="hero-arrow-right-circle" class="h-3.5 w-3.5" /> Focus on this thread
         </button>

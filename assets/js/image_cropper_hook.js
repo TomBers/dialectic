@@ -1,3 +1,5 @@
+import { canvasPalette } from "./colors.js";
+
 const DEFAULT_ALLOWED_TYPES = ["image/png", "image/jpeg", "image/webp"];
 
 export const createImageCropperHook = (config) => ({
@@ -189,7 +191,8 @@ export const createImageCropperHook = (config) => ({
   draw() {
     if (!this.ctx) return;
     this.ctx.clearRect(0, 0, this.config.canvasWidth, this.config.canvasHeight);
-    this.ctx.fillStyle = "#f4f4f5";
+    this.canvasBackground ??= canvasPalette()["base-200"];
+    this.ctx.fillStyle = this.canvasBackground;
     this.ctx.fillRect(0, 0, this.config.canvasWidth, this.config.canvasHeight);
 
     if (!this.image) return;

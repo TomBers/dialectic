@@ -82,21 +82,21 @@ defmodule DialecticWeb.HighlightsPanelComp do
   defp link_type_icon("what_if"), do: "hero-question-mark-circle"
   defp link_type_icon(_), do: "hero-link"
 
-  defp link_type_color("explain"), do: "text-gray-500"
-  defp link_type_color("question"), do: "text-sky-500"
-  defp link_type_color("pro"), do: "text-emerald-500"
-  defp link_type_color("con"), do: "text-red-500"
-  defp link_type_color("related_idea"), do: "text-orange-500"
-  defp link_type_color("clarify"), do: "text-teal-500"
-  defp link_type_color("assumptions"), do: "text-amber-500"
-  defp link_type_color("counterexample"), do: "text-red-500"
-  defp link_type_color("implications"), do: "text-indigo-500"
-  defp link_type_color("blind_spots"), do: "text-purple-500"
-  defp link_type_color("says_who"), do: "text-sky-500"
-  defp link_type_color("who_disagrees"), do: "text-rose-500"
-  defp link_type_color("steel_man"), do: "text-yellow-500"
-  defp link_type_color("what_if"), do: "text-fuchsia-500"
-  defp link_type_color(_), do: "text-gray-500"
+  defp link_type_color("explain"), do: "text-muted-content"
+  defp link_type_color("question"), do: "text-info"
+  defp link_type_color("pro"), do: "text-success"
+  defp link_type_color("con"), do: "text-error"
+  defp link_type_color("related_idea"), do: "text-secondary"
+  defp link_type_color("clarify"), do: "text-primary"
+  defp link_type_color("assumptions"), do: "text-warning"
+  defp link_type_color("counterexample"), do: "text-error"
+  defp link_type_color("implications"), do: "text-accent"
+  defp link_type_color("blind_spots"), do: "text-accent"
+  defp link_type_color("says_who"), do: "text-info"
+  defp link_type_color("who_disagrees"), do: "text-error"
+  defp link_type_color("steel_man"), do: "text-warning"
+  defp link_type_color("what_if"), do: "text-accent"
+  defp link_type_color(_), do: "text-muted-content"
 
   defp link_type_label("explain"), do: "Explanation"
   defp link_type_label("question"), do: "Question"
@@ -168,7 +168,7 @@ defmodule DialecticWeb.HighlightsPanelComp do
         <%= for highlight <- @highlights do %>
           <div
             id={"highlight-card-#{highlight.id}"}
-            class="group overflow-hidden rounded-[1.4rem] border border-slate-200 bg-white shadow-[0_14px_32px_-26px_rgba(15,23,42,0.4)] transition duration-200 hover:border-slate-300 hover:shadow-[0_18px_38px_-26px_rgba(15,23,42,0.48)]"
+            class="group overflow-hidden rounded-[1.4rem] border border-line bg-base-100 shadow-[0_14px_32px_-26px_color-mix(in_oklab,_var(--color-info)_13%,_transparent)] transition duration-200 hover:border-line hover:shadow-[0_18px_38px_-26px_color-mix(in_oklab,_var(--color-info)_15%,_transparent)]"
           >
             <%= if @editing_highlight_id == highlight.id do %>
               <.form
@@ -182,14 +182,14 @@ defmodule DialecticWeb.HighlightsPanelComp do
                 <div class="space-y-1">
                   <label
                     for={"highlight-note-#{highlight.id}"}
-                    class="text-xs font-semibold text-slate-700"
+                    class="text-xs font-semibold text-base-content"
                   >
                     Note
                   </label>
                   <textarea
                     id={"highlight-note-#{highlight.id}"}
                     name="note"
-                    class="min-h-[7rem] w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-sm text-slate-900 shadow-inner placeholder:text-slate-400 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-100"
+                    class="daisy-textarea min-h-[7rem] w-full rounded-xl border border-line bg-base-200 px-3 py-2.5 text-sm text-base-content shadow-inner placeholder:text-muted-content focus:border-primary focus:outline-hidden focus:ring-2 focus:ring-primary"
                     rows="4"
                     placeholder="Why this matters"
                     autofocus
@@ -201,14 +201,14 @@ defmodule DialecticWeb.HighlightsPanelComp do
                     type="button"
                     phx-click="cancel_edit"
                     phx-target={@myself}
-                    class="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-slate-900"
+                    class="daisy-btn daisy-btn-outline h-auto inline-flex items-center justify-center rounded-full border border-line bg-base-100 px-3.5 py-2 text-xs font-semibold text-muted-content transition hover:bg-base-200 hover:text-base-content"
                   >
                     Cancel
                   </button>
                   <button
                     id={"highlight-note-save-#{highlight.id}"}
                     type="submit"
-                    class="inline-flex items-center justify-center rounded-full bg-slate-950 px-3.5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800"
+                    class="daisy-btn daisy-btn-neutral h-auto inline-flex items-center justify-center rounded-full px-3.5 py-2 text-xs font-semibold shadow-sm transition"
                   >
                     Save Note
                   </button>
@@ -219,26 +219,26 @@ defmodule DialecticWeb.HighlightsPanelComp do
                 <button
                   id={"highlight-jump-#{highlight.id}"}
                   type="button"
-                  class="relative m-2.5 rounded-2xl bg-white px-4 py-4 text-left ring-1 ring-inset ring-slate-200 transition hover:bg-slate-50 hover:ring-amber-300"
+                  class="daisy-btn daisy-btn-ghost h-auto whitespace-normal relative m-2.5 rounded-2xl bg-base-100 px-4 py-4 text-left ring-1 ring-inset ring-line transition hover:bg-base-200 hover:ring-warning"
                   phx-click="highlight_clicked"
                   phx-value-id={highlight.id}
                   phx-value-node-id={highlight.node_id}
                   title="Go to highlight"
                 >
-                  <blockquote class="border-l-2 border-amber-400 pl-3.5 font-serif text-[15px] italic leading-7 text-slate-900 break-words sm:text-base">
+                  <blockquote class="border-l-2 border-warning/35 pl-3.5 font-serif text-[15px] italic leading-7 text-base-content break-words sm:text-base">
                     “{highlight.selected_text_snapshot}”
                   </blockquote>
                   <div class="mt-3 flex items-start gap-2 pl-3.5">
                     <.icon
                       name="hero-document-text"
-                      class="mt-0.5 h-3.5 w-3.5 shrink-0 text-slate-400"
+                      class="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-content"
                     />
-                    <p class="min-w-0 text-[11px] font-medium leading-4 text-slate-500 break-words">
+                    <p class="min-w-0 text-[11px] font-medium leading-4 text-muted-content break-words">
                       {node_title(@node_titles, highlight.node_id)}
                     </p>
                     <%= if visible_in_view?(highlight, @visible_node_ids) do %>
                       <span
-                        class="mt-1 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-emerald-500 ring-2 ring-emerald-100"
+                        class="mt-1 inline-flex h-2.5 w-2.5 shrink-0 rounded-full bg-success ring-2 ring-success"
                         title="Visible in the current view"
                         aria-label="In view"
                       ></span>
@@ -247,8 +247,8 @@ defmodule DialecticWeb.HighlightsPanelComp do
                 </button>
 
                 <%= if note_present?(highlight) do %>
-                  <div class="mx-3 mt-0 rounded-xl bg-amber-50/70 p-3 text-xs leading-5 text-slate-700 ring-1 ring-inset ring-amber-200/70 break-words">
-                    <div class="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-amber-700">
+                  <div class="mx-3 mt-0 rounded-xl bg-warning/8 p-3 text-xs leading-5 text-base-content ring-1 ring-inset ring-warning/70 break-words">
+                    <div class="mb-1.5 flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-warning">
                       <.icon name="hero-chat-bubble-left-ellipsis" class="h-3.5 w-3.5" /> Your note
                     </div>
                     <p>{highlight.note}</p>
@@ -257,8 +257,8 @@ defmodule DialecticWeb.HighlightsPanelComp do
 
                 <div class="flex flex-col gap-3 px-3 pb-3 pt-2.5">
                   <%= if has_links?(highlight) do %>
-                    <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-1">
-                      <p class="px-2 pb-1 pt-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-indigo-700">
+                    <div class="rounded-xl border border-accent/35 bg-accent/6 p-1">
+                      <p class="px-2 pb-1 pt-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-accent">
                         Connected ideas
                       </p>
                       <div class="flex flex-wrap gap-2">
@@ -269,13 +269,13 @@ defmodule DialecticWeb.HighlightsPanelComp do
                             phx-click="navigate_to_node"
                             phx-value-node_id={link.node_id}
                             title={"Navigate to " <> link_type_label(link.link_type)}
-                            class="inline-flex max-w-full items-start gap-1.5 rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-left transition hover:border-indigo-300 hover:bg-indigo-100"
+                            class="daisy-btn daisy-btn-outline h-auto whitespace-normal inline-flex max-w-full items-start gap-1.5 rounded-lg border border-accent/35 bg-base-100 px-2.5 py-1.5 text-left transition hover:border-accent/35 hover:bg-accent/12"
                           >
                             <.icon
                               name={link_type_icon(link.link_type)}
                               class={"mt-0.5 h-3.5 w-3.5 shrink-0 " <> link_type_color(link.link_type)}
                             />
-                            <span class="min-w-0 whitespace-normal break-words text-[10px] font-medium leading-4 text-slate-600">
+                            <span class="min-w-0 whitespace-normal break-words text-[10px] font-medium leading-4 text-muted-content">
                               {node_title(@node_titles, link.node_id)}
                             </span>
                           </button>
@@ -284,13 +284,13 @@ defmodule DialecticWeb.HighlightsPanelComp do
                     </div>
                   <% end %>
 
-                  <div class="flex items-center justify-end gap-1.5 border-t border-slate-100 pt-2.5">
+                  <div class="flex items-center justify-end gap-1.5 border-t border-line pt-2.5">
                     <button
                       id={"highlight-share-#{highlight.id}"}
                       type="button"
                       phx-click="open_share_modal"
                       phx-value-highlight_id={highlight.id}
-                      class="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                      class="daisy-btn daisy-btn-ghost h-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-muted-content transition hover:bg-base-300 hover:text-base-content"
                       title="Share quote"
                     >
                       <.icon name="hero-share" class="h-3.5 w-3.5" />
@@ -304,7 +304,7 @@ defmodule DialecticWeb.HighlightsPanelComp do
                         phx-click="edit_highlight"
                         phx-target={@myself}
                         phx-value-id={highlight.id}
-                        class="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-slate-900"
+                        class="daisy-btn daisy-btn-ghost h-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-muted-content transition hover:bg-base-300 hover:text-base-content"
                         title={if note_present?(highlight), do: "Edit note", else: "Add note"}
                         aria-label={
                           if note_present?(highlight),
@@ -324,7 +324,7 @@ defmodule DialecticWeb.HighlightsPanelComp do
                         phx-target={@myself}
                         phx-value-id={highlight.id}
                         data-confirm="Are you sure you want to delete this highlight?"
-                        class="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-slate-400 transition hover:bg-red-50 hover:text-red-700"
+                        class="daisy-btn daisy-btn-ghost h-auto inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-[11px] font-semibold text-muted-content transition hover:bg-error/12 hover:text-error"
                         title="Delete highlight"
                       >
                         <.icon name="hero-trash" class="h-3.5 w-3.5" />
@@ -338,12 +338,12 @@ defmodule DialecticWeb.HighlightsPanelComp do
           </div>
         <% end %>
       <% else %>
-        <div class="flex flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-slate-300 bg-white px-5 py-14 text-center shadow-[0_14px_32px_-28px_rgba(15,23,42,0.4)]">
-          <div class="rounded-2xl bg-teal-50 p-3 text-teal-700 ring-1 ring-inset ring-teal-200/70">
+        <div class="flex flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-line bg-base-100 px-5 py-14 text-center shadow-[0_14px_32px_-28px_color-mix(in_oklab,_var(--color-info)_13%,_transparent)]">
+          <div class="rounded-2xl bg-primary/12 p-3 text-primary ring-1 ring-inset ring-primary/70">
             <.icon name="hero-bookmark" class="h-6 w-6" />
           </div>
-          <h3 class="mt-4 text-sm font-semibold text-slate-900">No highlights yet</h3>
-          <p class="mt-2 max-w-xs text-xs leading-5 text-slate-500">
+          <h3 class="mt-4 text-sm font-semibold text-base-content">No highlights yet</h3>
+          <p class="mt-2 max-w-xs text-xs leading-5 text-muted-content">
             Select text to save it here.
           </p>
         </div>

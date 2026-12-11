@@ -203,7 +203,7 @@ defmodule DialecticWeb.InquiryActionsComp do
             disabled={!@can_edit}
           />
         </div>
-        <p :if={!@highlight_only} class="hidden px-1 text-[10px] text-slate-500 md:block">
+        <p :if={!@highlight_only} class="hidden px-1 text-[10px] text-muted-content md:block">
           <%= if @context in [:selection, :answer] do %>
             / to write · T for tools · Esc to leave the form, then close · Option/Alt + Shift + A / R / E{if(
               @context == :selection,
@@ -225,7 +225,7 @@ defmodule DialecticWeb.InquiryActionsComp do
     ~H"""
     <div class="space-y-3">
       <div :for={section <- @sections} class="space-y-1.5">
-        <h4 class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">
+        <h4 class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-content">
           {section.title}
         </h4>
         <div class="inquiry-tools-toolbar grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
@@ -281,12 +281,12 @@ defmodule DialecticWeb.InquiryActionsComp do
         disabled={@disabled}
         {@rest}
         class={[
-          "group/tool flex flex-1 min-h-11 min-w-0 rounded-lg border bg-white text-left text-slate-950 transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-not-allowed disabled:opacity-50",
+          "daisy-btn daisy-btn-ghost h-auto whitespace-normal",
+          "group/tool flex flex-1 min-h-11 min-w-0 rounded-lg border bg-base-100 text-left text-base-content transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50",
           if(@compact,
             do:
-              "inquiry-tool-compact aria-pressed:border-amber-800 aria-pressed:bg-amber-100 items-center gap-2 border-stone-300 py-1.5 pl-1.5 pr-3 hover:border-teal-700 hover:bg-stone-50",
-            else:
-              "w-full items-start gap-3 border-stone-300 p-2.5 hover:border-teal-700 hover:bg-stone-50"
+              "inquiry-tool-compact aria-pressed:border-warning aria-pressed:bg-warning/12 items-center gap-2 border-line py-1.5 pl-1.5 pr-3 hover:border-primary hover:bg-base-200",
+            else: "w-full items-start gap-3 border-line p-2.5 hover:border-primary hover:bg-base-200"
           )
         ]}
       >
@@ -302,7 +302,7 @@ defmodule DialecticWeb.InquiryActionsComp do
             modifier="alt"
             shift
           />
-          <span :if={@description} class="mt-0.5 block text-xs leading-4 text-slate-700">{@description}</span>
+          <span :if={@description} class="mt-0.5 block text-xs leading-4 text-base-content">{@description}</span>
         </span>
         <.shortcut_keycap :if={!@compact && @shortcut} key={@shortcut} modifier="alt" shift quiet />
       </button>
@@ -311,7 +311,7 @@ defmodule DialecticWeb.InquiryActionsComp do
         id={"thinking-guide-#{@id}"}
         tool={@guide_key}
         new_tab
-        class="inline-flex min-h-11 w-8 shrink-0 items-center justify-center text-slate-500 hover:text-teal-800"
+        class="inline-flex min-h-11 w-8 shrink-0 items-center justify-center text-muted-content hover:text-primary"
       >
         <span aria-hidden="true"><.icon name="hero-question-mark-circle" class="h-4 w-4" /></span>
         <span class="sr-only">About {@label}</span>

@@ -643,14 +643,14 @@ defmodule DialecticWeb.LearningLive do
     <section aria-labelledby={@id <> "-heading"}>
       <h2
         id={@id <> "-heading"}
-        class="mb-1 mt-6 px-3 text-sm font-semibold text-slate-700"
+        class="mb-1 mt-6 px-3 text-sm font-semibold text-base-content"
       >
         {@title}
       </h2>
       <div id={@id} phx-update="stream" class="space-y-1">
         <p
           id={@id <> "-empty"}
-          class="hidden px-3 py-2 text-sm leading-6 text-slate-600 only:block"
+          class="hidden px-3 py-2 text-sm leading-6 text-muted-content only:block"
         >
           {@empty_message}
         </p>
@@ -661,10 +661,10 @@ defmodule DialecticWeb.LearningLive do
           data-learning-drop={collection.id}
           aria-current={if(@selected && @selected.id == collection.id, do: "page")}
           class={[
-            "flex items-center gap-2 rounded-md px-3 py-3 text-sm data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500",
+            "flex items-center gap-2 rounded-md px-3 py-3 text-sm data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-primary",
             if(@selected && @selected.id == collection.id,
-              do: "bg-teal-800 font-semibold text-white",
-              else: "hover:bg-white"
+              do: "bg-primary font-semibold text-primary-content",
+              else: "hover:bg-base-100"
             )
           ]}
         >
@@ -710,7 +710,7 @@ defmodule DialecticWeb.LearningLive do
         <h2 id="learning-move-folder-modal-title" class="text-xl font-semibold">
           Move “{@collection.name}”
         </h2>
-        <p id="learning-move-folder-modal-description" class="mt-2 text-sm text-slate-600">
+        <p id="learning-move-folder-modal-description" class="mt-2 text-sm text-muted-content">
           Choose its new location.
         </p>
         <.form
@@ -730,13 +730,13 @@ defmodule DialecticWeb.LearningLive do
             <button
               id="learning-confirm-folder-move"
               type="submit"
-              class="rounded-md bg-teal-800 px-4 py-2 font-semibold text-white"
+              class="daisy-btn daisy-btn-primary h-auto rounded-md px-4 py-2 font-semibold"
             >Move here</button>
             <button
               id="learning-cancel-folder-move"
               type="button"
               phx-click="cancel_move_folder"
-              class="text-sm font-semibold text-slate-600"
+              class="daisy-btn daisy-btn-ghost h-auto text-sm font-semibold text-muted-content"
             >Cancel</button>
           </div>
         </.form>
@@ -750,7 +750,7 @@ defmodule DialecticWeb.LearningLive do
         <h2 id="learning-organise-modal-title" class="text-xl font-semibold">
           Organise grid
         </h2>
-        <p id="learning-organise-modal-description" class="mt-2 text-sm text-slate-600">
+        <p id="learning-organise-modal-description" class="mt-2 text-sm text-muted-content">
           {@organise_title}
         </p>
         <.form
@@ -768,10 +768,14 @@ defmodule DialecticWeb.LearningLive do
             prompt="Choose a topic, collection or folder"
             required
           />
-          <p :if={@collection_options == []} class="text-sm text-slate-600">
+          <p :if={@collection_options == []} class="text-sm text-muted-content">
             Create your first collection in the sidebar, then add this grid.
           </p>
-          <p :if={@collection_options != []} id="learning-filing-hint" class="text-sm text-slate-600">
+          <p
+            :if={@collection_options != []}
+            id="learning-filing-hint"
+            class="text-sm text-muted-content"
+          >
             Within a collection, this moves the grid to its new folder. Other collections and topics keep it.
           </p>
           <div class="flex items-center gap-4">
@@ -779,13 +783,13 @@ defmodule DialecticWeb.LearningLive do
               id="learning-file-grid"
               type="submit"
               disabled={@collection_options == []}
-              class="rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+              class="daisy-btn daisy-btn-primary h-auto rounded-md px-4 py-2 text-sm font-semibold disabled:opacity-50"
             >File grid</button>
             <button
               id="learning-cancel-organise"
               type="button"
               phx-click="cancel_organise"
-              class="text-sm font-semibold text-slate-600"
+              class="daisy-btn daisy-btn-ghost h-auto text-sm font-semibold text-muted-content"
             >Cancel</button>
           </div>
         </.form>
@@ -797,7 +801,7 @@ defmodule DialecticWeb.LearningLive do
         on_cancel={JS.push("cancel_delete_grid")}
       >
         <h2 id="learning-delete-modal-title" class="text-xl font-semibold">Delete grid?</h2>
-        <p id="learning-delete-modal-description" class="mt-3 text-sm leading-6 text-slate-600">
+        <p id="learning-delete-modal-description" class="mt-3 text-sm leading-6 text-muted-content">
           Delete “{@graph_to_delete}” from your grids and collections?
         </p>
         <div class="mt-5 flex gap-4">
@@ -805,22 +809,22 @@ defmodule DialecticWeb.LearningLive do
             id="learning-confirm-delete"
             type="button"
             phx-click="delete_grid"
-            class="rounded-md bg-red-700 px-4 py-2 text-sm font-semibold text-white"
+            class="daisy-btn daisy-btn-error h-auto rounded-md px-4 py-2 text-sm font-semibold"
           >Delete grid</button>
           <button
             id="learning-cancel-delete"
             type="button"
             phx-click="cancel_delete_grid"
-            class="text-sm font-semibold"
+            class="daisy-btn daisy-btn-ghost h-auto text-sm font-semibold"
           >Cancel</button>
         </div>
       </.modal>
-      <div id="learning-workspace" class="min-h-screen bg-[#f4f1e9] text-slate-950">
+      <div id="learning-workspace" class="min-h-screen bg-base-300 text-base-content">
         <div id="learning-drag-controller" phx-hook="LearningDrag" phx-update="ignore"></div>
         <div class="mx-auto max-w-7xl px-4 pb-8 pt-4 sm:px-8 sm:pb-12 sm:pt-5">
           <header
             id="learning-header"
-            class="flex items-center justify-between gap-3 border-b border-stone-300 pb-3"
+            class="flex items-center justify-between gap-3 border-b border-line pb-3"
           >
             <h1 id="learning-title" class="font-serif text-xl font-semibold sm:text-2xl">
               My Learning
@@ -831,7 +835,7 @@ defmodule DialecticWeb.LearningLive do
               aria-controls="learning-sidebar"
               aria-expanded="false"
               aria-haspopup="dialog"
-              class="inline-flex min-h-11 items-center gap-2 rounded-md border border-stone-300 px-3 text-sm font-semibold text-teal-800 hover:bg-white lg:hidden"
+              class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center gap-2 rounded-md border border-line px-3 text-sm font-semibold text-primary hover:bg-base-100 lg:hidden"
             >
               <.icon name="hero-bars-3" class="h-5 w-5" /> Browse
             </button>
@@ -846,7 +850,10 @@ defmodule DialecticWeb.LearningLive do
                   aria-current={if(is_nil(@collection), do: "page")}
                   class={[
                     "flex items-center gap-2 rounded-md px-3 py-3 font-semibold",
-                    if(is_nil(@collection), do: "bg-slate-950 text-white", else: "hover:bg-white")
+                    if(is_nil(@collection),
+                      do: "bg-neutral text-base-content",
+                      else: "hover:bg-base-100"
+                    )
                   ]}
                 >
                   <.icon name="hero-squares-2x2" class="h-5 w-5" /> All of My Learning
@@ -858,39 +865,41 @@ defmodule DialecticWeb.LearningLive do
                 >
                   <details
                     id="learning-create-panel"
-                    class="mt-3 rounded-md border border-stone-300 bg-white p-4"
+                    class="daisy-collapse daisy-collapse-arrow mt-3 rounded-md border border-line bg-base-100 p-4"
                   >
-                    <summary class="cursor-pointer text-sm font-semibold text-teal-800">
+                    <summary class="daisy-collapse-title cursor-pointer text-sm font-semibold text-primary">
                       + New collection
                     </summary>
-                    <.form
-                      for={@collection_form}
-                      id="learning-create-collection"
-                      phx-submit="create_collection"
-                      class="mt-4 space-y-3"
-                    >
-                      <.input
-                        field={@collection_form[:name]}
-                        id="learning-collection-name"
-                        label="Collection name"
-                        placeholder="e.g. Economics"
-                        required
-                        maxlength="80"
-                      />
-                      <.input
-                        field={@collection_form[:description]}
-                        id="learning-collection-description"
-                        type="textarea"
-                        label="Description (optional)"
-                        maxlength="500"
-                      />
-                      <button
-                        id="learning-create-submit"
-                        type="submit"
-                        phx-disable-with="Creating…"
-                        class="rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900"
-                      >Create collection</button>
-                    </.form>
+                    <div class="daisy-collapse-content px-0">
+                      <.form
+                        for={@collection_form}
+                        id="learning-create-collection"
+                        phx-submit="create_collection"
+                        class="mt-4 space-y-3"
+                      >
+                        <.input
+                          field={@collection_form[:name]}
+                          id="learning-collection-name"
+                          label="Collection name"
+                          placeholder="e.g. Economics"
+                          required
+                          maxlength="80"
+                        />
+                        <.input
+                          field={@collection_form[:description]}
+                          id="learning-collection-description"
+                          type="textarea"
+                          label="Description (optional)"
+                          maxlength="500"
+                        />
+                        <button
+                          id="learning-create-submit"
+                          type="submit"
+                          phx-disable-with="Creating…"
+                          class="daisy-btn daisy-btn-primary h-auto rounded-md px-4 py-2 text-sm font-semibold"
+                        >Create collection</button>
+                      </.form>
+                    </div>
                   </details>
                 </LearningComponents.folder_tree>
                 <.learning_group_list
@@ -903,20 +912,20 @@ defmodule DialecticWeb.LearningLive do
                   saved_kind={@saved_kind}
                 />
               </nav>
-              <p class="px-3 text-xs leading-5 text-slate-500">
+              <p class="px-3 text-xs leading-5 text-muted-content">
                 Topics and collections are personal. Grids keep their sharing settings.
               </p>
               <.link
                 id="learning-activity-link"
                 href={~p"/activity"}
-                class="flex items-center gap-2 px-3 text-sm font-semibold text-teal-800"
+                class="flex items-center gap-2 px-3 text-sm font-semibold text-primary"
               >
                 <.icon name="hero-bell" class="h-4 w-4" /> Activity
               </.link>
               <.link
                 id="learning-settings-link"
                 href={~p"/users/settings"}
-                class="flex items-center gap-2 px-3 text-sm font-semibold text-teal-800"
+                class="flex items-center gap-2 px-3 text-sm font-semibold text-primary"
               >
                 <.icon name="hero-cog-6-tooth" class="h-4 w-4" /> Settings
               </.link>
@@ -927,7 +936,7 @@ defmodule DialecticWeb.LearningLive do
                 <ol
                   id="learning-breadcrumbs"
                   phx-update="stream"
-                  class="flex flex-wrap items-center gap-2 text-sm text-teal-800"
+                  class="flex flex-wrap items-center gap-2 text-sm text-primary"
                 >
                   <li
                     :for={{id, folder} <- @streams.breadcrumbs}
@@ -955,7 +964,7 @@ defmodule DialecticWeb.LearningLive do
                   <p
                     id="learning-collection-origin"
                     data-origin={@collection.origin}
-                    class="mt-2 text-sm text-slate-600"
+                    class="mt-2 text-sm text-muted-content"
                   >
                     {if(@collection.origin == :tags,
                       do: "Topic · From your grid tags",
@@ -965,29 +974,33 @@ defmodule DialecticWeb.LearningLive do
                   <p
                     :if={@collection.description}
                     id="learning-collection-summary"
-                    class="mt-2 max-w-2xl whitespace-pre-line text-sm leading-6 text-slate-600"
+                    class="mt-2 max-w-2xl whitespace-pre-line text-sm leading-6 text-muted-content"
                   >
                     {@collection.description}
                   </p>
                 </div>
-                <div class="flex flex-wrap gap-3 text-sm font-semibold text-teal-800">
+                <div class="flex flex-wrap gap-3 text-sm font-semibold text-primary">
                   <.link
                     :if={!@adding?}
                     id="learning-add-existing"
                     patch={~p"/my/learning?collection=#{@collection.id}&add=true"}
-                    class="rounded-md border border-teal-800 px-3 py-2 hover:bg-teal-50"
+                    class="rounded-md border border-primary px-3 py-2 hover:bg-primary/12"
                   >Add existing grids</.link>
                   <.link
                     :if={@adding?}
                     id="learning-done-adding"
                     patch={~p"/my/learning?collection=#{@collection.id}"}
-                    class="rounded-md border border-teal-800 px-3 py-2 hover:bg-teal-50"
+                    class="rounded-md border border-primary px-3 py-2 hover:bg-primary/12"
                   >Done</.link>
-                  <button id="learning-edit-button" type="button" phx-click="edit_collection">Edit {group_kind(
-                    @collection
-                  )}</button>
+                  <button
+                    class="daisy-btn daisy-btn-ghost daisy-btn-sm"
+                    id="learning-edit-button"
+                    type="button"
+                    phx-click="edit_collection"
+                  >Edit {group_kind(@collection)}</button>
                   <button
                     :if={@collection.origin == :manual}
+                    class="daisy-btn daisy-btn-ghost daisy-btn-sm"
                     id="learning-new-folder"
                     type="button"
                     phx-click="new_folder"
@@ -999,7 +1012,7 @@ defmodule DialecticWeb.LearningLive do
                 id="learning-content-filters"
                 aria-label="Learning content"
                 class={[
-                  "flex flex-wrap items-center gap-2 border-b border-stone-300 pb-3",
+                  "flex flex-wrap items-center gap-2 border-b border-line pb-3",
                   @collection && "mt-6"
                 ]}
               >
@@ -1017,8 +1030,8 @@ defmodule DialecticWeb.LearningLive do
                   class={[
                     "rounded-md px-4 py-2 text-sm font-semibold",
                     if(@saved_kind == kind and !@show_new_grid?,
-                      do: "bg-slate-950 text-white",
-                      else: "text-slate-600 hover:bg-white"
+                      do: "bg-neutral text-base-content",
+                      else: "text-muted-content hover:bg-base-100"
                     )
                   ]}
                 >{label}</.link>
@@ -1027,11 +1040,8 @@ defmodule DialecticWeb.LearningLive do
                   patch={new_grid_path(@collection)}
                   aria-current={if(@show_new_grid?, do: "page")}
                   class={[
-                    "inline-flex min-h-11 items-center gap-2 rounded-md px-4 py-2 text-sm font-semibold",
-                    if(@show_new_grid?,
-                      do: "bg-slate-950 text-white",
-                      else: "bg-teal-800 text-white hover:bg-teal-900"
-                    )
+                    "daisy-btn min-h-11",
+                    if(@show_new_grid?, do: "daisy-btn-secondary", else: "daisy-btn-primary")
                   ]}
                 >
                   <.icon name="hero-plus" class="h-4 w-4" /> Create a grid
@@ -1061,7 +1071,7 @@ defmodule DialecticWeb.LearningLive do
                     }
                     phx-debounce="300"
                     maxlength="200"
-                    class="block h-9 w-full rounded-md border border-stone-300 bg-white px-3 text-sm text-slate-950 shadow-sm placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/20"
+                    class="daisy-input daisy-input-sm h-9 w-full text-sm placeholder:text-muted-content"
                   />
                 </.form>
               </nav>
@@ -1072,7 +1082,7 @@ defmodule DialecticWeb.LearningLive do
                 id="learning-create-folder"
                 phx-submit="create_folder"
                 phx-mounted={JS.focus(to: "#learning-folder-name")}
-                class="mt-5 space-y-3 rounded-md border border-stone-300 bg-white p-5"
+                class="mt-5 space-y-3 rounded-md border border-line bg-base-100 p-5"
               >
                 <.input
                   field={@folder_form[:name]}
@@ -1086,9 +1096,10 @@ defmodule DialecticWeb.LearningLive do
                   <button
                     id="learning-create-folder-submit"
                     type="submit"
-                    class="rounded-md bg-teal-800 px-4 py-2 font-semibold text-white"
+                    class="daisy-btn daisy-btn-primary h-auto rounded-md px-4 py-2 font-semibold"
                   >Create folder</button>
                   <button
+                    class="daisy-btn daisy-btn-ghost daisy-btn-sm"
                     id="learning-cancel-folder"
                     type="button"
                     phx-click={JS.push("cancel_folder") |> JS.focus(to: "#learning-new-folder")}
@@ -1110,9 +1121,9 @@ defmodule DialecticWeb.LearningLive do
                     data-learning-folder-drag={folder.id}
                     data-learning-folder-drop={folder.id}
                     data-learning-drop={folder.id}
-                    class="flex items-center gap-3 rounded-md border border-stone-300 bg-white p-4 text-sm font-semibold hover:bg-teal-50 data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500"
+                    class="flex items-center gap-3 rounded-md border border-line bg-base-100 p-4 text-sm font-semibold hover:bg-primary/12 data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-primary"
                   >
-                    <.icon name="hero-folder" class="h-5 w-5 text-teal-800" /> {folder.name}
+                    <.icon name="hero-folder" class="h-5 w-5 text-primary" /> {folder.name}
                   </.link>
                 </div>
               </div>
@@ -1121,7 +1132,7 @@ defmodule DialecticWeb.LearningLive do
                 :if={@show_new_grid?}
                 hidden={@creating_folder? || @editing?}
                 id="learning-create-grid"
-                class="mt-5 max-w-2xl rounded-lg border border-stone-300 bg-white p-5 sm:p-7"
+                class="mt-5 max-w-2xl rounded-lg border border-line bg-base-100 p-5 sm:p-7"
               >
                 <.live_component
                   module={DialecticWeb.NewGridForm}
@@ -1142,7 +1153,7 @@ defmodule DialecticWeb.LearningLive do
                 id="learning-edit-collection"
                 phx-submit="save_collection"
                 phx-mounted={JS.focus(to: "#learning-edit-name")}
-                class="mt-5 space-y-3 rounded-md border border-stone-300 bg-white p-5"
+                class="mt-5 space-y-3 rounded-md border border-line bg-base-100 p-5"
               >
                 <.input
                   field={@edit_form[:name]}
@@ -1162,9 +1173,10 @@ defmodule DialecticWeb.LearningLive do
                   <button
                     id="learning-save-collection"
                     type="submit"
-                    class="rounded-md bg-teal-800 px-4 py-2 text-white"
+                    class="daisy-btn daisy-btn-primary h-auto rounded-md px-4 py-2"
                   >Save changes</button>
                   <button
+                    class="daisy-btn daisy-btn-ghost daisy-btn-sm"
                     id="learning-cancel-edit"
                     type="button"
                     phx-click={JS.push("cancel_edit") |> JS.focus(to: "#learning-edit-button")}
@@ -1174,14 +1186,14 @@ defmodule DialecticWeb.LearningLive do
                     id="learning-move-folder"
                     type="button"
                     phx-click="move_folder"
-                    class="text-teal-800"
+                    class="daisy-btn daisy-btn-ghost h-auto text-primary"
                   >Move {group_kind(@collection)}</button>
                   <button
                     id="learning-delete-collection"
                     type="button"
                     phx-click="delete_collection"
                     data-confirm={"Delete this #{group_kind(@collection)} and any subfolders? Your grids will be kept."}
-                    class="text-red-700"
+                    class="daisy-btn daisy-btn-ghost h-auto text-error"
                   >Delete {group_kind(@collection)}</button>
                 </div>
               </.form>
@@ -1207,30 +1219,30 @@ defmodule DialecticWeb.LearningLive do
                 <p
                   :if={@adding?}
                   id="learning-adding-note"
-                  class="mt-5 rounded-md bg-teal-50 px-4 py-3 text-sm text-teal-900"
+                  class="mt-5 rounded-md bg-primary/12 px-4 py-3 text-sm text-primary"
                 >
                   Choose grids to add to {@collection.name}. A grid can belong to multiple topics and collections.
                 </p>
                 <div
                   id="learning-grids"
                   phx-update="stream"
-                  class="mt-4 divide-y divide-stone-200 overflow-hidden rounded-md border border-stone-300 bg-white"
+                  class="mt-4 divide-y divide-line overflow-hidden rounded-md border border-line bg-base-100"
                 >
                   <div id="learning-no-grids" class="hidden px-6 py-12 text-center only:block">
                     <%= cond do %>
                       <% @search != "" -> %>
                         <h3 class="text-lg font-semibold">No matching grids</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                        <p class="mt-2 text-sm leading-6 text-muted-content">
                           Try a different title, topic or phrase from an answer or highlight.
                         </p>
                       <% @adding? -> %>
                         <h3 class="text-lg font-semibold">No more grids to add</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                        <p class="mt-2 text-sm leading-6 text-muted-content">
                           Create a new grid, or bookmark a community grid to find it here.
                         </p>
                       <% @saved_kind != "all" -> %>
                         <h3 class="text-lg font-semibold">No {@saved_kind} here yet</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                        <p class="mt-2 text-sm leading-6 text-muted-content">
                           {if(@saved_kind == "bookmarks",
                             do: "Open a grid and bookmark an answer to find it here.",
                             else: "Select a passage in a grid and highlight it to find it here."
@@ -1240,22 +1252,22 @@ defmodule DialecticWeb.LearningLive do
                         <h3 id="learning-folder-empty-title" class="text-lg font-semibold">
                           Browse a folder above
                         </h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                        <p class="mt-2 text-sm leading-6 text-muted-content">
                           Select Include subfolders to see their grids together.
                         </p>
                       <% @collection -> %>
                         <h3 class="text-lg font-semibold">
                           No grids in this {group_kind(@collection)}
                         </h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                        <p class="mt-2 text-sm leading-6 text-muted-content">
                           Add an existing grid or start a new one on this subject.
                         </p>
                       <% true -> %>
                         <h3 class="text-lg font-semibold">No grids yet</h3>
-                        <p class="mt-2 text-sm leading-6 text-slate-600">
+                        <p class="mt-2 text-sm leading-6 text-muted-content">
                           Create a grid or bookmark an answer in a <.link
                             navigate={~p"/community"}
-                            class="font-medium text-teal-800 underline underline-offset-4"
+                            class="font-medium text-primary underline underline-offset-4"
                           >community grid</.link>.
                         </p>
                     <% end %>
@@ -1277,14 +1289,14 @@ defmodule DialecticWeb.LearningLive do
                           phx-value-title={grid.title}
                           aria-label={"Organise #{grid.title}; drag to a topic or collection, or click to choose"}
                           title="Drag to a topic or collection, or click to organise"
-                          class="mr-2 inline-flex cursor-grab rounded p-1 text-slate-400 hover:bg-teal-50 hover:text-teal-800 active:cursor-grabbing"
+                          class="daisy-btn daisy-btn-ghost h-auto mr-2 inline-flex cursor-grab rounded p-1 text-muted-content hover:bg-primary/12 hover:text-primary active:cursor-grabbing"
                         >
                           <.icon name="hero-bars-3" class="h-5 w-5" />
                         </button>
                         <.link
                           id={id <> "-open"}
                           href={learning_grid_path(grid, @learning_return_path)}
-                          class="break-words font-serif text-xl font-semibold leading-7 text-slate-950 hover:text-teal-800"
+                          class="break-words font-serif text-xl font-semibold leading-7 text-base-content hover:text-primary"
                         >{grid.title}</.link>
                         <span
                           id={id <> "-access"}
@@ -1293,7 +1305,7 @@ defmodule DialecticWeb.LearningLive do
                           title={if(grid.is_public, do: "Public grid", else: "Private grid")}
                           class={[
                             "ml-1 inline-flex items-center gap-1.5 align-[-0.125em] text-xl leading-none",
-                            if(grid.is_public, do: "text-teal-600", else: "text-amber-600")
+                            if(grid.is_public, do: "text-primary", else: "text-warning")
                           ]}
                         >
                           <.icon
@@ -1307,23 +1319,23 @@ defmodule DialecticWeb.LearningLive do
                         <div
                           :if={grid.collections != [] || grid.tags not in [nil, []]}
                           id={id <> "-metadata"}
-                          class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500"
+                          class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-content"
                         >
                           <.link
                             :for={collection <- grid.collections}
                             id={id <> "-topic-#{collection.id}"}
                             patch={filter_path(collection, @saved_kind)}
-                            class="rounded bg-teal-50 px-2 py-1 text-xs font-medium text-teal-800"
+                            class="rounded bg-primary/12 px-2 py-1 text-xs font-medium text-primary"
                           >{collection.path}</.link>
                           <span
                             :for={{tag, index} <- Enum.with_index(remaining_grid_tags(grid))}
                             data-grid-tag
-                            class="inline-flex items-center gap-2 text-slate-600"
+                            class="inline-flex items-center gap-2 text-muted-content"
                           >
                             <span
                               :if={index > 0 || grid.collections != []}
                               aria-hidden="true"
-                              class="text-slate-300"
+                              class="text-muted-content"
                             >·</span>
                             {tag_label(tag)}
                           </span>
@@ -1335,7 +1347,7 @@ defmodule DialecticWeb.LearningLive do
                           type="button"
                           phx-click="add_grid"
                           phx-value-title={grid.title}
-                          class="rounded-md border border-teal-800 px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50"
+                          class="daisy-btn daisy-btn-outline h-auto rounded-md border border-primary px-3 py-2 text-sm font-semibold text-primary hover:bg-primary/12"
                         >Add to {@collection.name}</button>
                       </div>
                     </div>
@@ -1352,9 +1364,9 @@ defmodule DialecticWeb.LearningLive do
                             if(match.highlight_id, do: [highlight: match.highlight_id], else: [])
                           )
                         }
-                        class="block rounded-md border border-stone-200 bg-stone-50 px-4 py-3 text-sm text-slate-700 hover:border-teal-600"
+                        class="block rounded-md border border-line bg-base-200 px-4 py-3 text-sm text-base-content hover:border-primary"
                       >
-                        <span class="font-semibold text-teal-800">{match.label}</span>
+                        <span class="font-semibold text-primary">{match.label}</span>
                         <p class="mt-1">{match.preview}</p>
                       </.link>
                     </div>
@@ -1363,14 +1375,14 @@ defmodule DialecticWeb.LearningLive do
                       :if={grid.bookmarks != [] || grid.highlights != []}
                       id={id <> "-saved"}
                       open={@saved_kind != "all"}
-                      class="mt-4 rounded-md border border-stone-200 bg-stone-50"
+                      class="daisy-collapse daisy-collapse-arrow mt-4 rounded-md border border-line bg-base-200"
                     >
-                      <summary class="cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700">
+                      <summary class="daisy-collapse-title cursor-pointer px-4 py-3 text-sm font-semibold text-base-content">
                         Saved in this grid · {length(grid.bookmarks)} bookmarks · {length(
                           grid.highlights
                         )} highlights
                       </summary>
-                      <div class="space-y-4 border-t border-stone-200 p-4">
+                      <div class="daisy-collapse-content space-y-4 border-t border-line p-4">
                         <section
                           :if={@saved_kind != "highlights" && grid.bookmarks != []}
                           aria-label="Bookmarks"
@@ -1384,7 +1396,7 @@ defmodule DialecticWeb.LearningLive do
                             <.link
                               id={"learning-bookmark-#{bookmark.id}-open"}
                               href={learning_grid_path(grid, @learning_return_path, bookmark.node_id)}
-                              class="inline-flex items-start gap-2 text-sm font-semibold text-teal-800"
+                              class="inline-flex items-start gap-2 text-sm font-semibold text-primary"
                             >
                               <.icon name="hero-bookmark" class="mt-0.5 h-4 w-4 shrink-0" /> {bookmark.title}
                             </.link>
@@ -1394,7 +1406,7 @@ defmodule DialecticWeb.LearningLive do
                               phx-click="remove_bookmark"
                               phx-value-id={bookmark.id}
                               aria-label={"Remove bookmark: #{bookmark.title}"}
-                              class="text-xs text-slate-500 hover:text-red-700"
+                              class="daisy-btn daisy-btn-ghost h-auto text-xs text-muted-content hover:text-error"
                             >Remove</button>
                           </div>
                         </section>
@@ -1406,7 +1418,7 @@ defmodule DialecticWeb.LearningLive do
                           <div
                             :for={highlight <- grid.highlights}
                             id={"learning-highlight-#{highlight.id}"}
-                            class="border-l-2 border-amber-400 pl-3"
+                            class="border-l-2 border-warning/35 pl-3"
                           >
                             <.link
                               id={"learning-highlight-#{highlight.id}-open"}
@@ -1416,12 +1428,12 @@ defmodule DialecticWeb.LearningLive do
                                   highlight: highlight.id
                                 )
                               }
-                              class="block text-sm leading-6 text-slate-800 hover:text-teal-800"
+                              class="block text-sm leading-6 text-base-content hover:text-primary"
                             >
                               <blockquote>{highlight.selected_text_snapshot}</blockquote>
                               <p
                                 :if={highlight.note && highlight.note != ""}
-                                class="mt-1 text-xs text-slate-500"
+                                class="mt-1 text-xs text-muted-content"
                               >
                                 {highlight.note}
                               </p>
@@ -1432,7 +1444,7 @@ defmodule DialecticWeb.LearningLive do
                               phx-click="remove_highlight"
                               phx-value-id={highlight.id}
                               data-confirm="Remove this saved highlight?"
-                              class="mt-1 text-xs text-slate-500 hover:text-red-700"
+                              class="daisy-btn daisy-btn-ghost h-auto mt-1 text-xs text-muted-content hover:text-error"
                             >Remove highlight</button>
                           </div>
                         </section>
@@ -1441,18 +1453,21 @@ defmodule DialecticWeb.LearningLive do
 
                     <details
                       id={id <> "-manage"}
-                      class="mt-4 border-t border-stone-100 pt-3 text-xs font-semibold"
+                      class="daisy-collapse daisy-collapse-arrow mt-4 border-t border-line pt-3 text-xs font-semibold"
                     >
-                      <summary id={id <> "-manage-toggle"} class="cursor-pointer text-slate-500">
+                      <summary
+                        id={id <> "-manage-toggle"}
+                        class="daisy-collapse-title cursor-pointer text-muted-content"
+                      >
                         Manage grid
                       </summary>
-                      <div class="mt-3 flex flex-wrap items-center gap-4">
+                      <div class="daisy-collapse-content mt-3 flex flex-wrap items-center gap-4">
                         <button
                           id={id <> "-organise"}
                           type="button"
                           phx-click="organise_grid"
                           phx-value-title={grid.title}
-                          class="py-2 text-teal-800"
+                          class="daisy-btn daisy-btn-ghost h-auto py-2 text-primary"
                         >Organise</button>
                         <button
                           :if={
@@ -1464,13 +1479,13 @@ defmodule DialecticWeb.LearningLive do
                           phx-click="remove_grid"
                           phx-value-title={grid.title}
                           aria-label={"Remove #{grid.title} from #{@collection.name}"}
-                          class="py-2 text-slate-500 hover:text-red-700"
+                          class="daisy-btn daisy-btn-ghost h-auto py-2 text-muted-content hover:text-error"
                         >Remove from {group_kind(@collection)}</button>
                         <.link
                           :if={grid.user_id == @current_user.id}
                           id={id <> "-edit"}
                           href={graph_editor_path(grid)}
-                          class="py-2 text-teal-800"
+                          class="py-2 text-primary"
                         >Open grid editor</.link>
                         <button
                           :if={grid.user_id == @current_user.id}
@@ -1483,7 +1498,7 @@ defmodule DialecticWeb.LearningLive do
                               do: "Make this grid public? Anyone will be able to view it."
                             )
                           }
-                          class="py-2 text-slate-600"
+                          class="daisy-btn daisy-btn-ghost h-auto py-2 text-muted-content"
                         >{if(grid.is_public, do: "Make private", else: "Make public")}</button>
                         <button
                           :if={grid.user_id == @current_user.id}
@@ -1491,7 +1506,7 @@ defmodule DialecticWeb.LearningLive do
                           type="button"
                           phx-click="show_delete_grid"
                           phx-value-title={grid.title}
-                          class="py-2 text-red-700"
+                          class="daisy-btn daisy-btn-ghost h-auto py-2 text-error"
                         >Delete grid</button>
                       </div>
                     </details>
@@ -1502,7 +1517,7 @@ defmodule DialecticWeb.LearningLive do
                   id="learning-load-more"
                   type="button"
                   phx-click="load_more"
-                  class="mt-5 rounded-md border border-stone-400 px-4 py-2 text-sm font-semibold hover:bg-white"
+                  class="daisy-btn daisy-btn-outline h-auto mt-5 rounded-md border border-strong-line px-4 py-2 text-sm font-semibold hover:bg-base-100"
                 >Load more grids</button>
               </div>
             </section>

@@ -70,7 +70,7 @@ defmodule DialecticWeb.ActionToolbarComp do
           data-confirm={if(delete.deletable?, do: "Are you sure you want to delete this node?")}
           aria-disabled={not delete.deletable?}
           data-disabled={not delete.deletable?}
-          class="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:bg-transparent"
+          class="daisy-btn daisy-btn-ghost h-auto inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-xs font-medium text-error transition hover:bg-error/12 disabled:cursor-not-allowed disabled:text-muted-content disabled:hover:bg-transparent"
           title={delete.title}
         >
           <.icon name="hero-trash" class="h-3.5 w-3.5" />
@@ -79,7 +79,7 @@ defmodule DialecticWeb.ActionToolbarComp do
 
         <span
           :if={@can_edit == false}
-          class="ml-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-amber-700"
+          class="ml-1.5 inline-flex items-center gap-1 text-[11px] font-medium text-warning"
           title="Graph is locked; editing is disabled"
         >
           <.icon name="hero-lock-closed" class="h-3 w-3" /> Locked

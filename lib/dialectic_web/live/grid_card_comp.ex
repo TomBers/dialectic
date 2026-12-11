@@ -3,112 +3,112 @@ defmodule DialecticWeb.GridCardComp do
 
   @tag_palettes %{
     philosophy: %{
-      color: "#8b5cf6",
-      pill: "bg-white text-violet-700 ring-violet-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     mind: %{
-      color: "#6366f1",
-      pill: "bg-white text-indigo-700 ring-indigo-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     wellbeing: %{
-      color: "#10b981",
-      pill: "bg-white text-emerald-700 ring-emerald-200"
+      color: "var(--color-success)",
+      pill: "bg-base-100 text-success ring-success"
     },
     technology: %{
-      color: "#3b82f6",
-      pill: "bg-white text-blue-700 ring-blue-200"
+      color: "var(--color-info)",
+      pill: "bg-base-100 text-info ring-info"
     },
     society: %{
-      color: "#f97316",
-      pill: "bg-white text-orange-700 ring-orange-200"
+      color: "var(--color-secondary)",
+      pill: "bg-base-100 text-secondary ring-secondary"
     },
     history: %{
-      color: "#f59e0b",
-      pill: "bg-white text-amber-700 ring-amber-200"
+      color: "var(--color-warning)",
+      pill: "bg-base-100 text-warning ring-warning"
     },
     arts: %{
-      color: "#d946ef",
-      pill: "bg-white text-fuchsia-700 ring-fuchsia-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     science: %{
-      color: "#0ea5e9",
-      pill: "bg-white text-sky-700 ring-sky-200"
+      color: "var(--color-info)",
+      pill: "bg-base-100 text-info ring-info"
     },
     space: %{
-      color: "#6366f1",
-      pill: "bg-white text-indigo-700 ring-indigo-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     earth: %{
-      color: "#84cc16",
-      pill: "bg-white text-lime-700 ring-lime-200"
+      color: "var(--color-primary)",
+      pill: "bg-base-100 text-primary ring-primary"
     },
     sports: %{
-      color: "#14b8a6",
-      pill: "bg-white text-teal-700 ring-teal-200"
+      color: "var(--color-primary)",
+      pill: "bg-base-100 text-primary ring-primary"
     },
     rose: %{
-      color: "#f43f5e",
-      pill: "bg-white text-rose-700 ring-rose-200"
+      color: "var(--color-error)",
+      pill: "bg-base-100 text-error ring-error"
     },
     ember: %{
-      color: "#f97316",
-      pill: "bg-white text-orange-700 ring-orange-200"
+      color: "var(--color-secondary)",
+      pill: "bg-base-100 text-secondary ring-secondary"
     },
     gold: %{
-      color: "#f59e0b",
-      pill: "bg-white text-amber-700 ring-amber-200"
+      color: "var(--color-warning)",
+      pill: "bg-base-100 text-warning ring-warning"
     },
     leaf: %{
-      color: "#84cc16",
-      pill: "bg-white text-lime-700 ring-lime-200"
+      color: "var(--color-primary)",
+      pill: "bg-base-100 text-primary ring-primary"
     },
     forest: %{
-      color: "#22c55e",
-      pill: "bg-white text-green-700 ring-green-200"
+      color: "var(--color-primary)",
+      pill: "bg-base-100 text-primary ring-primary"
     },
     jade: %{
-      color: "#10b981",
-      pill: "bg-white text-emerald-700 ring-emerald-200"
+      color: "var(--color-success)",
+      pill: "bg-base-100 text-success ring-success"
     },
     lagoon: %{
-      color: "#14b8a6",
-      pill: "bg-white text-teal-700 ring-teal-200"
+      color: "var(--color-primary)",
+      pill: "bg-base-100 text-primary ring-primary"
     },
     aqua: %{
-      color: "#06b6d4",
-      pill: "bg-white text-cyan-700 ring-cyan-200"
+      color: "var(--color-info)",
+      pill: "bg-base-100 text-info ring-info"
     },
     sky: %{
-      color: "#0ea5e9",
-      pill: "bg-white text-sky-700 ring-sky-200"
+      color: "var(--color-info)",
+      pill: "bg-base-100 text-info ring-info"
     },
     blue: %{
-      color: "#3b82f6",
-      pill: "bg-white text-blue-700 ring-blue-200"
+      color: "var(--color-info)",
+      pill: "bg-base-100 text-info ring-info"
     },
     indigo: %{
-      color: "#6366f1",
-      pill: "bg-white text-indigo-700 ring-indigo-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     violet: %{
-      color: "#8b5cf6",
-      pill: "bg-white text-violet-700 ring-violet-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     orchid: %{
-      color: "#a855f7",
-      pill: "bg-white text-purple-700 ring-purple-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     magenta: %{
-      color: "#d946ef",
-      pill: "bg-white text-fuchsia-700 ring-fuchsia-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     pink: %{
-      color: "#ec4899",
-      pill: "bg-white text-pink-700 ring-pink-200"
+      color: "var(--color-accent)",
+      pill: "bg-base-100 text-accent ring-accent"
     },
     default: %{
-      color: "#64748b",
-      pill: "bg-white text-slate-600 ring-slate-200"
+      color: "var(--color-muted-content)",
+      pill: "bg-base-100 text-muted-content ring-line"
     }
   }
 
@@ -135,55 +135,55 @@ defmodule DialecticWeb.GridCardComp do
       card: "min-h-[20rem] lg:col-span-3",
       body: "flex flex-1 flex-col p-5",
       title: "line-clamp-3 text-xl",
-      preview: "mt-2.5 line-clamp-3 min-h-14 text-sm leading-6 text-slate-600",
+      preview: "mt-2.5 line-clamp-3 min-h-14 text-sm leading-6 text-muted-content",
       tag_container: "mt-3.5 flex min-h-7 flex-wrap content-start justify-center gap-1.5",
-      footer: "mt-auto flex items-center justify-between gap-3 border-t border-slate-200 pt-3.5",
+      footer: "mt-auto flex items-center justify-between gap-3 border-t border-line pt-3.5",
       open_link:
-        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition hover:text-teal-900",
+        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:text-primary",
       open_text: "Explore"
     },
     compact: %{
       card: "min-h-[15rem]",
       body: "flex flex-1 flex-col p-4",
       title: "line-clamp-3 text-base",
-      preview: "mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-slate-600",
+      preview: "mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-muted-content",
       tag_container: "mt-3 flex min-h-7 flex-wrap content-start justify-center gap-1.5",
-      footer: "mt-auto flex items-center justify-between gap-2 border-t border-slate-200 pt-3",
+      footer: "mt-auto flex items-center justify-between gap-2 border-t border-line pt-3",
       open_link:
-        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 transition hover:text-teal-900",
+        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-[11px] font-semibold text-primary transition hover:text-primary",
       open_text: "Open"
     },
     community: %{
       card: "min-h-[19rem]",
       body: "flex flex-1 flex-col p-5",
       title: "line-clamp-3 text-lg",
-      preview: "mt-2.5 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600",
+      preview: "mt-2.5 line-clamp-2 min-h-10 text-sm leading-5 text-muted-content",
       tag_container: "mt-3.5 flex min-h-7 flex-wrap content-start justify-center gap-1.5",
-      footer: "mt-auto flex items-center justify-between gap-3 border-t border-slate-200 pt-3.5",
+      footer: "mt-auto flex items-center justify-between gap-3 border-t border-line pt-3.5",
       open_link:
-        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition hover:text-teal-900",
+        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:text-primary",
       open_text: "View grid"
     },
     community_compact: %{
       card: "min-h-[16rem]",
       body: "flex flex-1 flex-col p-4",
       title: "line-clamp-3 text-base",
-      preview: "mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-slate-600",
+      preview: "mt-2 line-clamp-2 min-h-10 text-xs leading-5 text-muted-content",
       tag_container: "mt-3 flex min-h-7 flex-wrap content-start justify-center gap-1.5",
-      footer: "mt-auto flex items-center justify-between gap-2 border-t border-slate-200 pt-3",
+      footer: "mt-auto flex items-center justify-between gap-2 border-t border-line pt-3",
       open_link:
-        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700 transition hover:text-teal-900",
+        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-[11px] font-semibold text-primary transition hover:text-primary",
       open_text: "View grid"
     },
     default: %{
       card: "min-h-[18rem]",
       body: "flex flex-1 flex-col p-4",
       title: "line-clamp-3 text-lg",
-      preview: "mt-2.5 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600",
+      preview: "mt-2.5 line-clamp-2 min-h-10 text-sm leading-5 text-muted-content",
       tag_container: "mt-3.5 flex min-h-7 flex-wrap content-start justify-center gap-1.5",
-      footer: "mt-auto flex items-center justify-between gap-3 border-t border-slate-200 pt-3.5",
+      footer: "mt-auto flex items-center justify-between gap-3 border-t border-line pt-3.5",
       open_link:
-        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-xs font-semibold text-teal-700 transition hover:text-teal-900",
+        "relative z-30 pointer-events-auto inline-flex items-center gap-1 text-xs font-semibold text-primary transition hover:text-primary",
       open_text: "Explore"
     }
   }
@@ -238,11 +238,11 @@ defmodule DialecticWeb.GridCardComp do
       class={editorial_card_class(@variant, @featured_index)}
     >
       <div aria-hidden="true" class="h-1.5 shrink-0" style={@border_style}></div>
-      <div class="flex flex-1 flex-col p-5 sm:p-6">
-        <div class="flex items-center justify-between gap-4 border-b border-stone-200 pb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500">
+      <div class="daisy-card-body gap-0 p-5 sm:p-6">
+        <div class="flex items-center justify-between gap-4 border-b border-line pb-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-content">
           <span>{@label || exploration_label(@node_count)}</span>
           <%= if @show_visibility do %>
-            <span class="inline-flex shrink-0 items-center gap-1.5">
+            <span class="daisy-badge daisy-badge-outline daisy-badge-sm shrink-0 gap-1.5">
               <.icon name={grid_visibility_icon(@graph)} class="h-3.5 w-3.5" />
               {grid_visibility_label(@graph)}
             </span>
@@ -256,7 +256,7 @@ defmodule DialecticWeb.GridCardComp do
         <div class="pt-5">
           <.link
             navigate={graph_path(@graph)}
-            class="block text-balance font-serif text-[1.7rem] font-semibold leading-[1.12] tracking-tight text-slate-950 transition group-hover:text-teal-800 hover:text-teal-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-4"
+            class="block text-balance font-serif text-[1.7rem] font-semibold leading-[1.12] tracking-tight text-base-content transition group-hover:text-primary hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-4"
           >
             {@title}
           </.link>
@@ -264,7 +264,7 @@ defmodule DialecticWeb.GridCardComp do
           <.link
             :if={author_visible?(@author_name)}
             navigate={~p"/u/#{@author_name}"}
-            class="mt-3 inline-flex text-xs font-medium text-slate-500 transition hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+            class="mt-3 inline-flex text-xs font-medium text-muted-content transition hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
           >
             {author_text(@author_name, @author_marker)}
           </.link>
@@ -272,10 +272,10 @@ defmodule DialecticWeb.GridCardComp do
 
         <div class="mt-6 flex flex-wrap gap-x-4 gap-y-2">
           <%= if @tags == [] do %>
-            <span class="text-xs font-medium text-slate-500">Untagged</span>
+            <span class="text-xs font-medium text-muted-content">Untagged</span>
           <% else %>
             <%= for tag <- @tags do %>
-              <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600">
+              <span class="daisy-badge daisy-badge-outline daisy-badge-sm gap-1.5 border-line text-muted-content">
                 <span
                   aria-hidden="true"
                   class="h-1.5 w-1.5 shrink-0 rounded-full"
@@ -288,14 +288,14 @@ defmodule DialecticWeb.GridCardComp do
         </div>
 
         <div class="mt-auto pt-6">
-          <div class="flex items-center justify-between gap-4 border-t border-stone-200 pt-4">
-            <span class="text-xs text-slate-500">
-              <strong class="font-semibold text-slate-800">{@node_count}</strong> connected ideas
+          <div class="flex items-center justify-between gap-4 border-t border-line pt-4">
+            <span class="text-xs text-muted-content">
+              <strong class="font-semibold text-base-content">{@node_count}</strong> connected ideas
             </span>
             <div class="flex items-center gap-2">
               <.link
                 navigate={graph_path(@graph)}
-                class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-800 transition hover:text-teal-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+                class="inline-flex items-center gap-1.5 text-xs font-semibold text-primary transition hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label={"Read grid: " <> @title}
               >
                 Read grid
@@ -318,7 +318,7 @@ defmodule DialecticWeb.GridCardComp do
   defp standard_grid_card(assigns) do
     ~H"""
     <article id={@id} class={card_class(@variant, @featured_index)} style={@border_style}>
-      <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[calc(0.5rem-2px)] bg-white">
+      <div class="flex min-h-0 flex-1 flex-col overflow-hidden rounded-[calc(0.5rem-2px)] bg-base-100">
         <div class={card_body_class(@variant, @featured_index)}>
           <div class={[
             "mb-3.5 flex items-center gap-3",
@@ -328,6 +328,7 @@ defmodule DialecticWeb.GridCardComp do
               :if={@show_badge}
               data-role="grid-card-badge"
               class={[
+                "daisy-badge daisy-badge-sm h-auto",
                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] ring-1 ring-inset",
                 card_badge_class(@primary_tag)
               ]}
@@ -343,7 +344,7 @@ defmodule DialecticWeb.GridCardComp do
               </span>
             <% else %>
               <span
-                class="shrink-0 text-[11px] font-medium text-slate-500"
+                class="shrink-0 text-[11px] font-medium text-muted-content"
                 aria-label={"Created " <> @created_label}
               >
                 {@created_label}
@@ -354,7 +355,7 @@ defmodule DialecticWeb.GridCardComp do
             <.link
               navigate={graph_path(@graph)}
               class={[
-                "relative z-30 block pointer-events-auto font-semibold leading-snug text-slate-950 transition group-hover:text-teal-800 hover:text-teal-900",
+                "relative z-30 block pointer-events-auto font-semibold leading-snug text-base-content transition group-hover:text-primary hover:text-primary",
                 card_title_class(@variant, @featured_index)
               ]}
             >
@@ -364,7 +365,7 @@ defmodule DialecticWeb.GridCardComp do
             <%= if author_visible?(@author_name) and @variant != :compact do %>
               <.link
                 navigate={~p"/u/#{@author_name}"}
-                class="relative z-30 mt-1.5 inline-flex pointer-events-auto text-xs font-medium text-slate-500 transition hover:text-teal-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-200"
+                class="relative z-30 mt-1.5 inline-flex pointer-events-auto text-xs font-medium text-muted-content transition hover:text-primary focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {author_text(@author_name, @author_marker)}
               </.link>
@@ -377,12 +378,13 @@ defmodule DialecticWeb.GridCardComp do
 
           <div class={tag_container_class(@variant)}>
             <%= if @tags == [] do %>
-              <span class="inline-flex items-center rounded-full bg-white px-2.5 py-1 text-[10px] font-medium text-slate-500 shadow-sm ring-1 ring-inset ring-slate-200">
+              <span class="daisy-badge daisy-badge-sm h-auto inline-flex items-center rounded-full bg-base-100 px-2.5 py-1 text-[10px] font-medium text-muted-content shadow-sm ring-1 ring-inset ring-line">
                 Untagged
               </span>
             <% else %>
               <%= for tag <- @tags do %>
                 <span class={[
+                  "daisy-badge daisy-badge-sm h-auto",
                   "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold shadow-sm ring-1 ring-inset",
                   tag_pill_class(tag)
                 ]}>
@@ -398,8 +400,8 @@ defmodule DialecticWeb.GridCardComp do
           </div>
 
           <div class={footer_class(@variant)}>
-            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
-              <.icon name="hero-squares-2x2" class="h-3.5 w-3.5 text-slate-400" />
+            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-muted-content">
+              <.icon name="hero-squares-2x2" class="h-3.5 w-3.5 text-muted-content" />
               {footer_meta_text(@variant, @node_count, @graph)}
             </span>
 
@@ -431,8 +433,10 @@ defmodule DialecticWeb.GridCardComp do
 
   def preview_sentence(graph), do: graph_preview_sentence(graph, graph_node_count(graph))
 
-  def tag_pill_classes(tag), do: tag_pill_class(tag)
-  def tag_color_hex(tag), do: tag_color(tag)
+  def tag_pill_classes(tag),
+    do: ["daisy-badge daisy-badge-outline daisy-badge-sm", tag_pill_class(tag)]
+
+  def tag_color_value(tag), do: tag_color(tag)
   def created_label(graph), do: graph_created_label(graph)
 
   defp editorial_card_class(:featured, 0) do
@@ -446,7 +450,7 @@ defmodule DialecticWeb.GridCardComp do
   defp editorial_card_class(_variant, _index), do: editorial_card_base_class()
 
   defp editorial_card_base_class do
-    "group relative flex min-h-[20rem] flex-col overflow-hidden border border-stone-300 bg-white shadow-[0_12px_32px_-26px_rgba(15,23,42,0.7)] transition duration-200 hover:-translate-y-0.5 hover:border-slate-400 hover:shadow-[0_22px_42px_-26px_rgba(15,23,42,0.55)] focus-within:border-slate-400 focus-within:shadow-[0_22px_42px_-26px_rgba(15,23,42,0.55)]"
+    "daisy-card daisy-card-border group min-h-[20rem] overflow-hidden border-line bg-base-100 shadow-[0_12px_32px_-26px_color-mix(in_oklab,_var(--color-info)_22%,_transparent)] transition duration-200 hover:-translate-y-0.5 hover:border-strong-line hover:shadow-[0_22px_42px_-26px_color-mix(in_oklab,_var(--color-info)_18%,_transparent)] focus-within:border-strong-line focus-within:shadow-[0_22px_42px_-26px_color-mix(in_oklab,_var(--color-info)_18%,_transparent)]"
   end
 
   defp card_class(variant, index) do
@@ -457,7 +461,7 @@ defmodule DialecticWeb.GridCardComp do
   end
 
   defp card_base_class do
-    "group relative flex flex-col overflow-hidden rounded-lg bg-slate-200 p-[2px] shadow-sm transition duration-200 hover:shadow-lg focus-within:shadow-lg"
+    "daisy-card group overflow-hidden rounded-lg bg-base-300 p-[2px] shadow-sm transition duration-200 hover:shadow-lg focus-within:shadow-lg"
   end
 
   defp card_border_style(tags) do
@@ -470,8 +474,8 @@ defmodule DialecticWeb.GridCardComp do
 
     gradient_colors =
       case colors do
-        [] -> [@tag_palettes.default.color, "#cbd5e1"]
-        [color] -> [color, "#cbd5e1"]
+        [] -> [@tag_palettes.default.color, "var(--color-line)"]
+        [color] -> [color, "var(--color-line)"]
         colors -> colors
       end
 
@@ -480,12 +484,12 @@ defmodule DialecticWeb.GridCardComp do
 
   defp card_badge_class(tag) do
     case accent_family(tag) do
-      :violet -> "bg-violet-50 text-violet-700 ring-violet-200"
-      :sky -> "bg-sky-50 text-sky-700 ring-sky-200"
-      :emerald -> "bg-emerald-50 text-emerald-700 ring-emerald-200"
-      :amber -> "bg-amber-50 text-amber-800 ring-amber-200"
-      :rose -> "bg-rose-50 text-rose-700 ring-rose-200"
-      :teal -> "bg-teal-50 text-teal-700 ring-teal-200"
+      :violet -> "bg-accent/12 text-accent ring-accent"
+      :sky -> "bg-info/12 text-info ring-info"
+      :emerald -> "bg-success/12 text-success ring-success"
+      :amber -> "bg-warning/12 text-warning ring-warning"
+      :rose -> "bg-error/12 text-error ring-error"
+      :teal -> "bg-primary/12 text-primary ring-primary"
     end
   end
 
@@ -512,7 +516,10 @@ defmodule DialecticWeb.GridCardComp do
   end
 
   defp card_body_class(variant, index) do
-    ["relative z-20 pointer-events-none", variant_class(variant, index, :body)]
+    [
+      "daisy-card-body relative z-20 gap-0 pointer-events-none",
+      variant_class(variant, index, :body)
+    ]
   end
 
   defp card_title_class(variant, index), do: variant_class(variant, index, :title)
@@ -597,11 +604,11 @@ defmodule DialecticWeb.GridCardComp do
   defp grid_visibility_icon(_graph), do: "hero-lock-closed"
 
   defp grid_visibility_class(%{is_public: true}) do
-    "inline-flex shrink-0 items-center gap-1 border border-stone-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600"
+    "daisy-badge daisy-badge-outline daisy-badge-sm h-auto shrink-0 gap-1 border-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-content"
   end
 
   defp grid_visibility_class(_graph) do
-    "inline-flex shrink-0 items-center gap-1 border border-stone-200 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600"
+    "daisy-badge daisy-badge-outline daisy-badge-sm h-auto shrink-0 gap-1 border-line px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-content"
   end
 
   defp graph_node_count(%{node_count: count}) when is_integer(count), do: count

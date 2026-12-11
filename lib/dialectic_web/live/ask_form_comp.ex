@@ -95,15 +95,15 @@ defmodule DialecticWeb.AskFormComp do
         <div
           :if={@show_context && @node && @node.id}
           id={"#{@id}-context"}
-          class="mb-2 rounded-lg bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600"
+          class="mb-2 rounded-lg bg-base-200 px-3 py-2 text-xs leading-5 text-muted-content"
         >
-          <span class="block font-semibold text-slate-800">Responding to</span>
+          <span class="block font-semibold text-base-content">Responding to</span>
           <p class="break-words">{NodeTitleHelper.extract_node_title(@node, max_length: 180)}</p>
         </div>
 
         <div
           id={"#{@id}-primary-actions"}
-          class="min-w-0 rounded-xl border border-stone-400 bg-white p-3 focus-within:border-teal-800 focus-within:ring-2 focus-within:ring-teal-700/20"
+          class="min-w-0 rounded-xl border border-strong-line bg-base-100 p-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
         >
           <.input
             field={@form[:content]}
@@ -120,8 +120,8 @@ defmodule DialecticWeb.AskFormComp do
             class={
               Enum.join(
                 [
-                  "box-border min-h-[4.5rem] w-full resize-none border-0 bg-transparent px-1 py-2 text-base text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-0 sm:text-sm",
-                  if(@disabled, do: "cursor-not-allowed bg-slate-100 text-slate-600", else: "")
+                  "daisy-textarea box-border min-h-[4.5rem] w-full resize-none border-0 bg-transparent px-1 py-2 text-base text-base-content placeholder:text-muted-content focus:outline-hidden focus:ring-0 sm:text-sm",
+                  if(@disabled, do: "cursor-not-allowed bg-base-300 text-muted-content", else: "")
                 ],
                 " "
               )
@@ -130,7 +130,7 @@ defmodule DialecticWeb.AskFormComp do
           <div
             id={"#{@id}-response-actions"}
             class={[
-              "mt-2 gap-2 border-t border-stone-300 pt-3",
+              "mt-2 gap-2 border-t border-line pt-3",
               if(@context == :selection,
                 do: "grid grid-cols-1 items-start sm:grid-cols-2",
                 else: "flex flex-wrap items-stretch"
@@ -155,7 +155,8 @@ defmodule DialecticWeb.AskFormComp do
                 type="submit"
                 disabled={@disabled}
                 class={[
-                  "inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg bg-teal-800 px-5 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:opacity-50",
+                  "daisy-btn daisy-btn-ghost h-auto",
+                  "inline-flex min-h-11 min-w-28 items-center justify-center gap-2 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-content hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50",
                   @context == :selection && "flex-1"
                 ]}
                 title={
@@ -185,7 +186,7 @@ defmodule DialecticWeb.AskFormComp do
               value="post"
               phx-disable-with="Posting…"
               disabled={@disabled || DialecticWeb.GraphHelpers.origin_node?(@node)}
-              class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-stone-400 bg-white px-3 text-sm font-semibold text-slate-950 hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 disabled:cursor-not-allowed disabled:opacity-50"
+              class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-strong-line bg-base-100 px-3 text-sm font-semibold text-base-content hover:bg-base-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
               title="Post your thought to the shared discussion"
             >
               <span>Post thought</span><.shortcut_keycap shift />
@@ -196,11 +197,11 @@ defmodule DialecticWeb.AskFormComp do
             id={"#{@id}-passage-actions"}
             role="group"
             aria-labelledby={"#{@id}-passage-actions-label"}
-            class="mt-3 grid grid-cols-2 gap-2 border-t border-stone-200 pt-3 [&_button]:w-full [&_kbd]:hidden sm:[&_kbd]:inline-flex"
+            class="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-3 [&_button]:w-full [&_kbd]:hidden sm:[&_kbd]:inline-flex"
           >
             <p
               id={"#{@id}-passage-actions-label"}
-              class="col-span-2 text-xs font-medium text-slate-500"
+              class="col-span-2 text-xs font-medium text-muted-content"
             >
               Use selected passage
             </p>
@@ -213,7 +214,7 @@ defmodule DialecticWeb.AskFormComp do
             data-selection-status
             role="status"
             aria-live="polite"
-            class="mt-2 px-1 text-sm text-slate-700 empty:hidden"
+            class="mt-2 px-1 text-sm text-base-content empty:hidden"
           >
           </p>
         </div>
@@ -221,17 +222,17 @@ defmodule DialecticWeb.AskFormComp do
         <p
           :if={!@current_user && @context in [:node, :answer]}
           id={"#{@id}-guest-access"}
-          class="mt-3 text-xs leading-5 text-slate-600"
+          class="mt-3 text-xs leading-5 text-muted-content"
         >
           Reading is available without an account.
           <.link
             href={~p"/users/log_in"}
-            class="font-semibold text-teal-800 underline underline-offset-2"
+            class="font-semibold text-primary underline underline-offset-2"
           >Log in</.link>
           or
           <.link
             href={~p"/users/register"}
-            class="font-semibold text-teal-800 underline underline-offset-2"
+            class="font-semibold text-primary underline underline-offset-2"
           >create an account</.link>
           to ask questions, post thoughts, save bookmarks and highlight passages.
         </p>
@@ -240,16 +241,16 @@ defmodule DialecticWeb.AskFormComp do
           :if={@embedded && !@disabled && @guided_learning?}
           id={"#{@id}-learning-options"}
           aria-labelledby={"#{@id}-learning-heading"}
-          class="mt-4 rounded-xl border border-stone-300 border-l-4 border-l-teal-800 bg-[#f4f1e9] p-3"
+          class="mt-4 rounded-xl border border-line border-l-4 border-l-primary bg-base-300 p-3"
         >
           <h3
             id={"#{@id}-learning-heading"}
-            class="flex items-center gap-2 text-sm font-semibold text-slate-900"
+            class="flex items-center gap-2 text-sm font-semibold text-base-content"
           >
-            <.icon name="hero-academic-cap" class="h-4 w-4 text-teal-800" /> Guide my thinking
-            <span class="text-xs font-normal text-slate-600">Optional</span>
+            <.icon name="hero-academic-cap" class="h-4 w-4 text-primary" /> Guide my thinking
+            <span class="text-xs font-normal text-muted-content">Optional</span>
           </h3>
-          <p id={"#{@id}-learning-description"} class="mt-1 text-xs leading-5 text-slate-600">
+          <p id={"#{@id}-learning-description"} class="mt-1 text-xs leading-5 text-muted-content">
             Get key questions to explore next, helping you examine the idea and develop your understanding. <.tool_link
               tool="learning_plan"
               new_tab
@@ -271,14 +272,14 @@ defmodule DialecticWeb.AskFormComp do
               :if={@context == :answer}
               id={"#{@id}-guided-learning-login"}
               href={~p"/users/log_in"}
-              class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-teal-900 underline underline-offset-4"
+              class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-primary underline underline-offset-4"
             >Sign in for a learning plan</.link>
             <button
               :if={@context == :node}
               id={"#{@id}-guided-learning-signup"}
               type="button"
               phx-click="show_login_required"
-              class="mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-semibold text-teal-900"
+              class="daisy-btn daisy-btn-ghost h-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-semibold text-primary"
             ><.icon name="hero-sparkles" class="h-4 w-4" />Sign in for a learning plan</button>
           <% end %>
         </section>
@@ -286,9 +287,9 @@ defmodule DialecticWeb.AskFormComp do
         <section
           :if={@show_tools}
           id={"#{@id}-thinking-tools"}
-          class="mt-4 border-t border-stone-300 pt-3"
+          class="mt-4 border-t border-line pt-3"
         >
-          <p class="mb-2 text-xs leading-6 text-slate-600">
+          <p class="mb-2 text-xs leading-6 text-muted-content">
             <.tool_link id={"#{@id}-thinking-tools-guide"} new_tab>Choose a thinking tool by what you want to understand</.tool_link>
           </p>
           <div id={"#{@id}-more-tools-row"}>
@@ -303,7 +304,7 @@ defmodule DialecticWeb.AskFormComp do
               phx-target={@tools_target}
               aria-expanded={to_string(@tools_open)}
               aria-controls={@tools_menu_id}
-              class="inquiry-disclosure w-full py-2 pl-2 pr-3 text-left"
+              class="daisy-btn daisy-btn-ghost h-auto whitespace-normal inquiry-disclosure w-full py-2 pl-2 pr-3 text-left"
             >
               <span class="inquiry-disclosure-icon"><.icon name="hero-light-bulb" class="h-4 w-4" /></span>
               <span class="min-w-0 flex-1">
@@ -338,7 +339,7 @@ defmodule DialecticWeb.AskFormComp do
               id={"#{@tools_menu_id}-done"}
               type="button"
               data-tools-close
-              class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-teal-800"
+              class="daisy-btn daisy-btn-ghost h-auto mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-primary"
             ><.icon name="hero-chevron-up" class="h-4 w-4" />Hide thinking tools</button>
           </div>
         </section>

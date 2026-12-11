@@ -1,26 +1,26 @@
 defmodule DialecticWeb.WorkspaceBarComp do
   use DialecticWeb, :html
-  alias DialecticWeb.ColUtils
+  alias DialecticWeb.{ColUtils, KeyboardComponents}
 
   attr :id, :string, required: true
 
   def contribution_sign_in(assigns) do
     ~H"""
-    <section id={@id} class="rounded-xl border border-stone-300 bg-[#f4f1e9] p-4">
-      <h2 class="text-base font-semibold text-slate-950">Log in to contribute</h2>
-      <p class="mt-1 text-sm leading-6 text-slate-700">
+    <section id={@id} class="rounded-xl border border-line bg-base-300 p-4">
+      <h2 class="text-base font-semibold text-base-content">Log in to contribute</h2>
+      <p class="mt-1 text-sm leading-6 text-base-content">
         Ask a follow-up, add a thought or use the thinking tools.
       </p>
       <div class="mt-3 flex flex-wrap items-center gap-4">
         <.link
           id={@id <> "-register"}
           href={~p"/users/register"}
-          class="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+          class="daisy-btn daisy-btn-primary h-auto inline-flex min-h-11 items-center justify-center rounded-lg px-4 py-2 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >Create a free account</.link>
         <.link
           id={@id <> "-login"}
           href={~p"/users/log_in"}
-          class="inline-flex min-h-11 items-center text-sm font-semibold text-teal-800 underline underline-offset-4"
+          class="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4"
         >Log in</.link>
       </div>
     </section>
@@ -57,7 +57,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
           navigate={@return_context.path}
           title={"Back to #{@return_context.label}"}
           aria-label={"Back to #{@return_context.label}"}
-          class="workspace-action"
+          class="daisy-btn daisy-btn-ghost h-auto workspace-action"
         >
           <.icon name="hero-arrow-left" class="h-4 w-4" />
           <span aria-hidden="true" class="workspace-action-label">Back</span>
@@ -80,7 +80,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
           id="reader-tablet-outline"
           type="button"
           phx-click={JS.dispatch("toggle-mobile-outline", to: @layout_target)}
-          class="workspace-action hidden sm:inline-flex lg:hidden"
+          class="daisy-btn daisy-btn-ghost h-auto workspace-action hidden sm:inline-flex lg:hidden"
           data-explore-toggle
           aria-controls="outline-mobile-nav-panel"
           aria-expanded="false"
@@ -104,7 +104,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             data-analytics-location="workspace_bar"
             aria-label="Share grid"
             title="Share grid"
-            class="workspace-action"
+            class="daisy-btn daisy-btn-soft daisy-btn-info h-auto workspace-action border-info/20 bg-info/9 text-info hover:bg-info/15 hover:text-info"
           >
             <.icon name="hero-share" class="h-4 w-4" />
             <span class="workspace-action-label">Share</span>
@@ -118,7 +118,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             aria-expanded="false"
             aria-label="More grid tools"
             title="More grid tools"
-            class="workspace-action hidden sm:inline-flex"
+            class="daisy-btn daisy-btn-ghost h-auto workspace-action hidden sm:inline-flex"
           >
             <.icon name="hero-ellipsis-horizontal" class="h-4 w-4" />
             <span class="workspace-action-label">More</span>
@@ -151,6 +151,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
       aria-label="Grid history: see how this grid was built"
       title="See how this grid was built and who contributed"
       class={[
+        "daisy-btn daisy-btn-ghost h-auto",
         "workspace-action",
         @class
       ]}
@@ -177,24 +178,24 @@ defmodule DialecticWeb.WorkspaceBarComp do
       aria-labelledby={@id <> "-title"}
       tabindex="-1"
       class={[
-        "tools-drawer right-0 z-50 flex w-0 flex-col overflow-hidden border-l border-stone-400 bg-white opacity-0 transform translate-x-full transition-all duration-300 ease-in-out",
+        "tools-drawer right-0 z-50 flex w-0 flex-col overflow-hidden border-l border-strong-line bg-base-100 opacity-0 transform translate-x-full transition-all duration-300 ease-in-out",
         if(@mode == :reader,
           do: "fixed bottom-0 top-10 lg:absolute lg:top-0",
           else: "absolute inset-y-0"
         )
       ]}
     >
-      <div class="tools-drawer-header flex shrink-0 items-center justify-between gap-2 border-b border-slate-950 bg-slate-950 px-3 py-2">
+      <div class="tools-drawer-header flex shrink-0 items-center justify-between gap-2 border-b border-line bg-neutral px-3 py-2">
         <div>
-          <h2 id={@id <> "-title"} class="text-base font-semibold text-white">{@title}</h2>
-          <p :if={@subtitle} class="mt-1 text-xs leading-5 text-stone-300">{@subtitle}</p>
+          <h2 id={@id <> "-title"} class="text-base font-semibold text-base-content">{@title}</h2>
+          <p :if={@subtitle} class="mt-1 text-xs leading-5 text-muted-content">{@subtitle}</p>
         </div>
         <button
           id={@id <> "-close"}
           data-panel-close
           type="button"
           phx-click={JS.dispatch("toggle-panel", to: @layout_target, detail: %{id: @id})}
-          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-slate-600 text-white hover:bg-slate-800"
+          class="daisy-btn daisy-btn-outline daisy-btn-sm inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-strong-line text-base-content hover:bg-neutral"
           aria-label={"Close #{@title}"}
         >
           <.icon name="hero-x-mark" class="h-4 w-4" />
@@ -249,14 +250,14 @@ defmodule DialecticWeb.WorkspaceBarComp do
       >
         <span
           id={"#{@id}-views-label"}
-          class="sr-only text-xs text-slate-600 lg:not-sr-only"
+          class="sr-only text-xs text-muted-content lg:not-sr-only"
         >
           View as
         </span>
         <span id={"#{@id}-views-description"} class="sr-only">
           Document and Grid show the same discussion.
         </span>
-        <div class="workspace-view-switch">
+        <div class="daisy-join shrink-0 rounded-field border border-line/80 bg-base-300/80">
           <.link
             id={"#{@id}-reader"}
             navigate={@reader_path}
@@ -281,13 +282,13 @@ defmodule DialecticWeb.WorkspaceBarComp do
             title="Explore the same discussion as a grid of connected ideas"
             aria-label="Grid view"
           >
-            <img src={~p"/images/favicon-32.png"} alt="" width="16" height="16" class="h-4 w-4" />
+            <.icon name="hero-squares-2x2" class="size-4" />
             <span class={mode_label_classes(@compact)}>Grid</span>
           </.link>
         </div>
       </div>
 
-      <div :if={!@compact} class="hidden h-6 w-px bg-slate-300 sm:block" aria-hidden="true"></div>
+      <div :if={!@compact} class="hidden h-6 w-px bg-strong-line sm:block" aria-hidden="true"></div>
 
       <div class="ml-auto flex shrink-0 flex-nowrap items-center gap-1 sm:ml-0">
         <button
@@ -296,9 +297,10 @@ defmodule DialecticWeb.WorkspaceBarComp do
           type="button"
           phx-click={@mobile_aux_click}
           class={[
+            "daisy-btn daisy-btn-ghost h-auto",
             action_button_classes(@compact),
             "lg:hidden",
-            @mobile_aux_open && "border-slate-300 bg-slate-100 text-slate-950"
+            @mobile_aux_open && "border-line bg-base-300 text-base-content"
           ]}
           title={@mobile_aux_title || @mobile_aux_label}
           aria-label={@mobile_aux_title || @mobile_aux_label}
@@ -317,15 +319,17 @@ defmodule DialecticWeb.WorkspaceBarComp do
           class={search_button_classes(@compact)}
           title={search_button_label(@mode) <> " (⌘K / Ctrl+K)"}
           aria-keyshortcuts="Meta+K Control+K"
+          aria-haspopup="dialog"
           aria-label={search_button_label(@mode)}
         >
           <.icon name="hero-magnifying-glass" class="h-4 w-4" />
           <span class={if(@compact, do: "workspace-action-label", else: "hidden sm:inline")}>
             Search
           </span>
-          <kbd class={kbd_classes(@compact)}>
-            ⌘K
-          </kbd>
+          <KeyboardComponents.shortcut_keycap
+            key="K"
+            class="daisy-kbd daisy-kbd-xs hidden shrink-0 border-line bg-base-300 text-muted-content xl:inline-flex"
+          />
         </button>
 
         <button
@@ -333,7 +337,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
           id={"#{@id}-highlights"}
           type="button"
           phx-click={@highlights_click}
-          class={highlights_button_classes(@compact)}
+          class={["daisy-btn daisy-btn-ghost h-auto", highlights_button_classes(@compact)]}
           data-panel-toggle={@highlights_panel_id}
           aria-controls={@highlights_panel_id}
           aria-expanded={if(@highlights_panel_id, do: "false")}
@@ -382,7 +386,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
       phx-click={@click}
       data-analytics-event="grid_share_opened"
       data-analytics-location="workspace_bar"
-      class={action_button_classes(@compact)}
+      class={["daisy-btn daisy-btn-ghost h-auto", action_button_classes(@compact)]}
       title={share_button_label(@mode)}
       aria-label={share_button_label(@mode)}
     >
@@ -457,7 +461,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
         data-answer-level-toggle
         aria-controls={@id <> "-options"}
         aria-expanded="false"
-        class="inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-slate-700 hover:bg-stone-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800"
+        class="daisy-btn daisy-btn-ghost h-auto inline-flex min-h-11 items-center gap-1.5 rounded-md px-2 text-sm text-base-content hover:bg-base-300 hover:text-base-content focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
       >
         <span>Answer level:</span>
         <span data-answer-level-label>{answer_level_label(@level)}</span>
@@ -467,9 +471,9 @@ defmodule DialecticWeb.WorkspaceBarComp do
         id={@id <> "-options"}
         data-answer-level-options
         hidden
-        class="order-last min-w-0 basis-full rounded-xl border border-stone-300 bg-stone-50 p-1.5 text-slate-950"
+        class="order-last min-w-0 basis-full rounded-xl border border-line bg-base-200 p-1.5 text-base-content"
       >
-        <p id={@id <> "-heading"} class="px-2.5 py-1.5 text-xs font-semibold text-slate-500">
+        <p id={@id <> "-heading"} class="px-2.5 py-1.5 text-xs font-semibold text-muted-content">
           {@heading}
         </p>
         <div
@@ -489,29 +493,29 @@ defmodule DialecticWeb.WorkspaceBarComp do
             phx-click={if(is_nil(@field), do: "set_prompt_mode")}
             phx-value-prompt_mode={if(is_nil(@field), do: level.mode)}
             data-answer-level-choice={level.mode}
-            class="flex min-h-14 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-teal-800 aria-selected:bg-slate-950 aria-selected:text-white"
+            class="daisy-btn daisy-btn-ghost h-auto whitespace-normal flex min-h-14 w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left hover:bg-base-300 focus-visible:outline-2 focus-visible:outline-primary aria-selected:bg-neutral aria-selected:text-base-content"
           >
-            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-teal-800 text-white"><.icon
+            <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-content"><.icon
               name={level.icon}
               class="h-4 w-4"
             /></span>
             <span class="min-w-0 flex-1">
               <span class="block text-sm font-semibold">{level.label}</span>
-              <span class="answer-level-description mt-0.5 block text-xs leading-4 text-slate-600">{level.description}</span>
+              <span class="answer-level-description mt-0.5 block text-xs leading-4 text-muted-content">{level.description}</span>
               <span
                 :if={!@current_user && level.mode != "high_school"}
-                class="answer-level-description block text-xs text-slate-600"
+                class="answer-level-description block text-xs text-muted-content"
               >Log in to use</span>
             </span>
             <span data-answer-level-check hidden={level.mode != @level} aria-hidden="true"><.icon
               name="hero-check"
-              class="h-4 w-4 shrink-0 text-teal-200"
+              class="h-4 w-4 shrink-0 text-primary"
             /></span>
           </button>
         </div>
         <p
           id={@id <> "-hint"}
-          class="mt-1 border-t border-slate-100 px-2.5 pt-2 pb-1 text-xs leading-5 text-slate-500"
+          class="mt-1 border-t border-line px-2.5 pt-2 pb-1 text-xs leading-5 text-muted-content"
         >
           {@hint}
         </p>
@@ -555,7 +559,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
         aria-haspopup="dialog"
         aria-label={"Grid visibility: #{if(@graph_struct.is_public, do: "Public", else: "Private")}"}
         title="View visibility settings"
-        class={dropdown_trigger_classes(@compact, :visibility)}
+        class={["daisy-btn daisy-btn-ghost h-auto", dropdown_trigger_classes(@compact, :visibility)]}
       >
         <.icon
           name={if(@graph_struct.is_public, do: "hero-globe-alt", else: "hero-lock-closed")}
@@ -601,7 +605,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             phx-value-visibility={value}
             data-dropdown-choice={if(!@inline, do: "")}
             aria-pressed={to_string(@graph_struct.is_public == (value == "public"))}
-            class="workspace-dropdown-choice"
+            class="daisy-btn daisy-btn-ghost h-auto workspace-dropdown-choice"
           >
             <span class="workspace-dropdown-option-icon">
               <.icon
@@ -611,7 +615,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             </span>
             <span class="min-w-0 flex-1">
               <span class="workspace-dropdown-option-title">{label}</span>
-              <span class="mt-1 block text-xs leading-5 text-slate-500">{description}</span>
+              <span class="mt-1 block text-xs leading-5 text-muted-content">{description}</span>
             </span>
             <span class="workspace-dropdown-check">
               <.icon
@@ -622,7 +626,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
             </span>
           </button>
         <% else %>
-          <p class="px-3 py-2 text-xs leading-5 text-slate-600">
+          <p class="px-3 py-2 text-xs leading-5 text-muted-content">
             {if(@graph_struct.is_public,
               do: "Anyone can find and view this grid.",
               else: "You have access to this private grid."
@@ -640,7 +644,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
 
   defp dropdown_trigger_classes(compact, kind) do
     [
-      "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50",
+      "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg border border-line bg-base-100 text-xs font-semibold text-base-content hover:bg-base-200",
       if(compact, do: "h-9 w-11", else: "min-h-11 w-full px-3 py-2"),
       compact && if(kind == :level, do: "md:w-[7.5rem]", else: "md:w-[6.25rem]")
     ]
@@ -657,23 +661,21 @@ defmodule DialecticWeb.WorkspaceBarComp do
 
   defp bar_classes(false) do
     [
-      "flex w-full max-w-full flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-[0.95rem] border border-slate-200 bg-white/85 px-1.5 py-1.5 sm:w-auto sm:shrink-0"
+      "flex w-full max-w-full flex-nowrap items-center gap-1.5 whitespace-nowrap rounded-[0.95rem] border border-line bg-base-100/85 px-1.5 py-1.5 sm:w-auto sm:shrink-0"
     ]
   end
 
-  defp mode_link_classes(_active, true), do: "workspace-action"
-
-  defp mode_link_classes(true, false) do
+  defp mode_link_classes(active?, compact?) do
     [
-      "inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition",
-      "bg-slate-950 text-white shadow-sm ring-1 ring-slate-950"
-    ]
-  end
-
-  defp mode_link_classes(false, false) do
-    [
-      "inline-flex h-8 items-center gap-2 rounded-full px-3.5 text-sm font-semibold transition",
-      "text-slate-600 hover:bg-white/70 hover:text-slate-950"
+      "daisy-join-item daisy-btn daisy-btn-sm min-h-8 shrink-0 text-xs font-semibold focus-visible:z-10",
+      if(compact?,
+        do: "h-auto flex-col gap-0.5 px-1.5 py-1 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:py-0",
+        else: "h-8 gap-1.5 px-2.5"
+      ),
+      if(active?,
+        do: "daisy-btn-soft daisy-btn-primary border-primary/25 bg-primary/12 text-primary",
+        else: "daisy-btn-ghost text-muted-content hover:text-base-content"
+      )
     ]
   end
 
@@ -681,22 +683,24 @@ defmodule DialecticWeb.WorkspaceBarComp do
   defp mode_label_classes(false), do: "inline"
 
   defp search_button_classes(true) do
-    "workspace-action"
+    "daisy-btn daisy-btn-outline h-auto workspace-action border-line bg-base-100 hover:border-strong-line"
   end
 
-  defp search_button_classes(false), do: action_button_classes(false)
+  defp search_button_classes(false) do
+    ["daisy-btn daisy-btn-ghost h-auto", action_button_classes(false)]
+  end
 
   defp action_button_classes(true) do
     [
-      "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent bg-slate-50 text-xs font-semibold text-slate-600 transition duration-150 sm:h-7 sm:w-7 sm:bg-transparent",
-      "hover:bg-slate-100 hover:text-slate-950"
+      "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-transparent bg-base-200 text-xs font-semibold text-muted-content transition duration-150 sm:h-7 sm:w-7 sm:bg-transparent",
+      "hover:bg-base-300 hover:text-base-content"
     ]
   end
 
   defp action_button_classes(false) do
     [
-      "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-slate-50 text-sm font-semibold text-slate-600 transition duration-150 sm:w-auto sm:justify-start sm:bg-transparent sm:px-3",
-      "hover:bg-slate-100 hover:text-slate-950"
+      "inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-transparent bg-base-200 text-sm font-semibold text-muted-content transition duration-150 sm:w-auto sm:justify-start sm:bg-transparent sm:px-3",
+      "hover:bg-base-300 hover:text-base-content"
     ]
   end
 
@@ -704,7 +708,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
     [
       "relative inline-flex h-8 w-8 shrink-0 items-center justify-center gap-1.5 overflow-visible rounded-lg border border-transparent text-xs font-semibold transition duration-150 sm:h-7 sm:w-auto sm:px-2",
       ColUtils.tool_color_class("highlight"),
-      "hover:bg-amber-100 hover:text-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+      "hover:bg-warning/12 hover:text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
     ]
   end
 
@@ -712,7 +716,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
     [
       "relative inline-flex h-9 w-9 shrink-0 items-center justify-center gap-1.5 overflow-visible rounded-xl border border-transparent text-sm font-semibold transition duration-150 sm:w-auto sm:justify-start sm:px-3",
       ColUtils.tool_color_class("highlight"),
-      "hover:bg-amber-100 hover:text-amber-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600"
+      "hover:bg-warning/12 hover:text-warning focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-warning"
     ]
   end
 
@@ -722,19 +726,11 @@ defmodule DialecticWeb.WorkspaceBarComp do
   defp highlights_label_classes(false), do: "hidden sm:inline"
 
   defp highlight_count_classes(true) do
-    "absolute -right-1 -top-1 inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-amber-700 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white sm:static sm:ml-0.5 sm:h-auto sm:w-7 sm:bg-amber-100 sm:px-1 sm:py-0.5 sm:text-[11px] sm:text-amber-800 sm:ring-1 sm:ring-inset sm:ring-amber-200"
+    "absolute -right-1 -top-1 inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-full bg-warning px-1 text-[10px] font-semibold leading-none text-warning-content ring-2 ring-line sm:static sm:ml-0.5 sm:h-auto sm:w-7 sm:bg-warning/12 sm:px-1 sm:py-0.5 sm:text-[11px] sm:text-warning sm:ring-1 sm:ring-inset sm:ring-warning"
   end
 
   defp highlight_count_classes(false) do
-    "absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-700 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white sm:static sm:ml-1 sm:h-auto sm:min-w-[1.25rem] sm:bg-amber-100 sm:px-2 sm:py-0.5 sm:text-[11px] sm:text-amber-800 sm:ring-1 sm:ring-inset sm:ring-amber-200"
-  end
-
-  defp kbd_classes(true) do
-    "hidden"
-  end
-
-  defp kbd_classes(false) do
-    "hidden rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-500 sm:inline-flex"
+    "absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-1 text-[10px] font-semibold leading-none text-warning-content ring-2 ring-line sm:static sm:ml-1 sm:h-auto sm:min-w-[1.25rem] sm:bg-warning/12 sm:px-2 sm:py-0.5 sm:text-[11px] sm:text-warning sm:ring-1 sm:ring-inset sm:ring-warning"
   end
 
   defp search_button_label(mode) when mode in [:reader, :graph], do: "Search this grid"

@@ -49,9 +49,11 @@ export function lazyGraphHook(load = () => import("./graph_hook.js")) {
         const message = document.createElement("p");
         message.id = `${this.el.id}-load-error`;
         message.setAttribute("role", "alert");
+        message.className = "daisy-alert daisy-alert-soft daisy-alert-error";
         message.append("The grid could not load. ");
         const reload = document.createElement("button");
         reload.type = "button";
+        reload.className = "daisy-btn daisy-btn-outline daisy-btn-error daisy-btn-sm";
         reload.textContent = "Reload grid";
         reload.addEventListener("click", () => window.location.reload());
         message.append(reload);

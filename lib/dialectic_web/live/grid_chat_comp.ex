@@ -12,7 +12,7 @@ defmodule DialecticWeb.GridChatComp do
       type="button"
       phx-click={JS.dispatch("toggle-panel", to: @layout_target, detail: %{id: "chat-drawer"})}
       data-panel-toggle="chat-drawer"
-      class="workspace-action"
+      class="daisy-btn daisy-btn-ghost h-auto workspace-action"
       aria-controls="chat-drawer"
       aria-expanded="false"
       aria-label={chat_toggle_label(@message_count)}
@@ -20,7 +20,10 @@ defmodule DialecticWeb.GridChatComp do
     >
       <span class="inline-flex items-center gap-1" aria-hidden="true">
         <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
-        <span :if={@message_count > 0} class="text-[10px] tabular-nums lg:text-xs">
+        <span
+          :if={@message_count > 0}
+          class="daisy-badge daisy-badge-soft daisy-badge-info daisy-badge-xs min-w-4 px-1 tabular-nums"
+        >
           {@message_count}
         </span>
       </span>
@@ -46,16 +49,16 @@ defmodule DialecticWeb.GridChatComp do
       role="region"
       aria-labelledby="grid-chat-title"
       class={[
-        "right-0 z-50 w-0 overflow-hidden border-l border-slate-200/90 bg-white opacity-0 shadow-[-28px_0_50px_-40px_rgba(15,23,42,0.42)] transform translate-x-full transition-all duration-300 ease-in-out",
+        "right-0 z-50 w-0 overflow-hidden border-l border-line/90 bg-base-100 opacity-0 shadow-[-28px_0_50px_-40px_color-mix(in_oklab,_var(--color-info)_13%,_transparent)] transform translate-x-full transition-all duration-300 ease-in-out",
         @position_class
       ]}
     >
       <div class="flex h-full min-h-0 flex-col">
-        <div class="border-b border-slate-200/90 bg-white/92 px-4 py-3 backdrop-blur">
+        <div class="border-b border-line/90 bg-base-100/92 px-4 py-3 backdrop-blur">
           <div class="flex items-start justify-between gap-3">
             <div class="min-w-0">
-              <h2 id="grid-chat-title" class="text-lg font-semibold text-slate-950">Chat</h2>
-              <p id="grid-chat-viewer-count" class="text-xs text-slate-600">
+              <h2 id="grid-chat-title" class="text-lg font-semibold text-base-content">Chat</h2>
+              <p id="grid-chat-viewer-count" class="text-xs text-muted-content">
                 {viewer_count_label(@presence_count)}
               </p>
             </div>
@@ -64,7 +67,7 @@ defmodule DialecticWeb.GridChatComp do
                 id="grid-chat-invite"
                 type="button"
                 phx-click="open_share_modal"
-                class="inline-flex h-9 items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-2.5 text-xs font-semibold text-teal-800 hover:bg-teal-50"
+                class="daisy-btn daisy-btn-outline daisy-btn-sm inline-flex h-9 items-center gap-1.5 rounded-xl border border-primary/35 bg-base-100 px-2.5 text-xs font-semibold text-primary hover:bg-primary/12"
                 aria-label="Invite people to this grid"
                 title="Invite people"
               >
@@ -78,7 +81,7 @@ defmodule DialecticWeb.GridChatComp do
                 phx-click={
                   JS.dispatch("toggle-panel", to: @layout_target, detail: %{id: "chat-drawer"})
                 }
-                class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white/90 text-slate-500 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-800"
+                class="daisy-btn daisy-btn-outline daisy-btn-sm inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-line bg-base-100/90 text-muted-content shadow-sm transition hover:border-line hover:bg-base-200 hover:text-base-content"
                 aria-label="Close viewer chat"
                 title="Close panel"
               >
@@ -87,9 +90,9 @@ defmodule DialecticWeb.GridChatComp do
             </div>
           </div>
 
-          <div class="mt-2 rounded-xl border border-slate-200/80 bg-slate-50/80 px-2 py-1.5 ring-1 ring-white/80">
+          <div class="mt-2 rounded-xl border border-line/80 bg-base-200/80 px-2 py-1.5 ring-1 ring-line/80">
             <div class="flex items-center gap-1.5">
-              <p class="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">
+              <p class="shrink-0 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-content">
                 Online
               </p>
               <div
@@ -102,17 +105,17 @@ defmodule DialecticWeb.GridChatComp do
               >
                 <span
                   id="grid-chat-viewers-empty"
-                  class="hidden only:flex shrink-0 rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[11px] text-slate-500 shadow-sm"
+                  class="daisy-badge daisy-badge-sm h-auto hidden only:flex shrink-0 rounded-full border border-line bg-base-100 px-2 py-0.5 text-[11px] text-muted-content shadow-sm"
                 >
                   Just you
                 </span>
                 <div
                   :for={{presence_dom_id, presence} <- @presences}
                   id={presence_dom_id}
-                  class="inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border border-slate-200/90 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 shadow-sm ring-1 ring-white/80"
+                  class="inline-flex max-w-full shrink-0 items-center gap-1.5 rounded-full border border-line/90 bg-base-100 px-2 py-1 text-[11px] font-medium text-base-content shadow-sm ring-1 ring-line/80"
                   title={presence_title(presence)}
                 >
-                  <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-visible rounded-full bg-teal-50 text-[8px] font-bold uppercase text-teal-800">
+                  <span class="relative inline-flex h-5 w-5 shrink-0 items-center justify-center overflow-visible rounded-full bg-primary/12 text-[8px] font-bold uppercase text-primary">
                     <img
                       :if={avatar_url?(presence_avatar_url(presence))}
                       src={presence_avatar_url(presence)}
@@ -126,7 +129,7 @@ defmodule DialecticWeb.GridChatComp do
                   <span class="truncate">{presence_label(presence)}</span>
                   <span
                     :if={presence_session_count(presence) > 1}
-                    class="shrink-0 rounded-full bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-inset ring-slate-200"
+                    class="daisy-badge daisy-badge-sm h-auto shrink-0 rounded-full bg-base-300 px-1.5 py-0.5 text-[10px] font-semibold text-muted-content ring-1 ring-inset ring-line"
                   >
                     {presence_session_count(presence)}
                   </span>
@@ -134,7 +137,7 @@ defmodule DialecticWeb.GridChatComp do
               </div>
             </div>
           </div>
-          <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-slate-500">
+          <div class="mt-2 flex items-center justify-between gap-2 text-[11px] text-muted-content">
             <p
               id="grid-chat-history-status"
               phx-hook="GridChatHistory"
@@ -148,7 +151,7 @@ defmodule DialecticWeb.GridChatComp do
               id="grid-chat-clear-history"
               type="button"
               phx-click="clear_grid_chat_history"
-              class="shrink-0 underline hover:text-slate-800"
+              class="daisy-btn daisy-btn-link h-auto shrink-0 underline hover:text-base-content"
             >
               Clear history
             </button>
@@ -162,15 +165,15 @@ defmodule DialecticWeb.GridChatComp do
           tabindex="0"
           role="region"
           aria-label="Grid chat messages"
-          class="min-h-0 flex-1 space-y-0.5 overflow-y-auto bg-slate-50 px-2.5 py-3"
+          class="min-h-0 flex-1 space-y-0.5 overflow-y-auto bg-base-200 px-2.5 py-3"
         >
           <div
             id="grid-chat-messages-empty"
             class="hidden only:flex h-full items-center justify-center px-3 py-10 text-center"
           >
             <div class="max-w-sm">
-              <p class="text-sm font-semibold text-slate-800">No messages yet</p>
-              <p class="mt-1 text-sm leading-6 text-slate-500">
+              <p class="text-sm font-semibold text-base-content">No messages yet</p>
+              <p class="mt-1 text-sm leading-6 text-muted-content">
                 Send a message to the people viewing this grid.
               </p>
             </div>
@@ -180,11 +183,11 @@ defmodule DialecticWeb.GridChatComp do
               <div class="min-w-0">
                 <div class="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                   <span class={[
-                    "inline-flex h-4 w-4 shrink-0 translate-y-0.5 items-center justify-center overflow-hidden rounded-full text-[7px] font-bold uppercase ring-1 ring-white/90",
+                    "inline-flex h-4 w-4 shrink-0 translate-y-0.5 items-center justify-center overflow-hidden rounded-full text-[7px] font-bold uppercase ring-1 ring-line/90",
                     authored_by_current_user?(message, @current_user) &&
-                      "bg-teal-800 text-white",
+                      "bg-primary text-primary-content",
                     !authored_by_current_user?(message, @current_user) &&
-                      "bg-slate-900 text-white"
+                      "bg-neutral text-base-content"
                   ]}>
                     <img
                       :if={avatar_url?(message_avatar_url(message))}
@@ -200,7 +203,7 @@ defmodule DialecticWeb.GridChatComp do
                     <span class={message_author_classes(message, @current_user)}>
                       {message.author}
                     </span>
-                    <span class="text-[11px] font-medium leading-4 text-slate-400">
+                    <span class="text-[11px] font-medium leading-4 text-muted-content">
                       {message.sent_at_label}
                     </span>
                   </span>
@@ -213,7 +216,7 @@ defmodule DialecticWeb.GridChatComp do
           </div>
         </div>
 
-        <div class="border-t border-slate-200/90 bg-white/94 px-2.5 py-2 backdrop-blur">
+        <div class="border-t border-line/90 bg-base-100/94 px-2.5 py-2 backdrop-blur">
           <.form
             for={@chat_form}
             id="grid-chat-form"
@@ -233,12 +236,12 @@ defmodule DialecticWeb.GridChatComp do
                 autocomplete="off"
                 rows="1"
                 phx-hook="AutoExpandTextarea"
-                class="box-border block w-full overflow-hidden rounded-xl border border-slate-200/90 bg-white px-3 py-2 text-sm leading-5 text-slate-900 shadow-[inset_0_1px_2px_rgba(15,23,42,0.04)] transition placeholder:text-slate-400 focus:border-indigo-300 focus:outline-none focus:ring-4 focus:ring-indigo-100/80 resize-none min-h-[2.5rem] [--auto-expand-max-height:9rem] [--auto-expand-border-threshold:6]"
+                class="daisy-textarea box-border block w-full overflow-hidden rounded-xl border border-line/90 bg-base-100 px-3 py-2 text-sm leading-5 text-base-content shadow-[inset_0_1px_2px_color-mix(in_oklab,_var(--color-info)_1%,_transparent)] transition placeholder:text-muted-content focus:border-accent/35 focus:outline-hidden focus:ring-4 focus:ring-accent/80 resize-none min-h-[2.5rem] [--auto-expand-max-height:9rem] [--auto-expand-border-threshold:6]"
               />
             </div>
             <button
               type="submit"
-              class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-white shadow-[0_12px_24px_-18px_rgba(15,23,42,0.8)] transition hover:bg-slate-800"
+              class="daisy-btn daisy-btn-secondary daisy-btn-square shrink-0"
               aria-label="Send message"
               title="Send"
             >
@@ -264,24 +267,24 @@ defmodule DialecticWeb.GridChatComp do
   defp message_row_classes(message, current_user) do
     [
       "-mx-1 rounded-xl px-1 py-1.5 transition-colors",
-      authored_by_current_user?(message, current_user) && "hover:bg-indigo-50/60",
-      !authored_by_current_user?(message, current_user) && "hover:bg-slate-100/80"
+      authored_by_current_user?(message, current_user) && "hover:bg-accent/7",
+      !authored_by_current_user?(message, current_user) && "hover:bg-base-300/80"
     ]
   end
 
   defp message_author_classes(message, current_user) do
     [
       "text-[12px] font-semibold leading-5",
-      authored_by_current_user?(message, current_user) && "text-indigo-700",
-      !authored_by_current_user?(message, current_user) && "text-slate-900"
+      authored_by_current_user?(message, current_user) && "text-accent",
+      !authored_by_current_user?(message, current_user) && "text-base-content"
     ]
   end
 
   defp message_body_classes(message, current_user) do
     [
       "min-w-0 flex-[1_1_100%] break-words text-left text-sm leading-5 [overflow-wrap:anywhere] sm:flex-1",
-      authored_by_current_user?(message, current_user) && "text-slate-800",
-      !authored_by_current_user?(message, current_user) && "text-slate-700"
+      authored_by_current_user?(message, current_user) && "text-base-content",
+      !authored_by_current_user?(message, current_user) && "text-base-content"
     ]
   end
 

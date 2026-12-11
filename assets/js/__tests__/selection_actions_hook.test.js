@@ -15,11 +15,13 @@ let unsubscribeHighlights;
 
 function mountHook(context = "selection", presentation = "modal") {
   vi.spyOn(navigator, "platform", "get").mockReturnValue("MacIntel");
+  const drawer = presentation === "drawer";
+  const containerTag = drawer ? "div" : "dialog";
   document.body.innerHTML = `
     <button id="answer-trigger">Respond</button>
     <div id="selection-actions-hook">
       <div id="selection-actions" data-graph-id="test-graph" data-can-edit="true" data-action-context="${context}" data-presentation="${presentation}" data-node-id="2" data-answer-title="Practice" data-bookmarked="false" data-trigger-id="answer-trigger" data-draft-key="test-selection-drafts">
-        <div id="selection-actions-modal-selection-actions" class="hidden" aria-hidden="true">
+        <${containerTag} id="selection-actions-modal-selection-actions" ${drawer ? 'class="hidden" aria-hidden="true"' : ""}>
           <div data-selection-dialog tabindex="-1" class="max-w-[620px]"></div>
           <div data-selection-text></div>
           <button type="button" data-selection-copy>
@@ -55,13 +57,18 @@ function mountHook(context = "selection", presentation = "modal") {
           </form>
           <div data-selection-advanced-tools hidden><button type="button" data-selection-action="clarify">Clarify</button><button data-tools-close>Hide tools</button></div><p data-selection-status></p>
           <button type="button" data-selection-close>Close</button>
-        </div>
+        </${containerTag}>
       </div>
     </div>
   `;
 
   hook = Object.create(SelectionActionsHook);
   hook.el = document.querySelector("#selection-actions-hook");
+  if (!drawer) {
+    const dialog = hook.el.querySelector("dialog");
+    dialog.showModal = () => { dialog.open = true; };
+    dialog.close = () => { dialog.open = false; };
+  }
   hook.el.querySelector("[data-selection-advanced-toggle]").scrollIntoView = vi.fn();
   hook.pushEventTo = vi.fn();
   hook.pushEvent = vi.fn();
@@ -129,8 +136,7 @@ describe("SelectionActionsHook", () => {
 
     showSelection();
 
-    expect(instance.modalEl.classList.contains("hidden")).toBe(false);
-    expect(instance.modalEl.getAttribute("aria-hidden")).toBe("false");
+    expect(instance.modalEl.open).toBe(true);
     expect(instance.modalEl.querySelector("[data-selection-text]").textContent).toBe(
       "“working memory”",
     );
@@ -152,7 +158,7 @@ describe("SelectionActionsHook", () => {
 
     expect(window.getSelection().isCollapsed).toBe(true);
     expect(window.getSelection().toString()).toBe("");
-    expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+    expect(instance.modalOpen()).toBe(true);
 
     instance.modalEl
       .querySelector('[data-selection-action="highlight_only"]')
@@ -170,9 +176,9 @@ describe("SelectionActionsHook", () => {
         offsets: { start: 10, end: 24 },
       },
     );
-    expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+    expect(instance.modalOpen()).toBe(true);
     instance.resultHandler({request_id: instance.pendingRequest.id, status: "ok"});
-    expect(instance.modalEl.classList.contains("hidden")).toBe(true);
+    expect(instance.modalOpen()).toBe(false);
   });
 
   it("copies the raw selected text and confirms the action", async () => {
@@ -189,7 +195,7 @@ describe("SelectionActionsHook", () => {
     expect(
       instance.modalEl.querySelector("[data-selection-copy-label]").textContent,
     ).toBe("Copied");
-    expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+    expect(instance.modalOpen()).toBe(true);
     expect(instance.pushEventTo).not.toHaveBeenCalled();
   });
 
@@ -304,7 +310,7 @@ describe("SelectionActionsHook", () => {
     instance.modalEl.querySelector("[data-selection-advanced-toggle]").click();
     instance.modalEl.querySelector("[data-tools-close]").click();
     expect(instance.modalEl.querySelector("[data-selection-advanced-tools]").hidden).toBe(true);
-    expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+    expect(instance.modalOpen()).toBe(true);
     expect(input.value).toBe("My draft");
     expect(instance.pushEventTo).not.toHaveBeenCalled();
   });
@@ -346,7 +352,7 @@ describe("SelectionActionsHook", () => {
     expect(tools.hidden).toBe(false);
     action.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true, cancelable: true}));
     expect(tools.hidden).toBe(true);
-    expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+    expect(instance.modalOpen()).toBe(true);
     expect(document.activeElement).toBe(toggle);
     expect(input.value).toBe("Keep my draft");
   });
@@ -406,9 +412,9 @@ it("focuses with slash and leaves the draft before closing with Escape", () => {
   input.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
   expect(document.activeElement).toBe(dialog);
   expect(input.value).toBe("Keep this draft");
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
-  dialog.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
-  expect(instance.modalEl.classList.contains("hidden")).toBe(true);
+  expect(instance.modalOpen()).toBe(true);
+  instance.modalEl.dispatchEvent(new Event("cancel", { cancelable: true }));
+  expect(instance.modalOpen()).toBe(false);
   expect(instance.pushEventTo).not.toHaveBeenCalled();
 });
 
@@ -486,7 +492,7 @@ it("keeps rejected submissions open and prevents duplicates while saving", () =>
   instance.submitAction("comment", {input: input.value});
   expect(instance.pushEventTo).toHaveBeenCalledOnce();
   instance.resultHandler({request_id: requestId, status: "error", message: "Sign in to continue"});
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
   expect(input.value).toBe("Keep my thought");
   expect(instance.el.querySelector("[data-selection-status]").textContent).toBe("Sign in to continue");
   expect(instance.el.querySelector("[data-selection-input-submit]").disabled).toBe(false);
@@ -500,7 +506,7 @@ it("clears a posted draft only after server confirmation", () => {
   instance.submitAction("comment", {input: input.value});
   expect(input.value).toBe("Saved thought");
   instance.resultHandler({request_id: "unrelated", status: "ok"});
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
   instance.resultHandler({request_id: instance.pendingRequest.id, status: "ok"});
   showSelection();
   expect(input.value).toBe("");
@@ -511,7 +517,7 @@ it("rejects blank text without sending an action", () => {
   showSelection();
   instance.submitAction("comment", {input: "  \n "});
   expect(instance.pushEventTo).not.toHaveBeenCalled();
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
 });
 
 it("restores a guest draft after signing in without reading another user's drafts", () => {
@@ -535,9 +541,9 @@ function showAnswer(detail = {}) {
 it("opens the answer modal without a text selection and ignores passage events", () => {
   const instance = mountHook("answer");
   showSelection();
-  expect(instance.modalEl.classList.contains("hidden")).toBe(true);
+  expect(instance.modalOpen()).toBe(false);
   showAnswer();
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
   expect(instance.modalEl.querySelector("[data-selection-text]").textContent).toBe("Practice in your own words");
   expect(instance.selectionData).toEqual({nodeId: "2"});
   expect(instance.pushEventTo).not.toHaveBeenCalled();
@@ -546,7 +552,7 @@ it("opens the answer modal without a text selection and ignores passage events",
 it("does not open a passage modal for an answer action", () => {
   const instance = mountHook();
   showAnswer();
-  expect(instance.modalEl.classList.contains("hidden")).toBe(true);
+  expect(instance.modalOpen()).toBe(false);
 });
 
 it("preserves each answer draft and learning preference across closing and remounting", () => {
@@ -596,7 +602,7 @@ it("confirms bookmarks while keeping the modal and draft open", () => {
   instance.resultHandler({request_id: instance.pendingRequest.id, status: "ok", bookmarked: true});
   expect(bookmark.getAttribute("aria-pressed")).toBe("true");
   expect(bookmark.textContent).toBe("Bookmarked");
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
   expect(input.value).toBe("Keep my thinking");
   expect(instance.modalEl.querySelector("[data-selection-status]").textContent).toBe("Bookmarked.");
   bookmark.click();
@@ -675,7 +681,7 @@ it("closes the answer modal back to its trigger without losing the draft", () =>
 it("focuses the response region when the drawer opens without focusing the text input", () => {
   const instance = mountHook("answer", "drawer");
   expect(instance.selectionData).toEqual({nodeId: "2"});
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
   expect(document.activeElement).toBe(instance.modalEl.querySelector("[data-selection-dialog]"));
   expect(document.activeElement).not.toBe(instance.modalEl.querySelector("textarea"));
   expect(instance.pushEventTo).not.toHaveBeenCalled();
@@ -698,7 +704,7 @@ it("ignores page keyboard events while a drawer is open", () => {
   trigger.focus();
   trigger.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true, cancelable: true}));
   expect(instance.pushEvent).not.toHaveBeenCalled();
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
   const region = instance.modalEl.querySelector("[data-selection-dialog]");
   region.focus();
   region.dispatchEvent(new KeyboardEvent("keydown", {key: "Escape", bubbles: true, cancelable: true}));
@@ -724,5 +730,5 @@ it("ignores window-targeted keyboard events while passage actions are open", () 
   const instance = mountHook();
   showSelection();
   expect(() => instance.handleKeydown({target: window, key: "Escape"})).not.toThrow();
-  expect(instance.modalEl.classList.contains("hidden")).toBe(false);
+  expect(instance.modalOpen()).toBe(true);
 });

@@ -8,6 +8,7 @@ defmodule DialecticWeb.KeyboardComponents do
   attr :prominent, :boolean, default: false
   attr :quiet, :boolean, default: false
   attr :always_visible, :boolean, default: false
+  attr :class, :string, default: nil
 
   def shortcut_keycap(assigns) do
     assigns =
@@ -52,24 +53,27 @@ defmodule DialecticWeb.KeyboardComponents do
     ~H"""
     <kbd
       aria-hidden="true"
-      class={[
-        "ml-1 shrink-0 items-center font-mono font-medium leading-none",
-        if(@always_visible, do: "inline-flex", else: "hidden md:inline-flex"),
-        if(@quiet,
-          do:
-            "text-slate-500 transition-colors group-hover/tool:text-slate-700 group-focus-visible/tool:text-slate-700",
-          else: "rounded border border-b-2 shadow-sm"
-        ),
-        if(@prominent,
-          do: "h-7 gap-1 px-2 text-sm",
-          else: "h-5 gap-0.5 px-1 text-[11px]"
-        ),
-        !@quiet &&
-          if(@dark,
-            do: "border-slate-500 bg-slate-800 text-slate-100",
-            else: "border-slate-300 bg-white text-slate-700"
-          )
-      ]}
+      class={
+        @class ||
+          [
+            "ml-1 shrink-0 items-center font-mono font-medium leading-none",
+            if(@always_visible, do: "inline-flex", else: "hidden md:inline-flex"),
+            if(@quiet,
+              do:
+                "text-muted-content transition-colors group-hover/tool:text-base-content group-focus-visible/tool:text-base-content",
+              else: "rounded border border-b-2 shadow-sm"
+            ),
+            if(@prominent,
+              do: "h-7 gap-1 px-2 text-sm",
+              else: "h-5 gap-0.5 px-1 text-[11px]"
+            ),
+            !@quiet &&
+              if(@dark,
+                do: "border-strong-line bg-neutral text-base-content",
+                else: "border-line bg-base-100 text-base-content"
+              )
+          ]
+      }
     >
       <span data-shortcut-label="mac">{@mac_keys}</span>
       <span data-shortcut-label="other">{@other_keys}</span>

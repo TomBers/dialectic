@@ -33,8 +33,8 @@ export function showToast(message, opts = {}) {
     top: "56px",
     left: "50%",
     transform: "translateX(-50%) translateY(-8px)",
-    background: "#1f2937",
-    color: "#fff",
+    background: "var(--color-neutral)",
+    color: "var(--color-neutral-content)",
     padding: "8px 20px",
     borderRadius: "8px",
     fontSize: "13px",
@@ -43,10 +43,11 @@ export function showToast(message, opts = {}) {
     opacity: "0",
     transition: "opacity 0.2s ease, transform 0.2s ease",
     pointerEvents: "none",
-    boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+    boxShadow: "0 4px 12px color-mix(in oklab, var(--color-neutral) 70%, transparent)",
     whiteSpace: "nowrap",
   });
-  document.body.appendChild(toast);
+  const container = document.activeElement?.closest("dialog[open]") || document.body;
+  container.appendChild(toast);
 
   // Trigger entrance animation on next frame
   requestAnimationFrame(() => {
@@ -73,7 +74,7 @@ export function fallbackCopy(text) {
   ta.value = text;
   ta.style.position = "fixed";
   ta.style.opacity = "0";
-  const container = previousFocus?.closest('[role="dialog"]') || document.body;
+  const container = previousFocus?.closest('dialog[open], [role="dialog"]') || document.body;
   container.appendChild(ta);
   ta.select();
   let copied = false;
