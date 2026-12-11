@@ -143,7 +143,12 @@ defmodule DialecticWeb.Telemetry do
   end
 
   defp periodic_measurements do
-    [{__MODULE__, :measure_llm_queue, []}]
+    if Application.fetch_env!(:dialectic, :env) == :test do
+      # The supervised poller runs outside the test process's SQL sandbox.
+      []
+    else
+      [{__MODULE__, :measure_llm_queue, []}]
+    end
   end
 
   defp queue_states, do: ["available", "scheduled", "executing", "retryable"]

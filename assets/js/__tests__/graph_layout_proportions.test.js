@@ -93,7 +93,7 @@ describe("graph layout proportions", () => {
     expect(nodeStyle["font-size"]).toBe(16);
     expect(nodeStyle["font-weight"]).toBe(500);
     expect(nodeStyle["text-metrics"]).toBe("font");
-    expect(nodeStyle.height).toBe("label");
+    expect(nodeStyle.height({ data: () => "Short title" })).toBe(16);
     expect(nodeStyle.padding).toBe("14px");
     expect(nodeStyle.ghost).toBe("no");
   });
@@ -168,6 +168,26 @@ it("cuts long labels at word boundaries and uses rendered label height", () => {
     expect(label.endsWith("…")).toBe(true);
     expect(visible.length).toBeLessThanOrEqual(cutoff);
     expect(title[visible.length]).toBe(" ");
-    expect(style.height).toBe("label");
+    expect(style.height(node)).toBeGreaterThan(style["font-size"]);
   }
+});
+
+it("sizes question bodies for their narrower labels using canvas font metrics", () => {
+  const context = {
+    measureText: (text) => ({ width: text.length * 10 }),
+  };
+  const ownerDocument = {
+    createElement: () => ({ getContext: () => context }),
+  };
+  const node = {
+    data: () => "Several related threads",
+    cy: () => ({ container: () => ({ ownerDocument }) }),
+  };
+  const styles = graphStyle("spaced");
+  const regular = styleFor(styles, "node");
+  const question = styleFor(styles, "node.question");
+
+  expect(regular.height(node)).toBe(regular["font-size"]);
+  expect(question.height(node)).toBeCloseTo(question["font-size"] * (1 + regular["line-height"]));
+  expect(context.font).toContain("500 14px InterVariable");
 });

@@ -636,7 +636,7 @@ defmodule DialecticWeb.GraphLiveTest do
               Map.put(
                 node,
                 "content",
-                "Could biology still matter? Consider evidence from both fields."
+                "\n\n## Could biology still matter? Consider evidence from both fields."
               )
 
             node ->

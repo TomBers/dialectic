@@ -415,7 +415,12 @@ defmodule DialecticWeb.NodeComp do
                     <%= if starting_question? || question? do %>
                       <DialecticWeb.NodeReadingTools.question_prompt
                         id={"markdown-title-#{@node.id}"}
-                        title={NodeTitleHelper.extract_node_title(@node, max_length: :infinity)}
+                        title={
+                          NodeTitleHelper.extract_node_title(
+                            %{@node | content: String.trim_leading(@node.content || "")},
+                            max_length: :infinity
+                          )
+                        }
                         prominent?={starting_question?}
                       />
                     <% else %>

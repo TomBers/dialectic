@@ -348,6 +348,8 @@ describe("graph viewport lifecycle", () => {
     mount();
     const cy = hook.cy;
     const idea = cy.getElementById("1");
+    const neighbor = cy.getElementById("0");
+    const question = cy.getElementById("2").addClass("question");
     const zoom = cy.zoom();
     const pan = { ...cy.pan() };
 
@@ -358,6 +360,9 @@ describe("graph viewport lifecycle", () => {
     expect(hook.pushEvent).toHaveBeenCalledWith("node_clicked", { id: "1" });
     expect(cy.nodes(".selected").map((node) => node.id())).toEqual(["1"]);
     expect(idea.connectedEdges().every((edge) => edge.hasClass("selected-edge"))).toBe(true);
+    expect(neighbor.hasClass("selected-neighbor")).toBe(true);
+    expect(question.hasClass("selected-neighbor")).toBe(false);
+    expect(question.pstyle("border-style").value).toBe("dashed");
     idea.emit("mouseout");
     expect(idea.hasClass("node-hover")).toBe(false);
     expect(cy.edges(".edge-hover")).toHaveLength(0);

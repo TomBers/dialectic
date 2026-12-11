@@ -485,6 +485,7 @@ export function draw_graph(
           return (
             node.id() !== selected.id() &&
             !node.isParent() &&
+            !node.hasClass("question") &&
             !node.hasClass("hidden") &&
             !node.hasClass("depth-hidden") &&
             !node.hasClass("focus-hidden") &&

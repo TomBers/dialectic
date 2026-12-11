@@ -1,6 +1,8 @@
 defmodule Dialectic.Categorisation.AutoTaggerTest do
   use ExUnit.Case, async: false
 
+  import ExUnit.CaptureLog
+
   alias Dialectic.Accounts.Graph
   alias Dialectic.Categorisation.AutoTagger
 
@@ -39,14 +41,20 @@ defmodule Dialectic.Categorisation.AutoTaggerTest do
       }
     }
 
-    assert {:ok, task_pid} = AutoTagger.tag_graph(graph)
-    task_ref = Process.monitor(task_pid)
+    log =
+      capture_log(fn ->
+        assert {:ok, task_pid} = AutoTagger.tag_graph(graph)
+        task_ref = Process.monitor(task_pid)
 
-    assert_receive {:llm_generate, prompt, opts}, 1_000
-    assert prompt =~ "Model selection"
-    refute Keyword.has_key?(opts, :provider)
-    refute Keyword.has_key?(opts, :model)
-    assert_receive {:DOWN, ^task_ref, :process, ^task_pid, :normal}, 1_000
+        assert_receive {:llm_generate, ^task_pid, prompt, opts}, 1_000
+        send(task_pid, {:complete_llm_request, self()})
+        assert prompt =~ "Model selection"
+        refute Keyword.has_key?(opts, :provider)
+        refute Keyword.has_key?(opts, :model)
+        assert_receive {:DOWN, ^task_ref, :process, ^task_pid, :normal}, 1_000
+      end)
+
+    assert log =~ "AutoTagger LLM error: :test_request_complete"
   end
 
   defp restore_env(key, nil), do: Application.delete_env(:dialectic, key)
