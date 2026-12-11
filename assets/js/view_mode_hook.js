@@ -118,7 +118,7 @@ export const ViewModeHook = {
       if (selected) {
         btn.classList.add(
           "bg-accent",
-          "text-base-content",
+          "text-accent-content",
           "border-accent",
           "shadow-sm",
         );
@@ -132,7 +132,7 @@ export const ViewModeHook = {
       } else {
         btn.classList.remove(
           "bg-accent",
-          "text-base-content",
+          "text-accent-content",
           "border-accent",
           "shadow-sm",
         );

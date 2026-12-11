@@ -18,7 +18,7 @@
 
 @plugin "daisyui" {
     themes: dim --default;
-    include: button, input, textarea, select, checkbox, toggle, fileinput, range, alert, badge, loading, card, table, modal, collapse, tab, list, navbar, menu, join, kbd;
+    include: button, input, textarea, select, checkbox, toggle, fileinput, range, alert, badge, loading, card, table, modal, collapse, tab, list, navbar, menu, dropdown, join, kbd;
     prefix: daisy-;
     logs: false;
 }

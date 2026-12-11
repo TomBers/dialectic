@@ -120,7 +120,7 @@ defmodule DialecticWeb.UserSettingsLive do
               |> JS.push("select_profile_banner", value: %{id: "theme-gradient"})
             }
             class={[
-              "daisy-btn daisy-btn-ghost h-auto whitespace-normal",
+              "daisy-btn daisy-btn-ghost block h-auto p-0 whitespace-normal",
               "overflow-hidden rounded-xl border-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               is_nil(@uploaded_banner_url) && is_nil(@current_banner_id) &&
                 "border-accent ring-2 ring-accent",
@@ -147,7 +147,7 @@ defmodule DialecticWeb.UserSettingsLive do
                 |> JS.push("select_profile_banner", value: %{id: banner.id})
               }
               class={[
-                "daisy-btn daisy-btn-ghost h-auto whitespace-normal",
+                "daisy-btn daisy-btn-ghost block h-auto p-0 whitespace-normal",
                 "overflow-hidden rounded-xl border-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 is_nil(@uploaded_banner_url) && @current_banner_id == banner.id &&
                   "border-accent ring-2 ring-accent",

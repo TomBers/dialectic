@@ -219,7 +219,7 @@ defmodule DialecticWeb.HighlightsPanelComp do
                 <button
                   id={"highlight-jump-#{highlight.id}"}
                   type="button"
-                  class="daisy-btn daisy-btn-ghost h-auto whitespace-normal relative m-2.5 rounded-2xl bg-base-100 px-4 py-4 text-left ring-1 ring-inset ring-line transition hover:bg-base-200 hover:ring-warning"
+                  class="daisy-btn daisy-btn-ghost relative m-2.5 block h-auto whitespace-normal rounded-2xl bg-base-100 px-4 py-4 text-left ring-1 ring-inset ring-line transition hover:bg-base-200 hover:ring-warning"
                   phx-click="highlight_clicked"
                   phx-value-id={highlight.id}
                   phx-value-node-id={highlight.node_id}

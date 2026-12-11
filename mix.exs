@@ -52,7 +52,7 @@ defmodule Dialectic.MixProject do
     [
       {:tidewave, "~> 0.9.2", only: [:dev]},
       {:bcrypt_elixir, "~> 3.0"},
-      {:phoenix, "~> 1.8.17"},
+      {:phoenix, "~> 1.8.18"},
       {:phoenix_ecto, "~> 4.5"},
       {:ecto_sql, "~> 3.10"},
       {:postgrex, ">= 0.0.0"},

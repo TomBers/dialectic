@@ -53,7 +53,7 @@ defmodule DialecticWeb.OutlineNavigation do
               }
               class={[
                 "mt-0.5 h-4 w-4 shrink-0",
-                if(@selected_id == row.id, do: "text-primary", else: "text-muted-content")
+                if(@selected_id == row.id, do: "text-primary-content", else: "text-muted-content")
               ]}
             />
             <span class="min-w-0 flex-1">
@@ -62,7 +62,7 @@ defmodule DialecticWeb.OutlineNavigation do
                 :if={row.branch?}
                 class={[
                   "mt-0.5 block text-[11px] font-normal",
-                  if(@selected_id == row.id, do: "text-base-content", else: "text-muted-content")
+                  if(@selected_id == row.id, do: "text-primary-content", else: "text-muted-content")
                 ]}
               >{row.directions} paths</span>
             </span>
