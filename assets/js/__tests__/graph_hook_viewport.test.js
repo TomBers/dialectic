@@ -328,6 +328,30 @@ describe("graph viewport lifecycle", () => {
     expect(hook.cy.batching()).toBe(false);
   });
 
+  it("refits edited slides after applying their presentation styles", () => {
+    Object.assign(hook.el.dataset, {
+      presentationMode: "presenting", presentationSlideIds: '["0","1"]',
+    });
+    mount();
+
+    const elements = JSON.parse(hook.el.dataset.graph);
+    elements[0].data.content = "A longer title that needs more room after the slide is edited";
+    hook.el.dataset.graph = JSON.stringify(elements);
+
+    const getFitViewport = hook.cy.getFitViewport.bind(hook.cy);
+    const fit = vi.spyOn(hook.cy, "getFitViewport").mockImplementation((nodes, padding) => {
+      expect(hook.cy.batching()).toBe(false);
+      expect(nodes[0].hasClass("presentation-slide")).toBe(true);
+      expect(nodes[0].pstyle("font-weight").value).toBe("bold");
+      return getFitViewport(nodes, padding);
+    });
+    hook.updated();
+    flushFrames();
+
+    expect(fit).toHaveBeenCalled();
+    expect(hook.cy.nodes().map((node) => node.id())).toEqual(["0", "1"]);
+  });
+
   it("restores a saved viewport after the initial framing", () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     sessionStorage.setItem("dialectic:graph-viewport:viewport-test", JSON.stringify({

@@ -672,6 +672,18 @@ defmodule DialecticWeb.GraphLiveTest do
 
       view |> element("#grid-question-follow-up-2") |> render_click()
       refute has_element?(view, "#global-chat-form")
+
+      graph = :sys.get_state(view.pid).socket.assigns.graph_struct
+      render_patch(view, ~p"/g/#{graph.slug}/graph?node=2&tools=configure")
+      assert_push_event(view, "open_grid_tool", %{section: "configure"})
+
+      render_hook(view, "open_prompt_settings", %{})
+      assert has_element?(view, "#grid-node-reply-2 #global-chat-form-answer-level-toggle")
+      assert_push_event(view, "open_answer_level", %{})
+
+      render_click(view, "node_clicked", %{"id" => "1"})
+      render_click(view, "node_clicked", %{"id" => "2"})
+      refute has_element?(view, "#global-chat-form")
     end
 
     test "answered questions leave the response composer on the answer", %{conn: conn} do
@@ -701,7 +713,9 @@ defmodule DialecticWeb.GraphLiveTest do
       refute has_element?(view, "#grid-question-follow-up-2")
       refute has_element?(view, "#global-chat-form")
 
-      render_click(view, "node_clicked", %{"id" => "3"})
+      render_hook(view, "open_prompt_settings", %{})
+      assert_push_event(view, "open_answer_level", %{})
+      assert has_element?(view, "#grid-node-reply-3 #global-chat-form-answer-level-toggle")
       assert has_element?(view, "#graph-bookmark-node-3")
       assert has_element?(view, "#graph-node-3-highlights")
       assert has_element?(view, "#node-inquiry-actions-3-content #global-chat-form")

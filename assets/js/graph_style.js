@@ -77,12 +77,16 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     isCompact ? getCompactNodeWidth(node) - 8 : SPACED_NODE_WIDTH - SPACED_NODE_TEXT_PADDING;
   const questionFontSize = isCompact ? fontSize : 14;
   const questionTextWidth = isCompact ? textWidth : () => 200;
+  const presentationFontWeight = isCompact ? "normal" : "bold";
+  const presentationLineHeight = isCompact ? 1.2 : 1.3;
   let labelContext;
-  const labelHeight = (node, size, maxWidth) => {
+  const labelHeight = (
+    node, size, maxWidth, weight = GRAPH_LABEL_FONT_WEIGHT, leading = lineHeight,
+  ) => {
     const ownerDocument = node.cy?.().container()?.ownerDocument;
     labelContext ??= ownerDocument?.createElement("canvas").getContext("2d");
     if (labelContext) {
-      labelContext.font = `${GRAPH_LABEL_FONT_WEIGHT} ${size}px ${GRAPH_LABEL_FONT_FAMILY}`;
+      labelContext.font = `${weight} ${size}px ${GRAPH_LABEL_FONT_FAMILY}`;
     }
     const text = label(node);
     const measure = (line) => Math.ceil(
@@ -101,7 +105,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       }
       line += segment;
     }
-    return size * (1 + (lines - 1) * lineHeight);
+    return size * (1 + (lines - 1) * leading);
   };
   const highContrast = options.highContrast === true;
   const colors = canvasPalette();
@@ -411,10 +415,17 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       "border-color": colors.accent,
       "border-style": "solid",
       "background-color": surface,
-      "font-size": isCompact ? COMPACT_NODE_FONT_SIZE : SPACED_NODE_FONT_SIZE,
-      "font-weight": isCompact ? "normal" : "bold",
+      height: (node) => labelHeight(
+        node,
+        fontSize,
+        node.hasClass("question") ? questionTextWidth(node) : textWidth(node),
+        presentationFontWeight,
+        presentationLineHeight,
+      ),
+      "font-size": fontSize,
+      "font-weight": presentationFontWeight,
       color: content,
-      "line-height": isCompact ? 1.2 : 1.3,
+      "line-height": presentationLineHeight,
       "ghost-opacity": 0.12,
 
     },

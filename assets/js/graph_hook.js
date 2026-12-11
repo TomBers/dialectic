@@ -1994,6 +1994,8 @@ const graphHook = {
     syncSelectedNodeUrl(node, this.el.dataset.readerPathEndpoint);
     const { mode: presentationMode, ids: presentationIds } =
       this._readPresentationState();
+    const presentationActive =
+      presentationMode === "presenting" && presentationIds.length > 0;
 
     // Check if view mode has changed (read from localStorage)
     const currentViewMode = localStorage.getItem("graph_view_mode") || "spaced";
@@ -2026,26 +2028,16 @@ const graphHook = {
             this.cy.scratch("_bulkReload", true);
           } catch (_e) {}
         }
-        const nextElements =
-          presentationMode === "presenting" && presentationIds.length > 0
-            ? this._buildPresentationElements(presentationIds, graphStr)
-            : this._parseGraphElements(graphStr);
+        const nextElements = presentationActive
+          ? this._buildPresentationElements(presentationIds, graphStr)
+          : this._parseGraphElements(graphStr);
 
         this.cy.json({ elements: nextElements });
-
-        if (presentationMode === "presenting" && presentationIds.length > 0) {
-          this._applyPresentationGridPositions(presentationIds);
-        }
 
         if (this.cy && typeof this.cy.scratch === "function") {
           try {
             this.cy.scratch("_bulkReload", null);
           } catch (_e) {}
-        }
-
-        if (presentationMode === "presenting" && presentationIds.length > 0) {
-          this._setPresentationHighlights(presentationIds, { renderBadges: false });
-          this._fitPresentationViewport();
         }
 
         // Restore depth-collapse state after element reload
@@ -2061,15 +2053,12 @@ const graphHook = {
       });
     }
 
-    if (!sameGraph && presentationMode === "presenting") {
+    if (!sameGraph && presentationActive) {
       this._presentationFiltered = true;
-      this._presentationIds = presentationIds;
       this._setDepthToggleOverlayVisible(false);
-      this._setPresentationHighlights(presentationIds);
+      this._setPresentationHighlights(presentationIds, { renderBadges: false });
+      this._fitPresentationViewport();
     }
-
-    const presentationActive =
-      presentationMode === "presenting" && presentationIds.length > 0;
 
     if (!sameGraph && !presentationActive) {
       const targetId = node || this.el.dataset.node || this._pendingCenterId;

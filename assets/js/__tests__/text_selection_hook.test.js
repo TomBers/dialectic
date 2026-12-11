@@ -17,12 +17,9 @@ describe("TextSelectionHook highlight scrolling", () => {
     const span = document.getElementById("highlight");
     span.scrollIntoView = vi.fn();
 
-    const hook = {
-      ...TextSelectionHook,
-      findScrollContainer: vi.fn(() => null),
-    };
+    const hook = { ...TextSelectionHook };
 
-    hook.scrollHighlightIntoView(span);
+    hook.scrollHighlightIntoView(span, null);
 
     expect(span.scrollIntoView).toHaveBeenCalledWith({
       behavior: "instant",
@@ -39,12 +36,9 @@ describe("TextSelectionHook highlight scrolling", () => {
     container.scrollTo = vi.fn();
     span.getBoundingClientRect = () => ({ top: 250, height: 20 });
 
-    const hook = {
-      ...TextSelectionHook,
-      findScrollContainer: vi.fn(() => container),
-    };
+    const hook = { ...TextSelectionHook };
 
-    hook.scrollHighlightIntoView(span);
+    hook.scrollHighlightIntoView(span, container);
 
     expect(container.scrollTo).toHaveBeenCalledWith({
       top: 100,
@@ -52,14 +46,30 @@ describe("TextSelectionHook highlight scrolling", () => {
     });
   });
 
-  it("scrolls to a pending highlight when the reader finishes restoring its position", () => {
-    const reader = document.getElementById("outline-layout");
+  it.each([false, true])("waits for the active reader scroller after resize: %s", (resize) => {
+    document.body.innerHTML = `
+      <div id="outline-layout">
+        <div id="scroll-shell" phx-hook="ReaderScroll">
+          <main id="reader-detail" data-reader-scroll-key="reader-position:test-grid" phx-hook="ReaderScroll">
+            <div id="scroll-container" data-highlights-only="true">
+              <span class="highlight-span" data-highlight-id="123">Highlighted text</span>
+            </div>
+          </main>
+        </div>
+      </div>
+    `;
+    const shell = document.getElementById("scroll-shell");
+    const detail = document.getElementById("reader-detail");
     const el = document.getElementById("scroll-container");
-    const span = document.getElementById("highlight");
-    reader.dataset.readerScrollKey = "reader-position:test-grid";
-    el.dataset.highlightsOnly = "true";
-    span.className = "highlight-span";
-    span.dataset.highlightId = "123";
+    const span = el.querySelector(".highlight-span");
+    const shellHook = { ...ReaderScrollHook, el: shell };
+    const detailHook = { ...ReaderScrollHook, el: detail };
+    const shellComplete = vi.fn();
+    const detailComplete = vi.fn();
+    shell.addEventListener("highlight-scroll-complete", shellComplete);
+    detail.addEventListener("highlight-scroll-complete", detailComplete);
+    shell.style.overflowY = resize ? "clip" : "auto";
+    detail.style.overflowY = resize ? "auto" : "visible";
 
     const hook = {
       ...TextSelectionHook,
@@ -68,17 +78,28 @@ describe("TextSelectionHook highlight scrolling", () => {
       scrollHighlightIntoView: vi.fn(),
       closeHighlightsDrawerOnMobile: vi.fn(),
     };
-    const readerHook = { ...ReaderScrollHook, el: reader };
     hook.mounted();
 
     try {
-      readerHook.setRestoringScroll(true);
+      shellHook.setRestoringScroll(true);
+      detailHook.setRestoringScroll(true);
       hook.scrollToHighlight({ id: "123" });
       expect(hook.scrollHighlightIntoView).not.toHaveBeenCalled();
 
-      readerHook.setRestoringScroll(false);
-      expect(hook.scrollHighlightIntoView).toHaveBeenCalledExactlyOnceWith(span);
+      if (resize) {
+        shell.style.overflowY = "auto";
+        detail.style.overflowY = "visible";
+      }
+
+      detailHook.setRestoringScroll(false);
+      expect(hook.scrollHighlightIntoView).not.toHaveBeenCalled();
+      expect(window.__pendingHighlightScrollRequest.status).toBe("requested");
+
+      shellHook.setRestoringScroll(false);
+      expect(hook.scrollHighlightIntoView).toHaveBeenCalledExactlyOnceWith(span, shell);
       expect(window.__pendingHighlightScrollRequest.status).toBe("handled");
+      expect(shellComplete).toHaveBeenCalledTimes(1);
+      expect(detailComplete).not.toHaveBeenCalled();
     } finally {
       hook.destroyed();
       delete window.__pendingHighlightScrollRequest;

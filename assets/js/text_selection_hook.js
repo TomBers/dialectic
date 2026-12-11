@@ -9,8 +9,8 @@ const textSelectionHook = {
     this.handleLinkIconClick = this.handleLinkIconClick.bind(this);
     this.renderHighlightsForNode = this.renderHighlightsForNode.bind(this);
     this.scrollPendingHighlight = this.scrollPendingHighlight.bind(this);
-    this.readerScrollContainer = this.el.closest("[data-reader-scroll-key]");
-    this.readerScrollContainer?.addEventListener("reader-scroll-restored", this.scrollPendingHighlight);
+    this.readerLayout = this.el.closest("#outline-layout");
+    this.readerLayout?.addEventListener("reader-scroll-restored", this.scrollPendingHighlight, true);
     this.closeHighlightsDrawerOnMobile =
       this.closeHighlightsDrawerOnMobile.bind(this);
     this.highlightsOnly = this.el.dataset.highlightsOnly === "true";
@@ -61,7 +61,7 @@ const textSelectionHook = {
 
   destroyed() {
     this.unsubscribeHighlights?.();
-    this.readerScrollContainer?.removeEventListener("reader-scroll-restored", this.scrollPendingHighlight);
+    this.readerLayout?.removeEventListener("reader-scroll-restored", this.scrollPendingHighlight, true);
 
     this.el.removeEventListener(
       "highlight-link-clicked",
@@ -170,21 +170,23 @@ const textSelectionHook = {
     const span = this.el.querySelector(
       `.highlight-span[data-highlight-id="${pendingRequest.id}"]`,
     );
-    if (!span || this.readerScrollContainer?.dataset.readerScrollRestoring === "true") return;
+    if (!span) return;
+
+    const scroller = this.findScrollContainer(span);
+    if (scroller?.dataset.readerScrollRestoring === "true") return;
 
     window.__pendingHighlightScrollRequest = { ...pendingRequest, status: "scrolling" };
-    this.scrollHighlightIntoView(span);
+    this.scrollHighlightIntoView(span, scroller);
     window.__pendingHighlightScrollRequest = {
       ...pendingRequest,
       status: "handled",
       completedAt: Date.now(),
     };
-    this.readerScrollContainer?.dispatchEvent(new CustomEvent("highlight-scroll-complete"));
+    scroller?.dispatchEvent(new CustomEvent("highlight-scroll-complete"));
     this.closeHighlightsDrawerOnMobile();
   },
 
-  scrollHighlightIntoView(span) {
-    const scrollContainer = this.findScrollContainer(span);
+  scrollHighlightIntoView(span, scrollContainer) {
     const behavior = "instant";
 
     if (!scrollContainer) {
@@ -230,11 +232,10 @@ const textSelectionHook = {
     while (current) {
       const style = window.getComputedStyle(current);
       const overflowY = style.overflowY;
-      const canScroll =
+      if (
         (overflowY === "auto" || overflowY === "scroll") &&
-        current.scrollHeight > current.clientHeight;
-
-      if (canScroll) {
+        (current.scrollHeight > current.clientHeight || current.matches('[phx-hook="ReaderScroll"]'))
+      ) {
         return current;
       }
 

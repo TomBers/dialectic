@@ -267,7 +267,9 @@
               ask_question={@ask_question}
               prompt_mode={@prompt_mode}
               can_edit={@can_edit}
-              focus_reply?={@mobile_inquiry?}
+              focus_reply?={
+                @mobile_inquiry? || (!is_nil(@node) && @prompt_settings_node_id == @node.id)
+              }
               guided_actions={guided_actions}
               guided_paths={guided_paths}
               guided_path_form={@guided_path_form}

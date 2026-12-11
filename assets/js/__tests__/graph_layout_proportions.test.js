@@ -191,3 +191,25 @@ it("sizes question bodies for their narrower labels using canvas font metrics", 
   expect(question.height(node)).toBeCloseTo(question["font-size"] * (1 + regular["line-height"]));
   expect(context.font).toContain("500 14px InterVariable");
 });
+
+it.each(["spaced", "compact"])("sizes %s slide questions with presentation font metrics", (mode) => {
+  const context = {
+    measureText: (text) => ({
+      width: text.length * (context.font.startsWith("bold 16px") ? 16 : 10),
+    }),
+  };
+  const ownerDocument = {
+    createElement: () => ({ getContext: () => context }),
+  };
+  const node = {
+    data: () => "Exploring related evidence and ideas",
+    hasClass: (name) => name === "question",
+    cy: () => ({ container: () => ({ ownerDocument }) }),
+  };
+  const slide = styleFor(graphStyle(mode), "node.presentation-slide");
+
+  expect(slide.height(node)).toBeCloseTo(
+    slide["font-size"] * (1 + 3 * slide["line-height"]),
+  );
+  expect(context.font).toContain(`${slide["font-weight"]} ${slide["font-size"]}px InterVariable`);
+});
