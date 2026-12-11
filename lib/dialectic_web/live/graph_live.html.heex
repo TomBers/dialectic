@@ -4,16 +4,9 @@
     phx-hook="GraphLayout"
     class={[
       "reading-appearance",
-      "relative flex flex-col overflow-hidden",
-      @presentation_mode == :presenting && "h-screen"
+      "relative flex flex-col overflow-hidden"
     ]}
-    style={
-      if(@presentation_mode != :presenting,
-        do:
-          "--desktop-side-drawer-width: clamp(24rem, 36vw, 40rem); height: calc(100vh - 2.5rem); height: calc(100dvh - 2.5rem);",
-        else: "--desktop-side-drawer-width: clamp(24rem, 36vw, 40rem);"
-      )
-    }
+    style="--desktop-side-drawer-width: clamp(24rem, 36vw, 40rem);"
     data-graph-id={@graph_id}
     data-mobile-map-enabled="true"
     data-mobile-inquiry={to_string(@mobile_inquiry?)}
@@ -41,11 +34,7 @@
       nav_params={graph_nav_params(@token, @reader_path_endpoint, @grid_return)}
       layout_target="#graph-layout"
       current_user={@current_user}
-      following_graph?={@following_graph?}
-      highlights_count={length(@highlights)}
-      prompt_mode={@prompt_mode}
       return_context={@grid_return}
-      chat_message_count={@chat_message_count}
     />
     <p id="reader-appearance-status" role="status" class="sr-only">{@reader_appearance_status}</p>
     <% slides = slides(@graph_id, @presentation_slide_ids) %>
@@ -608,6 +597,11 @@
         </DialecticWeb.WorkspaceBarComp.tools_drawer>
 
         <DialecticWeb.WorkspaceBarComp.tools_drawer id="right-panel" layout_target="#graph-layout">
+          <DialecticWeb.WorkspaceBarComp.more_actions
+            id="graph"
+            layout_target="#graph-layout"
+            chat_message_count={@chat_message_count}
+          />
           <.live_component
             module={DialecticWeb.SettingsMenuComp}
             id="settings-menu"
@@ -683,7 +677,7 @@
           ></button>
           <div
             id="quick-search-panel"
-            class="fixed top-24 left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-[9991]"
+            class="fixed top-[calc(var(--workspace-header-height)+0.75rem)] left-1/2 -translate-x-1/2 w-full max-w-md px-4 z-[9991]"
             phx-window-keydown="close_search_overlay"
             phx-key="Escape"
             phx-hook="SearchNav"
@@ -808,20 +802,6 @@
         </span>
         <span data-explore-label>Show details</span>
       </button>
-      <.link
-        id="graph-mobile-document"
-        navigate={
-          graph_path(
-            @graph_struct,
-            Map.get(@node || %{}, :id),
-            graph_nav_params(@token, @reader_path_endpoint, @grid_return)
-          )
-        }
-        aria-label="Document view"
-      >
-        <.icon name="hero-document-text" class="h-5 w-5" />
-        <span class="max-[359px]:text-[11px]">Document</span>
-      </.link>
       <button
         class="daisy-btn daisy-btn-ghost daisy-btn-sm"
         id="graph-mobile-search"
@@ -854,17 +834,6 @@
       <.link :if={!@current_user} id="graph-mobile-sign-in" href={~p"/users/log_in"}>
         <.icon name="hero-user" class="h-5 w-5" /><span>Sign in</span>
       </.link>
-      <button
-        class="daisy-btn daisy-btn-ghost daisy-btn-sm"
-        id="graph-mobile-more"
-        type="button"
-        phx-click={JS.dispatch("toggle-panel", to: "#graph-layout", detail: %{id: "right-panel"})}
-        data-panel-toggle="right-panel"
-        aria-controls="right-panel"
-        aria-expanded="false"
-      >
-        <.icon name="hero-ellipsis-horizontal" class="h-5 w-5" /><span>More</span>
-      </button>
     </nav>
 
     <%!-- Selection Actions Modal --%>

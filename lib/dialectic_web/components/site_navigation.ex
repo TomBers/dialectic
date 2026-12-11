@@ -125,75 +125,7 @@ defmodule DialecticWeb.SiteNavigation do
             class="fixed bottom-auto left-auto top-12 m-0 max-h-[calc(100dvh-3.5rem)] w-60 max-w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain rounded-box border border-line bg-base-100 p-1.5 text-base-content shadow-xl"
           >
             <ul class="daisy-menu w-full gap-0.5 p-0" aria-label="Account links">
-              <.account_link
-                id="account-profile-link"
-                href={~p"/u/#{@current_user.username}"}
-                label="My Profile"
-                icon="hero-user-circle"
-                active={@active_path == "/u/#{@current_user.username}"}
-              />
-              <.account_link
-                id="account-activity-link"
-                href={~p"/activity"}
-                label="Activity"
-                icon="hero-bolt"
-                active={@active_path == "/activity"}
-              />
-              <.account_link
-                id="account-settings-link"
-                href={~p"/users/settings"}
-                label="Settings"
-                icon="hero-cog-6-tooth"
-                active={@active_path == "/users/settings"}
-              />
-              <.account_link
-                id="account-connections-link"
-                href={~p"/users/connections"}
-                label="My connected apps"
-                icon="hero-link"
-                active={@active_path == "/users/connections"}
-              />
-              <li aria-hidden="true" class="my-1 border-t border-line"></li>
-              <.account_link
-                id="account-guide-link"
-                href={~p"/intro/how"}
-                label="Guide"
-                icon="hero-book-open"
-                active={@active_path == "/intro/how"}
-              />
-              <.account_link
-                id="account-thinking-tools-link"
-                href={~p"/features/thinking-tools"}
-                label="Thinking tools"
-                icon="hero-light-bulb"
-                active={@active_path == "/features/thinking-tools"}
-              />
-              <.account_link
-                id="account-about-link"
-                href={~p"/about"}
-                label="About"
-                icon="hero-information-circle"
-                active={@active_path == "/about"}
-              />
-              <.account_link
-                :if={@current_user.is_admin}
-                id="account-curate-link"
-                href={~p"/admin/curated"}
-                label="Admin dashboard"
-                icon="hero-chart-bar-square"
-                active={@active_path == "/admin/curated"}
-              />
-              <li aria-hidden="true" class="my-1 border-t border-line"></li>
-              <li>
-                <.link
-                  id="account-log-out-link"
-                  href={~p"/users/log_out"}
-                  method="delete"
-                  class="min-h-11 gap-3 rounded-lg px-3 py-2 md:min-h-9"
-                >
-                  <.icon name="hero-arrow-right-on-rectangle" class="size-4" /> Log out
-                </.link>
-              </li>
+              <.account_links current_user={@current_user} active_path={@active_path} />
             </ul>
           </div>
         <% else %>
@@ -218,6 +150,191 @@ defmodule DialecticWeb.SiteNavigation do
         <% end %>
       </div>
     </nav>
+    """
+  end
+
+  attr :id, :string, required: true
+  attr :current_user, :any, required: true
+
+  def workspace_menu(assigns) do
+    assigns = assign(assigns, :mcp_testing?, Application.get_env(:dialectic, :dev_routes, false))
+
+    ~H"""
+    <div class="workspace-site-menu shrink-0">
+      <button
+        id={@id <> "-toggle"}
+        type="button"
+        popovertarget={@id}
+        aria-controls={@id}
+        aria-label="RationalGrid navigation"
+        title="RationalGrid navigation"
+        class="daisy-btn daisy-btn-ghost h-auto workspace-action flex-row gap-1 whitespace-nowrap"
+      >
+        <img src={~p"/images/brandmark.svg"} alt="" width="40" height="40" class="size-5" />
+        <span class="hidden font-semibold text-base-content lg:inline">RationalGrid</span>
+        <.icon name="hero-chevron-down" class="size-3" />
+      </button>
+      <nav
+        id={@id}
+        popover="auto"
+        aria-label="Main navigation"
+        class="workspace-site-links rounded-box border border-line bg-base-100 p-1.5 text-base-content shadow-xl"
+      >
+        <ul class="daisy-menu w-full gap-0.5 p-0">
+          <.menu_link id={@id <> "-home"} href={~p"/"} label="Home" icon="hero-home" />
+          <.menu_link
+            :if={@current_user}
+            id={@id <> "-learning"}
+            href={~p"/my/learning"}
+            label="My Learning"
+            icon="hero-book-open"
+          />
+          <.menu_link
+            id={@id <> "-community"}
+            href={~p"/community"}
+            label="Community"
+            icon="hero-user-group"
+          />
+          <.menu_link
+            :if={@current_user}
+            id={@id <> "-create"}
+            href={~p"/my/learning?new=true"}
+            label="Create a grid"
+            icon="hero-plus"
+          />
+          <.menu_link
+            id={@id <> "-ai-assistants"}
+            href={~p"/features/ai-assistants"}
+            label="AI assistants"
+            icon="hero-sparkles"
+          />
+          <.menu_link
+            :if={@current_user && @mcp_testing?}
+            id={@id <> "-mcp-testing"}
+            href={~p"/users/connections#mcp-testing"}
+            label="MCP testing"
+            icon="hero-command-line"
+          />
+          <%= if @current_user do %>
+            <li class="daisy-menu-title border-t border-line px-3 py-2">Account</li>
+            <.account_links current_user={@current_user} id_prefix={@id <> "-"} />
+          <% else %>
+            <.menu_link
+              id={@id <> "-guide"}
+              href={~p"/intro/how"}
+              label="Guide"
+              icon="hero-book-open"
+            />
+            <.menu_link
+              id={@id <> "-about"}
+              href={~p"/about"}
+              label="About"
+              icon="hero-information-circle"
+            />
+            <.menu_link
+              id={@id <> "-login"}
+              href={~p"/users/log_in"}
+              label="Log in"
+              icon="hero-arrow-right-on-rectangle"
+            />
+            <.menu_link
+              id={@id <> "-register"}
+              href={~p"/users/register"}
+              label="Sign up free"
+              icon="hero-user-plus"
+              data-analytics-event="sign_up_cta_clicked"
+              data-analytics-location="global_navigation"
+            />
+          <% end %>
+        </ul>
+      </nav>
+      <.link
+        href={~p"/"}
+        aria-label="RationalGrid home"
+        title="RationalGrid home"
+        class="workspace-site-home daisy-btn daisy-btn-ghost h-auto workspace-action"
+      >
+        <img src={~p"/images/brandmark.svg"} alt="" width="40" height="40" class="size-5" />
+      </.link>
+    </div>
+    """
+  end
+
+  attr :current_user, :any, required: true
+  attr :active_path, :string, default: nil
+  attr :id_prefix, :string, default: ""
+
+  defp account_links(assigns) do
+    ~H"""
+    <.menu_link
+      id={@id_prefix <> "account-profile-link"}
+      href={~p"/u/#{@current_user.username}"}
+      label="My Profile"
+      icon="hero-user-circle"
+      active={@active_path == "/u/#{@current_user.username}"}
+    />
+    <.menu_link
+      id={@id_prefix <> "account-activity-link"}
+      href={~p"/activity"}
+      label="Activity"
+      icon="hero-bolt"
+      active={@active_path == "/activity"}
+    />
+    <.menu_link
+      id={@id_prefix <> "account-settings-link"}
+      href={~p"/users/settings"}
+      label="Settings"
+      icon="hero-cog-6-tooth"
+      active={@active_path == "/users/settings"}
+    />
+    <.menu_link
+      id={@id_prefix <> "account-connections-link"}
+      href={~p"/users/connections"}
+      label="My connected apps"
+      icon="hero-link"
+      active={@active_path == "/users/connections"}
+    />
+    <li aria-hidden="true" class="my-1 border-t border-line"></li>
+    <.menu_link
+      id={@id_prefix <> "account-guide-link"}
+      href={~p"/intro/how"}
+      label="Guide"
+      icon="hero-book-open"
+      active={@active_path == "/intro/how"}
+    />
+    <.menu_link
+      id={@id_prefix <> "account-thinking-tools-link"}
+      href={~p"/features/thinking-tools"}
+      label="Thinking tools"
+      icon="hero-light-bulb"
+      active={@active_path == "/features/thinking-tools"}
+    />
+    <.menu_link
+      id={@id_prefix <> "account-about-link"}
+      href={~p"/about"}
+      label="About"
+      icon="hero-information-circle"
+      active={@active_path == "/about"}
+    />
+    <.menu_link
+      :if={@current_user.is_admin}
+      id={@id_prefix <> "account-curate-link"}
+      href={~p"/admin/curated"}
+      label="Admin dashboard"
+      icon="hero-chart-bar-square"
+      active={@active_path == "/admin/curated"}
+    />
+    <li aria-hidden="true" class="my-1 border-t border-line"></li>
+    <li>
+      <.link
+        id={@id_prefix <> "account-log-out-link"}
+        href={~p"/users/log_out"}
+        method="delete"
+        class="min-h-11 gap-3 rounded-lg px-3 py-2 md:min-h-9"
+      >
+        <.icon name="hero-arrow-right-on-rectangle" class="size-4" /> Log out
+      </.link>
+    </li>
     """
   end
 
@@ -267,7 +384,9 @@ defmodule DialecticWeb.SiteNavigation do
   attr :icon, :string, required: true
   attr :active, :boolean, default: false
 
-  defp account_link(assigns) do
+  attr :rest, :global
+
+  defp menu_link(assigns) do
     ~H"""
     <li>
       <.link
@@ -279,6 +398,7 @@ defmodule DialecticWeb.SiteNavigation do
           "min-h-11 gap-3 rounded-lg px-3 py-2 md:min-h-9",
           @active && "daisy-menu-active bg-primary/12 font-semibold text-primary"
         ]}
+        {@rest}
       >
         <.icon name={@icon} class="size-4" /> {@label}
       </.link>

@@ -49,19 +49,6 @@ defmodule DialecticWeb.ReaderMobileNavComp do
         <.icon name="hero-chat-bubble-left-right" class="h-5 w-5" />
         <span>Ask</span>
       </button>
-      <button
-        class="daisy-btn daisy-btn-ghost daisy-btn-sm"
-        id="reader-mobile-more"
-        type="button"
-        phx-click={JS.dispatch("toggle-panel", to: "#outline-layout", detail: %{id: "right-panel"})}
-        data-panel-toggle="right-panel"
-        aria-controls="right-panel"
-        aria-expanded="false"
-        aria-label="More grid actions"
-      >
-        <.icon name="hero-ellipsis-horizontal" class="h-5 w-5" />
-        <span>More</span>
-      </button>
     </nav>
     """
   end

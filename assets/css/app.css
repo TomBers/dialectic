@@ -625,24 +625,53 @@
 }
 
 @layer components {
+    body:has(#page-content :is(#graph-layout, #outline-layout)) > :is(#userHeader, #userHeaderSpacer) {
+        display: none;
+    }
+
+    #page-content:has(:is(#graph-layout, #outline-layout)) {
+        --workspace-header-height: 4.125rem;
+    }
+
+    @media (width >= 40rem) {
+        #page-content:has(:is(#graph-layout, #outline-layout)) {
+            --workspace-header-height: 3rem;
+        }
+    }
+
+    :is(#graph-layout, #outline-layout) {
+        height: 100vh;
+        height: 100dvh;
+    }
+
     .workspace-header {
-        @apply relative z-20 flex shrink-0 items-center border-b border-line/70 bg-base-200 px-2 py-1 sm:px-3;
+        @apply relative z-20 flex shrink-0 items-center border-b border-line/70 bg-base-200 px-2 sm:px-3;
+        min-height: var(--workspace-header-height);
     }
 
     .workspace-menu {
-        @apply flex min-w-0 flex-wrap items-center gap-x-1;
-        flex: 1 1 max-content;
-        max-width: 100%;
+        @apply flex w-full min-w-0 flex-wrap items-center gap-x-1 sm:flex-nowrap sm:gap-x-2;
+    }
+
+    .workspace-site-links {
+        position: fixed;
+        inset: calc(var(--workspace-header-height) + 0.25rem) auto auto 0.5rem;
+        margin: 0;
+        width: min(16rem, calc(100vw - 1rem));
+        max-height: calc(100dvh - var(--workspace-header-height) - 1rem);
+        overflow-y: auto;
+        overscroll-behavior: contain;
     }
 
     .workspace-menu > [id$="-workspace-bar"] {
         width: auto;
         min-width: 0;
+        margin-inline-start: auto;
         gap: 0.5rem;
     }
 
     .workspace-context-actions {
-        @apply ml-auto flex shrink-0 items-center gap-1 whitespace-nowrap sm:gap-1.5 sm:border-l sm:border-line/70 sm:pl-2.5;
+        @apply flex shrink-0 items-center gap-0.5 whitespace-nowrap sm:gap-1.5;
     }
 
     .workspace-action-label {
@@ -2583,10 +2612,18 @@ button[type="submit"]:active {
   outline-offset: -2px;
 }
 
-@media (width < 48rem) {
-  body:has(#graph-layout, #outline-layout) #userHeader [data-secondary-navigation] {
+.workspace-site-menu .workspace-site-home {
     display: none;
-  }
+}
+
+@supports not selector(:popover-open) {
+    .workspace-site-menu > :is(button, nav) {
+        display: none;
+    }
+
+    .workspace-site-menu .workspace-site-home {
+        display: inline-flex;
+    }
 }
 
 .reader-mobile-toolbar,
@@ -2597,7 +2634,7 @@ button[type="submit"]:active {
 @media (width < 48rem) {
     .reader-mobile-toolbar {
         display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         order: 1;
         flex-shrink: 0;
         gap: 0.25rem;
@@ -2632,7 +2669,6 @@ button[type="submit"]:active {
     #graph-mobile-toolbar {
         position: relative;
         z-index: 100;
-        grid-template-columns: repeat(5, minmax(0, 1fr));
     }
 
     .reader-mobile-toolbar [data-explore-toggle][aria-expanded="true"] {
@@ -2646,8 +2682,7 @@ button[type="submit"]:active {
         outline-offset: -2px;
     }
 
-    #graph-workspace-bar-search,
-    #graph-more {
+    #graph-workspace-bar-search {
         display: none;
     }
 }
@@ -2705,7 +2740,6 @@ button[type="submit"]:active {
     }
 
     #outline-mobile-nav-panel {
-        top: 2.5rem;
         padding-bottom: env(safe-area-inset-bottom);
         overscroll-behavior: contain;
     }
@@ -2724,7 +2758,6 @@ button[type="submit"]:active {
 }
 
 @media (max-width: 639px) {
-    .workspace-context-actions { gap: 0.125rem; }
     .workspace-menu > [id$="-workspace-bar"] { column-gap: 0; }
     .workspace-menu .workspace-action { padding-inline: 0.1875rem; }
     .workspace-menu [id$="-workspace-bar-search"] { display: none; }

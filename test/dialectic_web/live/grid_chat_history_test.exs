@@ -11,7 +11,7 @@ defmodule DialecticWeb.GridChatHistoryTest do
     {:ok, grid, _} = live(conn, ~p"/g/#{graph.slug}/graph")
     {:ok, reader, _} = live(conn, ~p"/g/#{graph.slug}")
 
-    assert has_element?(reader, "#reader-top-menu #grid-chat-toggle[aria-controls='chat-drawer']")
+    assert has_element?(reader, "#right-panel #grid-chat-toggle[aria-controls='chat-drawer']")
     assert has_element?(reader, "#grid-chat-viewer-count", "2 viewers")
 
     storage_key = GridChat.storage_key(graph.title, nil)

@@ -119,7 +119,6 @@ defmodule DialecticWeb.GraphLive do
           presentation_title: title
         )
         |> push_event("presentation_clear_slides", %{})
-        |> push_event("toggle_site_header", %{visible: false})
 
       {:noreply, socket}
     else
@@ -1489,7 +1488,6 @@ defmodule DialecticWeb.GraphLive do
     socket =
       socket
       |> assign(presentation_mode: :off)
-      |> push_event("toggle_site_header", %{visible: true})
       |> maybe_clear_presentation(params)
       |> push_presentation_persistence()
 
@@ -1602,7 +1600,6 @@ defmodule DialecticWeb.GraphLive do
         |> maybe_focus_presentation_slide(slides)
         |> assign(presentation_mode: :presenting, presentation_title: title)
         |> push_event("presentation_clear_slides", %{})
-        |> push_event("toggle_site_header", %{visible: false})
         |> push_presentation_persistence()
 
       {:noreply, socket}

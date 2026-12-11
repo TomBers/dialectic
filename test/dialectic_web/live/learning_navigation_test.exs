@@ -29,7 +29,7 @@ defmodule DialecticWeb.LearningNavigationTest do
     path = href(library, match_selector)
     assert URI.decode_query(URI.parse(path).query)["node"] == "1"
     {:ok, reader, _} = live(conn, path)
-    assert has_element?(reader, "#reader-header-close-link", "Back to Economics")
+    assert has_element?(reader, "#reader-header-close-link[aria-label='Back to Economics']")
     back = href(reader, "#reader-header-close-link")
 
     assert URI.decode_query(URI.parse(back).query) ==
@@ -56,8 +56,7 @@ defmodule DialecticWeb.LearningNavigationTest do
 
     assert has_element?(
              direct_view,
-             "#reader-header-close-link",
-             "Back to Community"
+             "#reader-header-close-link[aria-label='Back to Community']"
            )
 
     assert href(direct_view, "#reader-header-close-link") == "/community"
@@ -69,7 +68,7 @@ defmodule DialecticWeb.LearningNavigationTest do
           "/my/learning?collection=#{foreign.id}"
         ] do
       {:ok, view, _} = live(conn, ~p"/g/#{grid.slug}?#{%{learning: path}}")
-      assert has_element?(view, "#reader-header-close-link", "Back to Community")
+      assert has_element?(view, "#reader-header-close-link[aria-label='Back to Community']")
       assert href(view, "#reader-header-close-link") == "/community"
     end
   end

@@ -465,7 +465,6 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
            )
 
     assert_push_event(view, "focus_reader_composer", %{id: "2"})
-    refute has_element?(view, "#reader-header [popovertarget]")
   end
 
   test "outline branches can be expanded without changing the selected idea", %{conn: conn} do
@@ -515,7 +514,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(view, "#reader-mobile-ask")
     refute has_element?(view, "#reader-workspace-bar-ask-question")
 
-    assert has_element?(view, "#reader-mobile-more[aria-controls='right-panel']")
+    assert has_element?(view, "#reader-more[aria-controls='right-panel']")
 
     assert has_element?(
              view,
