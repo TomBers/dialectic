@@ -197,15 +197,15 @@ defmodule DialecticWeb.CommunityTopicsTest do
     end
   end
 
-  test "empty tag values canonicalize to the community page", %{conn: conn} do
-    document =
-      conn |> get(~p"/community?tag=#{"  "}") |> html_response(200) |> LazyHTML.from_document()
+  test "the curated view and empty tags share the community canonical", %{conn: conn} do
+    canonical = DialecticWeb.Endpoint.url() <> ~p"/community"
 
-    assert attribute(document, "link[rel=canonical]", "href") == [
-             DialecticWeb.Endpoint.url() <> "/community"
-           ]
+    for path <- [~p"/community", ~p"/community?category=curated", ~p"/community?tag=#{"  "}"] do
+      document = conn |> get(path) |> html_response(200) |> LazyHTML.from_document()
 
-    assert attribute(document, "meta[name=robots]", "content") == []
+      assert attribute(document, "link[rel=canonical]", "href") == [canonical]
+      assert attribute(document, "meta[name=robots]", "content") == []
+    end
   end
 
   test "search and size variants remain noindex", %{conn: conn} do

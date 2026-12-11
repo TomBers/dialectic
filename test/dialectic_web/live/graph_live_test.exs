@@ -226,7 +226,7 @@ defmodule DialecticWeb.GraphLiveTest do
     end)
   end
 
-  defp source_text_graph_data do
+  defp source_text_graph_data(node_class \\ "question") do
     %{
       "nodes" => [
         %{
@@ -242,7 +242,7 @@ defmodule DialecticWeb.GraphLiveTest do
         %{
           "id" => "2",
           "content" => "Could biology still matter?",
-          "class" => "question",
+          "class" => node_class,
           "user" => nil,
           "parent" => nil,
           "noted_by" => [],
@@ -565,7 +565,7 @@ defmodule DialecticWeb.GraphLiveTest do
     test "keeps whole-node and selected-passage inquiries in the shared action surface", %{
       conn: conn
     } do
-      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data())
+      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data("answer"))
 
       render_click(view, "node_clicked", %{"id" => "2"})
 
@@ -625,9 +625,94 @@ defmodule DialecticWeb.GraphLiveTest do
              )
     end
 
+    test "unanswered questions separate the prompt from its context and open replies on demand",
+         %{
+           conn: conn
+         } do
+      data =
+        update_in(source_text_graph_data(), ["nodes"], fn nodes ->
+          Enum.map(nodes, fn
+            %{"id" => "2"} = node ->
+              Map.put(
+                node,
+                "content",
+                "Could biology still matter? Consider evidence from both fields."
+              )
+
+            node ->
+              node
+          end)
+        end)
+
+      {:ok, view, _html} = setup_live_with_data(conn, data, "2")
+
+      assert has_element?(view, "h2#markdown-title-2", "Could biology still matter?")
+      refute has_element?(view, "#graph-node-actions-2")
+
+      assert has_element?(
+               view,
+               "#markdown-title-2-context",
+               "Consider evidence from both fields."
+             )
+
+      assert has_element?(
+               view,
+               "#grid-question-follow-up-2[aria-expanded='false']",
+               "Ask a follow-up"
+             )
+
+      refute has_element?(view, "#global-chat-form")
+
+      view |> element("#grid-question-follow-up-2") |> render_click()
+
+      assert has_element?(view, "#grid-question-follow-up-2[aria-expanded='true']")
+      assert has_element?(view, "#global-chat-form-ask")
+      assert has_element?(view, "#global-chat-form-comment")
+      refute has_element?(view, "#global-chat-form-thinking-tools")
+      refute has_element?(view, "#global-chat-form-learning-options")
+
+      view |> element("#grid-question-follow-up-2") |> render_click()
+      refute has_element?(view, "#global-chat-form")
+    end
+
+    test "answered questions leave the response composer on the answer", %{conn: conn} do
+      data = source_text_graph_data()
+
+      answer =
+        data["nodes"]
+        |> List.last()
+        |> Map.merge(%{
+          "id" => "3",
+          "class" => "answer",
+          "content" => "The evidence suggests so."
+        })
+
+      data =
+        data
+        |> update_in(["nodes"], &(&1 ++ [answer]))
+        |> update_in(
+          ["edges"],
+          &(&1 ++ [%{"data" => %{"id" => "2_3", "source" => "2", "target" => "3"}}])
+        )
+
+      {:ok, view, _html} = setup_live_with_data(conn, data, "2")
+
+      assert has_element?(view, "#markdown-title-2")
+      refute has_element?(view, "#graph-node-actions-2")
+      refute has_element?(view, "#grid-question-follow-up-2")
+      refute has_element?(view, "#global-chat-form")
+
+      render_click(view, "node_clicked", %{"id" => "3"})
+      assert has_element?(view, "#graph-bookmark-node-3")
+      assert has_element?(view, "#graph-node-3-highlights")
+      assert has_element?(view, "#node-inquiry-actions-3-content #global-chat-form")
+      assert has_element?(view, "#global-chat-form-thinking-tools")
+    end
+
     test "explanation level appears in the question composer", %{conn: conn} do
       {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data())
       render_click(view, "node_clicked", %{"id" => "2"})
+      view |> element("#grid-question-follow-up-2") |> render_click()
       assert has_element?(view, "#global-chat-form-answer-level [role='listbox']")
       assert has_element?(view, "#global-chat-form-answer-level-options[hidden]")
       assert has_element?(view, "#global-chat-form-answer-level-toggle[aria-expanded='false']")
@@ -1688,7 +1773,7 @@ defmodule DialecticWeb.GraphLiveTest do
     end
 
     test "single-result node tools move directly to the new node", %{conn: conn} do
-      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data())
+      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data("answer"))
       render_click(view, "node_clicked", %{"id" => "2"})
       initial_assigns = :sys.get_state(view.pid).socket.assigns
 
@@ -1937,7 +2022,7 @@ defmodule DialecticWeb.GraphLiveTest do
 
   describe "handle_event \"note\"" do
     test "note event updates the graph", %{conn: conn} do
-      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data(), "2")
+      {:ok, view, _html} = setup_live_with_data(conn, source_text_graph_data("answer"), "2")
 
       assert has_element?(view, "#graph-bookmark-node-2[aria-pressed='false']")
       assert has_element?(view, "#graph-bookmark-node-2 .hero-bookmark")

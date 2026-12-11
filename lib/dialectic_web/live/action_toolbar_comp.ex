@@ -1,6 +1,7 @@
 defmodule DialecticWeb.ActionToolbarComp do
   use DialecticWeb, :live_component
 
+  alias DialecticWeb.GraphHelpers
   alias DialecticWeb.Utils.UserUtils
 
   @moduledoc """
@@ -34,7 +35,18 @@ defmodule DialecticWeb.ActionToolbarComp do
   end
 
   @impl true
-  def update(assigns, socket), do: {:ok, assign(socket, assigns)}
+  def update(assigns, socket) do
+    {:ok,
+     socket
+     |> assign(assigns)
+     |> assign_new(:focus_reply?, fn -> false end)
+     |> assign_new(:question_reply_open?, fn -> false end)}
+  end
+
+  @impl true
+  def handle_event("toggle_question_reply", _params, socket) do
+    {:noreply, update(socket, :question_reply_open?, &(!&1))}
+  end
 
   @impl true
   def render(assigns) do
@@ -45,20 +57,52 @@ defmodule DialecticWeb.ActionToolbarComp do
       data-role="action-toolbar"
     >
       <% delete = delete_info(assigns) %>
+      <% question? = @node.class == "question" && !GraphHelpers.origin_node?(@node) %>
+      <% unanswered? =
+        question? &&
+          !Enum.any?(@node.children || [], fn child ->
+            !Map.get(child, :deleted, false) && !Map.get(child, :compound, false)
+          end) %>
+      <% disclose_reply? = unanswered? && @can_edit && !@focus_reply? %>
+      <% show_reply? =
+        !question? || @focus_reply? || (disclose_reply? && @question_reply_open?) ||
+          (unanswered? && !@current_user) %>
 
-      <.live_component
-        module={DialecticWeb.InquiryActionsComp}
-        id={"node-inquiry-actions-#{@node.id}"}
-        context={:node}
-        node={@node}
-        user={@user}
-        graph_id={@graph_id}
-        can_edit={@can_edit}
-        current_user={@current_user}
-        form={@form}
-        prompt_mode={@prompt_mode}
-        ask_question={@ask_question}
-      />
+      <button
+        :if={disclose_reply?}
+        id={"grid-question-follow-up-#{@node.id}"}
+        type="button"
+        phx-click="toggle_question_reply"
+        phx-target={@myself}
+        aria-expanded={to_string(@question_reply_open?)}
+        aria-controls={"grid-node-reply-#{@node.id}"}
+        class="daisy-btn daisy-btn-ghost daisy-btn-sm min-h-11 text-primary"
+      >
+        <.icon name="hero-chat-bubble-left-right" class="size-4" />
+        {if(@question_reply_open?, do: "Hide response form", else: "Ask a follow-up")}
+      </button>
+
+      <div
+        :if={show_reply? || disclose_reply?}
+        id={"grid-node-reply-#{@node.id}"}
+        hidden={!show_reply?}
+        class={disclose_reply? && "mt-2"}
+      >
+        <.live_component
+          :if={show_reply?}
+          module={DialecticWeb.InquiryActionsComp}
+          id={"node-inquiry-actions-#{@node.id}"}
+          context={:node}
+          node={@node}
+          user={@user}
+          graph_id={@graph_id}
+          can_edit={@can_edit}
+          current_user={@current_user}
+          form={@form}
+          prompt_mode={@prompt_mode}
+          ask_question={@ask_question}
+        />
+      </div>
 
       <div :if={@current_user} class="mt-1 flex items-center justify-end px-1">
         <button

@@ -3,6 +3,47 @@ defmodule DialecticWeb.NodeReadingTools do
 
   alias DialecticWeb.Utils.NodeTitleHelper
 
+  attr :id, :string, required: true
+  attr :title, :string, required: true
+  attr :prominent?, :boolean, default: false
+
+  def question_prompt(assigns) do
+    [question | remaining] = String.split(assigns.title, ~r/(?<=\?)\s+/u, parts: 2)
+    context = List.first(remaining)
+
+    assigns =
+      assign(assigns,
+        question: question,
+        context: context,
+        prominent_title?: assigns.prominent? && is_nil(context) && String.length(question) <= 100
+      )
+
+    ~H"""
+    <div class="min-w-0 max-w-[65ch]">
+      <h2
+        id={@id}
+        class={[
+          "reader-heading wrap-anywhere text-base-content",
+          if(@prominent_title?,
+            do: "reader-title-origin font-semibold leading-snug text-balance",
+            else: "reader-question-title font-medium leading-[1.45] text-pretty"
+          )
+        ]}
+      >
+        {@question}
+      </h2>
+      <p
+        :if={@context && @context != ""}
+        id={@id <> "-context"}
+        data-reader-prompt-opening
+        class="reader-prose mt-2 font-normal text-pretty text-base-content"
+      >
+        {@context}
+      </p>
+    </div>
+    """
+  end
+
   attr :prefix, :string, required: true
   attr :node_id, :string, required: true
   attr :bookmarked?, :boolean, required: true

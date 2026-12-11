@@ -41,6 +41,7 @@ defmodule DialecticWeb.SelectionActionsComp do
      |> assign(assigns)
      |> assign_new(:highlight_only, fn -> false end)
      |> assign_new(:context, fn -> :selection end)
+     |> assign_new(:simple_response?, fn -> false end)
      |> assign_new(:prompt_mode, fn -> "university" end)
      |> assign_new(:presentation, fn -> :modal end)
      |> assign_new(:node_id, fn -> nil end)
@@ -313,6 +314,7 @@ defmodule DialecticWeb.SelectionActionsComp do
           id={"selection-inquiry-actions-#{@id}"}
           owner_id={@id}
           context={@context}
+          simple_response?={@simple_response?}
           prompt_mode={@prompt_mode}
           graph_id={@graph_id}
           can_edit={@can_edit}

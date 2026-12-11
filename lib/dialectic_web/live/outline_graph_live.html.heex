@@ -218,8 +218,13 @@
                     "daisy-card",
                     if(index == 0,
                       do: "bg-neutral px-4 py-3 text-base-content sm:px-6 sm:py-4",
-                      else: "bg-base-100 px-4 sm:px-6"
+                      else: "px-4 sm:px-6"
                     ),
+                    index > 0 &&
+                      if(question?,
+                        do: "border-s-2 border-s-info/60 bg-info/7",
+                        else: "bg-base-100"
+                      ),
                     index > 0 &&
                       if(question? || String.trim(reading_node.body_content || "") == "",
                         do: "py-4 sm:py-5",
@@ -293,32 +298,31 @@
                           </div>
                         </div>
                       <% else %>
-                        <p class="flex items-center gap-2 text-xs font-medium text-primary">
+                        <p class="mb-1 flex items-center gap-2 text-xs font-medium text-primary">
                           <img src={~p"/images/favicon-32.png"} alt="" width="20" height="20" />
                           Starting question
                         </p>
-                        <h2
+                        <DialecticWeb.NodeReadingTools.question_prompt
                           id={"reading-title-#{reading_node.id}"}
-                          class="reader-heading reader-question-title mt-1 break-words font-semibold leading-snug text-base-content"
-                        >
-                          {reading_node.full_title || reading_node.title}
-                        </h2>
+                          title={reading_node.full_title || reading_node.title}
+                        />
                       <% end %>
                     </div>
                   <% else %>
                     <header id={"reader-node-header-#{reading_node.id}"}>
-                      <h2
-                        id={"reading-title-#{reading_node.id}"}
-                        class={[
-                          "reader-heading break-words font-semibold text-base-content",
-                          if(question?,
-                            do: "reader-question-title mt-2 leading-snug",
-                            else: "reader-title mt-3 leading-[1.15] tracking-tight"
-                          )
-                        ]}
-                      >
-                        {reading_node.full_title || reading_node.title}
-                      </h2>
+                      <%= if question? do %>
+                        <DialecticWeb.NodeReadingTools.question_prompt
+                          id={"reading-title-#{reading_node.id}"}
+                          title={reading_node.full_title || reading_node.title}
+                        />
+                      <% else %>
+                        <h2
+                          id={"reading-title-#{reading_node.id}"}
+                          class="reader-heading reader-title mt-3 break-words font-semibold leading-[1.15] tracking-tight text-base-content"
+                        >
+                          {reading_node.full_title || reading_node.title}
+                        </h2>
+                      <% end %>
                       <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-content">
                         <span
                           id={"reader-contributor-#{reading_node.id}"}
@@ -405,7 +409,9 @@
                                 }
                                 data-body-only="true"
                                 data-follow-up-node-id={reading_node.id}
-                                data-enhance-follow-up-questions={to_string(@can_edit)}
+                                data-enhance-follow-up-questions={
+                                  to_string(@can_edit && !question?)
+                                }
                                 data-existing-follow-up-questions={
                                   GraphHelpers.existing_follow_up_questions_json(reading_node)
                                 }
@@ -484,6 +490,7 @@
                             id={"answer-actions-#{reading_node.id}"}
                             context={:answer}
                             presentation={:drawer}
+                            simple_response?={question?}
                             node_id={reading_node.id}
                             answer_title={
                               NodeTitleHelper.extract_node_title(reading_node, max_length: 180)
