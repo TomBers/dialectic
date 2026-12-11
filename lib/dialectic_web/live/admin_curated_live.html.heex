@@ -1,14 +1,14 @@
 <Layouts.app flash={@flash}>
-  <div id="admin-dashboard" class="min-h-screen bg-[#f4f1e9] text-slate-950">
+  <div id="admin-dashboard" class="min-h-screen bg-base-300 text-base-content">
     <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-      <header class="rounded-2xl bg-slate-900 p-6 text-white sm:p-8">
+      <header class="rounded-2xl bg-neutral p-6 text-base-content sm:p-8">
         <div class="flex flex-wrap items-start justify-between gap-5">
           <div>
-            <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-emerald-300">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-widest text-success">
               RationalGrid · Administration
             </p>
             <h1 class="font-serif text-3xl font-semibold sm:text-4xl">Admin dashboard</h1>
-            <p class="mt-2 max-w-xl text-sm text-slate-300">
+            <p class="mt-2 max-w-xl text-sm text-muted-content">
               A live view of your community, background work and system.
             </p>
           </div>
@@ -18,7 +18,7 @@
               type="button"
               phx-click="refresh_dashboard"
               disabled={@refreshing}
-              class="inline-flex min-h-11 items-center gap-2 rounded-lg border border-slate-600 px-4 py-2 text-sm font-semibold hover:bg-slate-800 disabled:opacity-50"
+              class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center gap-2 rounded-lg border border-strong-line px-4 py-2 text-sm font-semibold hover:bg-neutral disabled:opacity-50"
             >
               <.icon
                 name="hero-arrow-path"
@@ -28,13 +28,13 @@
             <.link
               id="admin-import-link"
               navigate={~p"/admin/graphs/import"}
-              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-300 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-200"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-success/19 px-4 py-2 text-sm font-semibold text-base-content hover:bg-success/19"
             >
               <.icon name="hero-arrow-up-tray" class="h-4 w-4" /> Import graph JSON
             </.link>
           </div>
         </div>
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-700 pt-4 text-xs text-slate-300">
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4 text-xs text-muted-content">
           <p id="admin-refresh-status" role="status">
             <%= cond do %>
               <% @dashboard_error -> %>
@@ -51,7 +51,7 @@
                 Loading system data…
             <% end %>
           </p>
-          <nav aria-label="Dashboard sections" class="flex gap-4 font-semibold text-white">
+          <nav aria-label="Dashboard sections" class="flex gap-4 font-semibold text-base-content">
             <a href="#admin-usage" class="hover:underline">Usage</a>
             <a href="#admin-system" class="hover:underline">System</a>
             <a href="#admin-community" class="hover:underline">Community</a>
@@ -64,7 +64,7 @@
         :if={@dashboard_error}
         id="admin-dashboard-error"
         role="alert"
-        class="mt-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950"
+        class="mt-5 rounded-xl border border-warning/35 bg-warning/12 p-4 text-sm text-warning"
       >
         Live statistics are temporarily unavailable. Use Refresh to try again. Grid management is still available below.
       </div>
@@ -72,7 +72,7 @@
         :if={!@dashboard && !@dashboard_error}
         id="admin-dashboard-loading"
         role="status"
-        class="py-8 text-sm text-slate-600"
+        class="py-8 text-sm text-muted-content"
       >
         Loading community and system statistics…
       </p>
@@ -144,17 +144,18 @@
             <h2 id="admin-system-heading" class="font-serif text-2xl font-semibold">
               System at a glance
             </h2>
-            <span class="rounded-full bg-slate-200 px-3 py-1 text-xs font-semibold uppercase text-slate-700">{@dashboard.runtime.environment}</span>
+            <span class="daisy-badge daisy-badge-sm h-auto rounded-full bg-base-300 px-3 py-1 text-xs font-semibold uppercase text-base-content">{@dashboard.runtime.environment}</span>
           </div>
           <div class="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div class="min-w-0 rounded-xl border border-stone-300 bg-white p-5">
+            <div class="min-w-0 rounded-xl border border-line bg-base-100 p-5">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <h3 class="font-semibold">Background work</h3>
                 <span class={[
+                  "daisy-badge daisy-badge-sm h-auto",
                   "rounded-full px-3 py-1 text-xs font-semibold",
                   if(@dashboard.queue_totals.retrying + @dashboard.queue_totals.failed > 0,
-                    do: "bg-amber-100 text-amber-900",
-                    else: "bg-emerald-100 text-emerald-900"
+                    do: "bg-warning/12 text-warning",
+                    else: "bg-success/12 text-success"
                   )
                 ]}>
                   {if @dashboard.queue_totals.retrying + @dashboard.queue_totals.failed > 0,
@@ -162,7 +163,7 @@
                     else: "No retries or recent failures"}
                 </span>
               </div>
-              <p class="mt-1 text-xs text-slate-500">
+              <p class="mt-1 text-xs text-muted-content">
                 Queue counts across the system. Done and failed counts cover the last 24 hours.
               </p>
               <div
@@ -171,8 +172,8 @@
                 aria-label="Background queues"
                 tabindex="0"
               >
-                <table class="w-full text-left text-sm">
-                  <thead class="border-b border-stone-200 text-xs text-slate-500">
+                <table class="daisy-table w-full text-left text-sm">
+                  <thead class="border-b border-line text-xs text-muted-content">
                     <tr>
                       <th scope="col" class="py-3 pr-4 font-medium">Queue</th><th
                         scope="col"
@@ -192,23 +193,23 @@
                       </th><th scope="col" class="pl-2 font-medium">Failed</th>
                     </tr>
                   </thead>
-                  <tbody id="admin-queues" phx-update="stream" class="divide-y divide-stone-100">
+                  <tbody id="admin-queues" phx-update="stream" class="divide-y divide-line">
                     <tr :for={{id, queue} <- @streams.queues} id={id}>
                       <th scope="row" class="whitespace-nowrap py-4 pr-4 font-semibold">
                         {queue_label(queue.id)}
-                        <span class="mt-1 block text-xs font-normal text-slate-500">{queue.local_status}</span>
+                        <span class="mt-1 block text-xs font-normal text-muted-content">{queue.local_status}</span>
                       </th>
                       <td class="px-2 tabular-nums">{number(queue.waiting)}</td><td class="px-2 tabular-nums">
                         {number(queue.running)}
                       </td><td class="px-2 tabular-nums">{number(queue.scheduled)}</td>
                       <td class={[
                         "px-2 tabular-nums",
-                        queue.retrying > 0 && "font-bold text-amber-800"
+                        queue.retrying > 0 && "font-bold text-warning"
                       ]}>
                         {number(queue.retrying)}
                       </td><td class="px-2 tabular-nums">{number(queue.completed)}</td><td class={[
                         "pl-2 tabular-nums",
-                        queue.failed > 0 && "font-bold text-red-700"
+                        queue.failed > 0 && "font-bold text-error"
                       ]}>
                         {number(queue.failed)}
                       </td>
@@ -220,7 +221,7 @@
                 <div
                   :for={{id, job} <- @streams.attention_jobs}
                   id={id}
-                  class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-950"
+                  class="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-warning/12 px-3 py-2 text-xs text-warning"
                 >
                   <span class="break-all"><strong>Job #{job.id}</strong>
                   · {job.worker |> String.split(".") |> List.last()} · {job.queue}</span>
@@ -228,9 +229,9 @@
                 </div>
               </div>
             </div>
-            <div class="rounded-xl border border-stone-300 bg-white p-5">
+            <div class="rounded-xl border border-line bg-base-100 p-5">
               <h3 class="font-semibold">Server & database</h3>
-              <dl class="mt-4 divide-y divide-stone-100 text-sm">
+              <dl class="mt-4 divide-y divide-line text-sm">
                 <.system_row label="Database" value={"Connected · #{@dashboard.database_ms} ms"} />
                 <.system_row
                   label="Job service"
@@ -248,7 +249,7 @@
                 <.system_row label="Processes" value={number(@dashboard.runtime.processes)} />
                 <.system_row label="Loaded grids" value={number(@dashboard.runtime.loaded_grids)} />
               </dl>
-              <p class="mt-4 break-all text-xs text-slate-500">
+              <p class="mt-4 break-all text-xs text-muted-content">
                 Node: {@dashboard.runtime.node} · v{@dashboard.runtime.version}<br />Runtime figures refer to this server. A database check does not test external AI providers.
               </p>
             </div>
@@ -288,15 +289,18 @@
           <div class="grid gap-5 lg:grid-cols-2">
             <section
               aria-labelledby="admin-new-users-heading"
-              class="min-w-0 rounded-xl border border-stone-300 bg-white p-5"
+              class="min-w-0 rounded-xl border border-line bg-base-100 p-5"
             >
               <h3 id="admin-new-users-heading" class="font-semibold">Newest accounts</h3>
               <div
                 id="admin-recent-users"
                 phx-update="stream"
-                class="mt-3 divide-y divide-stone-100"
+                class="mt-3 divide-y divide-line"
               >
-                <p id="admin-users-empty" class="hidden py-4 text-sm text-slate-500 only:block">
+                <p
+                  id="admin-users-empty"
+                  class="hidden py-4 text-sm text-muted-content only:block"
+                >
                   No accounts yet.
                 </p>
                 <div
@@ -305,20 +309,20 @@
                   class="flex flex-wrap items-center justify-between gap-2 py-3 text-sm"
                 >
                   <div class="min-w-0">
-                    <p class="break-all font-semibold">{user.username || "No username yet"}</p><p class="break-all text-xs text-slate-500">
+                    <p class="break-all font-semibold">{user.username || "No username yet"}</p><p class="break-all text-xs text-muted-content">
                       {user.email}
                     </p>
                   </div>
                   <time
                     datetime={DateTime.to_iso8601(user.inserted_at)}
-                    class="text-xs text-slate-500"
+                    class="text-xs text-muted-content"
                   >{timestamp(user.inserted_at)}</time>
                 </div>
               </div>
             </section>
             <section
               aria-labelledby="admin-recent-grid-activity-heading"
-              class="min-w-0 rounded-xl border border-stone-300 bg-white p-5"
+              class="min-w-0 rounded-xl border border-line bg-base-100 p-5"
             >
               <h3 id="admin-recent-grid-activity-heading" class="font-semibold">
                 Recent grid activity · Last 7 days
@@ -327,20 +331,20 @@
                 id="admin-recent-grid-activity"
                 phx-update="stream"
                 role="list"
-                class="mt-3 divide-y divide-stone-100"
+                class="mt-3 divide-y divide-line"
               >
                 <li
                   id="admin-grid-activity-empty"
-                  class="hidden py-4 text-sm text-slate-500 only:block"
+                  class="hidden py-4 text-sm text-muted-content only:block"
                 >
                   No grid activity recorded in the last 7 days.
                 </li>
                 <li :for={{id, event} <- @streams.recent_grid_activity} id={id} class="py-3">
                   <.link
                     navigate={activity_path(event)}
-                    class="block break-words text-sm font-semibold hover:text-indigo-700 hover:underline"
+                    class="block break-words text-sm font-semibold hover:text-accent hover:underline"
                   >{event.title}</.link>
-                  <p class="mt-1 text-xs text-slate-500">
+                  <p class="mt-1 text-xs text-muted-content">
                     {GridActivity.display_message(event)} {cond do
                       event.is_deleted -> "Hidden"
                       event.is_public -> "Public"
@@ -360,15 +364,15 @@
       <section
         id="admin-curation"
         aria-labelledby="admin-curation-heading"
-        class="mt-10 scroll-mt-20 border-t border-stone-300 pt-7"
+        class="mt-10 scroll-mt-20 border-t border-line pt-7"
       >
         <h2 id="admin-curation-heading" class="font-serif text-2xl font-semibold">
           Manage grids
         </h2>
-        <p class="mt-1 text-sm text-slate-600">
+        <p class="mt-1 text-sm text-muted-content">
           Choose what appears in the curated and partner sections of Community, or hide grids from discovery.
         </p>
-        <div class="mt-5 rounded-xl border border-stone-300 bg-white p-5 sm:p-6">
+        <div class="mt-5 rounded-xl border border-line bg-base-100 p-5 sm:p-6">
           <h3 class="mb-4 font-semibold">Find a grid to feature or hide</h3>
           <.form
             for={@search_form}
@@ -397,10 +401,11 @@
                   phx-value-section={section}
                   aria-pressed={to_string(@add_section == section)}
                   class={[
+                    "daisy-btn daisy-btn-ghost h-auto",
                     "min-h-11 rounded-lg px-4 py-2 text-sm font-semibold",
                     if(@add_section == section,
-                      do: "bg-slate-900 text-white",
-                      else: "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      do: "bg-neutral text-base-content",
+                      else: "bg-base-300 text-base-content hover:bg-base-300"
                     )
                   ]}
                 >{String.capitalize(section)}</button>
@@ -419,9 +424,9 @@
           <div
             id="admin-search-results"
             phx-update="stream"
-            class="mt-4 divide-y divide-stone-200"
+            class="mt-4 divide-y divide-line"
           >
-            <p id="admin-search-empty" class="hidden py-2 text-sm text-slate-500 only:block">
+            <p id="admin-search-empty" class="hidden py-2 text-sm text-muted-content only:block">
               {if @search_term == "",
                 do: "Search to find public grids available for curation.",
                 else: "No matching grids found."}
@@ -439,7 +444,7 @@
                 <div class="mt-1 flex flex-wrap gap-1">
                   <span
                     :for={tag <- item.graph.tags || []}
-                    class="rounded bg-slate-100 px-2 py-0.5 text-xs text-slate-600"
+                    class="rounded bg-base-300 px-2 py-0.5 text-xs text-muted-content"
                   >{tag_label(tag)}</span>
                 </div>
               </div>
@@ -450,14 +455,14 @@
                   phx-click="add_curated"
                   phx-value-title={item.graph.title}
                   phx-value-section={@add_section}
-                  class="inline-flex min-h-11 items-center gap-1 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-semibold text-white hover:bg-indigo-600"
+                  class="daisy-btn daisy-btn-accent h-auto inline-flex min-h-11 items-center gap-1 rounded-lg px-3 py-2 text-sm font-semibold"
                 ><.icon name="hero-plus" class="h-4 w-4" /> Add to {@add_section}</button>
                 <button
                   id={id <> "-hide"}
                   type="button"
                   phx-click="soft_delete"
                   phx-value-title={item.graph.title}
-                  class="inline-flex min-h-11 items-center gap-1 rounded-lg bg-red-50 px-3 py-2 text-sm font-semibold text-red-800 hover:bg-red-100"
+                  class="daisy-btn daisy-btn-ghost h-auto inline-flex min-h-11 items-center gap-1 rounded-lg bg-error/12 px-3 py-2 text-sm font-semibold text-error hover:bg-error/12"
                 ><.icon name="hero-eye-slash" class="h-4 w-4" /> Hide</button>
               </div>
             </div>
@@ -467,14 +472,17 @@
         <div class="mt-5 grid items-start gap-5 lg:grid-cols-2">
           <section
             aria-labelledby="admin-curated-heading"
-            class="min-w-0 rounded-xl border border-stone-300 bg-white p-5"
+            class="min-w-0 rounded-xl border border-line bg-base-100 p-5"
           >
             <h3 id="admin-curated-heading" class="mb-3 flex items-center gap-2 font-semibold">
-              <.icon name="hero-star" class="h-5 w-5 text-amber-600" /> Curated Grids
-              <span class="text-sm font-normal text-slate-500">({@curated_count} shown)</span>
+              <.icon name="hero-star" class="h-5 w-5 text-warning" /> Curated Grids
+              <span class="text-sm font-normal text-muted-content">({@curated_count} shown)</span>
             </h3>
-            <div id="admin-curated-list" phx-update="stream" class="divide-y divide-stone-100">
-              <p id="admin-curated-empty" class="hidden py-3 text-sm text-slate-500 only:block">
+            <div id="admin-curated-list" phx-update="stream" class="divide-y divide-line">
+              <p
+                id="admin-curated-empty"
+                class="hidden py-3 text-sm text-muted-content only:block"
+              >
                 No curated grids yet.
               </p>
               <.curation_row
@@ -487,14 +495,17 @@
           </section>
           <section
             aria-labelledby="admin-featured-heading"
-            class="min-w-0 rounded-xl border border-stone-300 bg-white p-5"
+            class="min-w-0 rounded-xl border border-line bg-base-100 p-5"
           >
             <h3 id="admin-featured-heading" class="mb-3 flex items-center gap-2 font-semibold">
-              <.icon name="hero-users" class="h-5 w-5 text-indigo-700" /> Featured by Partners
-              <span class="text-sm font-normal text-slate-500">({@featured_count} shown)</span>
+              <.icon name="hero-users" class="h-5 w-5 text-accent" /> Featured by Partners
+              <span class="text-sm font-normal text-muted-content">({@featured_count} shown)</span>
             </h3>
-            <div id="admin-featured-list" phx-update="stream" class="divide-y divide-stone-100">
-              <p id="admin-featured-empty" class="hidden py-3 text-sm text-slate-500 only:block">
+            <div id="admin-featured-list" phx-update="stream" class="divide-y divide-line">
+              <p
+                id="admin-featured-empty"
+                class="hidden py-3 text-sm text-muted-content only:block"
+              >
                 No featured grids yet.
               </p>
               <.curation_row
@@ -508,39 +519,41 @@
         </div>
         <details
           id="admin-hidden-section"
-          class="mt-5 rounded-xl border border-stone-300 bg-white p-5"
+          class="daisy-collapse daisy-collapse-arrow mt-5 rounded-xl border border-line bg-base-100 p-5"
         >
-          <summary class="cursor-pointer font-semibold">
+          <summary class="daisy-collapse-title cursor-pointer font-semibold">
             Hidden from Homepage
-            <span class="text-sm font-normal text-slate-500">({@hidden_count} shown)</span>
+            <span class="text-sm font-normal text-muted-content">({@hidden_count} shown)</span>
           </summary>
-          <p class="mt-2 text-sm text-slate-500">
-            These grids are hidden from normal discovery. Showing up to 50, most recently hidden or updated first.
-          </p>
-          <div id="admin-hidden-list" phx-update="stream" class="mt-3 divide-y divide-stone-100">
-            <p id="admin-hidden-empty" class="hidden py-3 text-sm text-slate-500 only:block">
-              No hidden grids.
+          <div class="daisy-collapse-content px-0">
+            <p class="mt-2 text-sm text-muted-content">
+              These grids are hidden from normal discovery. Showing up to 50, most recently hidden or updated first.
             </p>
-            <div
-              :for={{id, item} <- @streams.hidden}
-              id={id}
-              class="flex flex-wrap items-center justify-between gap-3 py-3"
-            >
-              <div class="min-w-0 flex-1 basis-56">
-                <p class="break-words text-sm font-semibold">{item.graph.title}</p><p
-                  :if={item.author_name}
-                  class="text-xs text-slate-500"
-                >
-                  by {item.author_name}
-                </p>
+            <div id="admin-hidden-list" phx-update="stream" class="mt-3 divide-y divide-line">
+              <p id="admin-hidden-empty" class="hidden py-3 text-sm text-muted-content only:block">
+                No hidden grids.
+              </p>
+              <div
+                :for={{id, item} <- @streams.hidden}
+                id={id}
+                class="flex flex-wrap items-center justify-between gap-3 py-3"
+              >
+                <div class="min-w-0 flex-1 basis-56">
+                  <p class="break-words text-sm font-semibold">{item.graph.title}</p><p
+                    :if={item.author_name}
+                    class="text-xs text-muted-content"
+                  >
+                    by {item.author_name}
+                  </p>
+                </div>
+                <button
+                  id={id <> "-restore"}
+                  type="button"
+                  phx-click="restore_graph"
+                  phx-value-title={item.graph.title}
+                  class="daisy-btn daisy-btn-ghost h-auto inline-flex min-h-11 items-center gap-2 rounded-lg bg-success/12 px-3 py-2 text-sm font-semibold text-success hover:bg-success/12"
+                ><.icon name="hero-eye" class="h-4 w-4" /> Restore</button>
               </div>
-              <button
-                id={id <> "-restore"}
-                type="button"
-                phx-click="restore_graph"
-                phx-value-title={item.graph.title}
-                class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-900 hover:bg-emerald-100"
-              ><.icon name="hero-eye" class="h-4 w-4" /> Restore</button>
             </div>
           </div>
         </details>

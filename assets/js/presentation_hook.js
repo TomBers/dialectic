@@ -92,8 +92,8 @@ const PresentationSetupHook = {
     const style = document.createElement("style");
     style.id = "pres-drag-styles";
     style.textContent = `
-      .drag-over-above { box-shadow: 0 -2px 0 0 #6366f1; }
-      .drag-over-below { box-shadow: 0 2px 0 0 #6366f1; }
+      .drag-over-above { box-shadow: 0 -2px 0 0 var(--color-accent); }
+      .drag-over-below { box-shadow: 0 2px 0 0 var(--color-accent); }
     `;
     document.head.appendChild(style);
   },

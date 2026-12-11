@@ -572,7 +572,7 @@ defmodule DialecticWeb.GraphLiveTest do
       assert has_element?(view, "#node-title-header-2 #node-title-type-2")
       assert has_element?(view, "#node-content-2 > div > header #markdown-title-2")
       refute has_element?(view, "#node-content-2 article #markdown-title-2")
-      assert has_element?(view, "#node-content-2 article.reader-prose")
+      assert has_element?(view, "#node-content-2 article.reader-prose.prose #markdown-body-2")
       refute has_element?(view, "#node-content-2 .selection-content")
       assert has_element?(view, "#node-inquiry-actions-2-content #global-chat-form")
 
@@ -614,11 +614,15 @@ defmodule DialecticWeb.GraphLiveTest do
 
       assert has_element?(
                view,
-               "#selection-actions-focus-selection-actions[phx-hook='Phoenix.FocusWrap']"
+               "dialog#selection-actions-modal-selection-actions[aria-labelledby='selection-actions-focus-selection-actions']"
              )
 
-      assert has_element?(view, "#selection-actions-focus-selection-actions-start[tabindex='0']")
-      assert has_element?(view, "#selection-actions-focus-selection-actions-end[tabindex='0']")
+      assert has_element?(view, "#selection-actions-focus-selection-actions[autofocus]")
+
+      assert has_element?(
+               view,
+               "#selection-actions-close-selection-actions[data-selection-close][aria-label='Close selection actions']"
+             )
     end
 
     test "explanation level appears in the question composer", %{conn: conn} do

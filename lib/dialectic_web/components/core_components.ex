@@ -56,7 +56,11 @@ defmodule DialecticWeb.CoreComponents do
       data-cancel={JS.exec(@on_cancel, "phx-remove")}
       class="relative z-50 hidden"
     >
-      <div id={"#{@id}-bg"} class="bg-zinc-50/90 fixed inset-0 transition-opacity" aria-hidden="true" />
+      <div
+        id={"#{@id}-bg"}
+        class="bg-base-200/90 fixed inset-0 transition-opacity"
+        aria-hidden="true"
+      />
       <div
         class="fixed inset-0 overflow-y-auto"
         aria-labelledby={"#{@id}-title"}
@@ -69,11 +73,12 @@ defmodule DialecticWeb.CoreComponents do
           <div class="w-full max-w-6xl p-2 sm:p-4 lg:py-8">
             <.focus_wrap
               id={"#{@id}-container"}
+              data-live-modal-box
               phx-window-keydown={JS.exec("data-cancel", to: "##{@id}")}
               phx-key="escape"
               phx-click-away={JS.exec("data-cancel", to: "##{@id}")}
               class={[
-                "shadow-zinc-700/10 ring-zinc-700/10 relative hidden rounded-2xl bg-white p-4 sm:p-8 md:p-10 lg:p-14 shadow-lg ring-1 transition border-4",
+                "daisy-modal-box relative hidden max-h-none w-full max-w-none overflow-visible border-4 p-4 ring-1 ring-line/10 sm:p-8 md:p-10 lg:p-14",
                 @class
               ]}
             >
@@ -81,7 +86,7 @@ defmodule DialecticWeb.CoreComponents do
                 <button
                   phx-click={JS.exec("data-cancel", to: "##{@id}")}
                   type="button"
-                  class="-m-2 sm:-m-3 flex-none p-2 sm:p-3 opacity-20 hover:opacity-40"
+                  class="daisy-btn daisy-btn-ghost daisy-btn-square daisy-btn-sm"
                   aria-label={gettext("close")}
                 >
                   <.icon name="hero-x-mark-solid" class="h-4 w-4 sm:h-5 sm:w-5" />
@@ -124,40 +129,27 @@ defmodule DialecticWeb.CoreComponents do
       phx-click={JS.push("lv:clear-flash", value: %{key: @kind}) |> hide("##{@id}")}
       role="alert"
       class={[
-        "fixed top-2 right-2 mr-2 w-80 sm:w-96 z-[10000] rounded-lg p-3 ring-1",
-        @kind == :info && "bg-emerald-50 text-emerald-800 ring-emerald-500 fill-cyan-900",
-        @kind == :error && "bg-rose-50 text-rose-900 shadow-md ring-rose-500 fill-rose-900"
+        "daisy-alert daisy-alert-soft fixed inset-x-2 top-2 z-[10000] flex justify-between gap-3 shadow-lg sm:left-auto sm:w-96",
+        @kind == :info && "daisy-alert-success",
+        @kind == :error && "daisy-alert-error"
       ]}
       {@rest}
     >
-      <p :if={@title} class="flex items-center gap-1.5 text-sm font-semibold leading-6">
-        <.icon :if={@kind == :info} name="hero-information-circle-mini" class="h-4 w-4" />
-        <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="h-4 w-4" />
-        {@title}
-      </p>
-      <p class="mt-2 text-sm leading-5">{msg}</p>
-      <button type="button" class="group absolute top-1 right-1 p-2" aria-label={gettext("close")}>
-        <.icon name="hero-x-mark-solid" class="h-5 w-5 opacity-40 group-hover:opacity-70" />
+      <div class="min-w-0">
+        <p :if={@title} class="flex items-center gap-1.5 text-sm font-semibold leading-6">
+          <.icon :if={@kind == :info} name="hero-information-circle-mini" class="h-4 w-4" />
+          <.icon :if={@kind == :error} name="hero-exclamation-circle-mini" class="h-4 w-4" />
+          {@title}
+        </p>
+        <p class="wrap-break-word text-sm leading-5">{msg}</p>
+      </div>
+      <button
+        type="button"
+        class="daisy-btn daisy-btn-ghost daisy-btn-square daisy-btn-sm shrink-0 text-current"
+        aria-label={gettext("close")}
+      >
+        <.icon name="hero-x-mark-solid" class="h-5 w-5" />
       </button>
-    </div>
-    """
-  end
-
-  @doc """
-  Shows the flash group with standard titles and content.
-
-  ## Examples
-
-      <.flash_group flash={@flash} />
-  """
-  attr :flash, :map, required: true, doc: "the map of flash messages"
-  attr :id, :string, default: "flash-group", doc: "the optional id of flash container"
-
-  def flash_group(assigns) do
-    ~H"""
-    <div id={@id}>
-      <.flash kind={:info} title={gettext("Success!")} flash={@flash} />
-      <.flash kind={:error} title={gettext("Error!")} flash={@flash} />
     </div>
     """
   end
@@ -188,7 +180,7 @@ defmodule DialecticWeb.CoreComponents do
   def simple_form(assigns) do
     ~H"""
     <.form :let={f} for={@for} as={@as} {@rest}>
-      <div class="mt-10 space-y-8 bg-white">
+      <div class="mt-10 space-y-8 bg-base-100">
         {render_slot(@inner_block, f)}
         <div :for={action <- @actions} class="mt-2 flex items-center justify-between gap-6">
           {render_slot(action, f)}
@@ -209,8 +201,7 @@ defmodule DialecticWeb.CoreComponents do
   attr :type, :string, default: nil
 
   attr :class, :string,
-    default:
-      "phx-submit-loading:opacity-75 rounded-lg bg-zinc-900 hover:bg-zinc-700 py-2 px-3 text-sm font-semibold leading-6 text-white active:text-white/80"
+    default: "daisy-btn daisy-btn-primary min-h-11 phx-submit-loading:opacity-75"
 
   attr :rest, :global, include: ~w(disabled form name value)
 
@@ -256,12 +247,10 @@ defmodule DialecticWeb.CoreComponents do
       <.input field={@form[:email]} type="email" />
       <.input name="my-input" errors={["oh no!"]} />
   """
-  @default_input_class "mt-2 block w-full rounded-lg text-zinc-900 focus:ring-0 sm:text-sm sm:leading-6"
-
   attr :id, :any, default: nil
   attr :name, :any
 
-  attr :class, :string, default: @default_input_class
+  attr :class, :string, default: nil
 
   attr :label, :string, default: nil
   attr :description, :string, default: nil
@@ -310,7 +299,7 @@ defmodule DialecticWeb.CoreComponents do
         "px-1"
     ]}>
       <label class={[
-        @variant == "default" && "flex items-center gap-4 text-sm leading-6 text-zinc-600",
+        @variant == "default" && "flex items-center gap-4 text-sm leading-6 text-muted-content",
         @variant == "learning_plan" &&
           "flex min-h-11 cursor-pointer items-center justify-between gap-3"
       ]}>
@@ -318,36 +307,30 @@ defmodule DialecticWeb.CoreComponents do
         <%= if @variant == "learning_plan" do %>
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-semibold text-slate-950">{@label}</span>
-              <.icon name="hero-sparkles" class="h-3.5 w-3.5 text-teal-800" />
+              <span class="text-xs font-semibold text-base-content">{@label}</span>
+              <.icon name="hero-sparkles" class="h-3.5 w-3.5 text-primary" />
             </div>
-            <p :if={@description} class="mt-0.5 text-[11px] leading-4 text-slate-700">
+            <p :if={@description} class="mt-0.5 text-[11px] leading-4 text-base-content">
               {@description}
             </p>
           </div>
           <div class="flex items-center gap-2">
             <span
               :if={@badge}
-              class="inline-flex rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700"
+              class="daisy-badge daisy-badge-soft daisy-badge-info daisy-badge-sm font-semibold"
             >
               {@badge}
             </span>
 
-            <div class="relative shrink-0">
-              <input
-                type="checkbox"
-                id={@id}
-                name={@name}
-                value="true"
-                checked={@checked}
-                class="peer sr-only"
-                {@rest}
-              />
-              <div class="h-6 w-11 rounded-full bg-stone-400 transition peer-checked:bg-teal-800 peer-focus-visible:ring-2 peer-focus-visible:ring-teal-700 peer-focus-visible:ring-offset-2">
-              </div>
-              <div class="pointer-events-none absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform peer-checked:translate-x-5">
-              </div>
-            </div>
+            <input
+              type="checkbox"
+              id={@id}
+              name={@name}
+              value="true"
+              checked={@checked}
+              class="daisy-toggle daisy-toggle-primary shrink-0"
+              {@rest}
+            />
           </div>
         <% else %>
           <input
@@ -356,7 +339,7 @@ defmodule DialecticWeb.CoreComponents do
             name={@name}
             value="true"
             checked={@checked}
-            class="rounded border-zinc-300 text-zinc-900 focus:ring-0"
+            class="daisy-checkbox daisy-checkbox-primary daisy-checkbox-sm"
             {@rest}
           />
           {@label}
@@ -368,24 +351,18 @@ defmodule DialecticWeb.CoreComponents do
   end
 
   def input(%{type: "select"} = assigns) do
-    assigns =
-      assign(
-        assigns,
-        :select_class,
-        if(assigns.class == @default_input_class,
-          do:
-            "mt-2 block w-full rounded-md border border-gray-300 bg-white shadow-sm focus:border-zinc-400 focus:ring-0 sm:text-sm",
-          else: assigns.class
-        )
-      )
-
     ~H"""
     <div>
       <.label for={@id}>{@label}</.label>
       <select
         id={@id}
         name={@name}
-        class={@select_class}
+        aria-invalid={@errors != [] && "true"}
+        class={[
+          @class || "daisy-select mt-2 w-full",
+          is_nil(@class) && @multiple && "h-auto",
+          is_nil(@class) && @errors != [] && "daisy-select-error"
+        ]}
         multiple={@multiple}
         {@rest}
       >
@@ -398,23 +375,18 @@ defmodule DialecticWeb.CoreComponents do
   end
 
   def input(%{type: "textarea"} = assigns) do
-    textarea_class =
-      if assigns.class == @default_input_class,
-        do: "#{assigns.class} min-h-[6rem]",
-        else: assigns.class
-
-    assigns = assign(assigns, :textarea_class, textarea_class)
-
     ~H"""
     <div>
       <.label for={@id}>{@label}</.label>
       <textarea
         id={@id}
         name={@name}
+        aria-invalid={@errors != [] && "true"}
         class={[
-          @textarea_class,
-          @errors == [] && "border-zinc-300 focus:border-zinc-400",
-          @errors != [] && "border-rose-400 focus:border-rose-400"
+          @class || "daisy-textarea mt-2 min-h-24 w-full",
+          is_nil(@class) && @errors != [] && "daisy-textarea-error",
+          @class && @errors == [] && "border-line focus:border-strong-line",
+          @class && @errors != [] && "border-error/35 focus:border-error/35"
         ]}
         {@rest}
       >{Phoenix.HTML.Form.normalize_value("textarea", @value)}</textarea>
@@ -425,6 +397,13 @@ defmodule DialecticWeb.CoreComponents do
 
   # All other inputs text, datetime-local, url, password, etc. are handled here...
   def input(assigns) do
+    assigns =
+      assign(
+        assigns,
+        :themed_input?,
+        is_nil(assigns.class) and assigns.type not in ~w(color file range)
+      )
+
     ~H"""
     <div>
       <.label for={@id}>{@label}</.label>
@@ -433,10 +412,17 @@ defmodule DialecticWeb.CoreComponents do
         name={@name}
         id={@id}
         value={Phoenix.HTML.Form.normalize_value(@type, @value)}
+        aria-invalid={@errors != [] && "true"}
         class={[
-          @class,
-          @errors == [] && "border-zinc-300 focus:border-zinc-800",
-          @errors != [] && "border-rose-400 focus:border-rose-400"
+          if(@themed_input?,
+            do: "daisy-input mt-2 w-full",
+            else:
+              @class ||
+                "mt-2 block w-full rounded-lg text-base-content focus:ring-0 sm:text-sm sm:leading-6"
+          ),
+          @themed_input? && @errors != [] && "daisy-input-error",
+          !@themed_input? && @errors == [] && "border-line focus:border-line",
+          !@themed_input? && @errors != [] && "border-error/35 focus:border-error/35"
         ]}
         {@rest}
       />
@@ -453,7 +439,7 @@ defmodule DialecticWeb.CoreComponents do
 
   def label(assigns) do
     ~H"""
-    <label for={@for} class="block text-sm font-semibold leading-6 text-zinc-800">
+    <label for={@for} class="block text-sm font-semibold leading-6 text-base-content">
       {render_slot(@inner_block)}
     </label>
     """
@@ -466,7 +452,7 @@ defmodule DialecticWeb.CoreComponents do
 
   def error(assigns) do
     ~H"""
-    <p class="mt-3 flex gap-3 text-sm leading-6 text-rose-600">
+    <p class="mt-3 flex gap-3 text-sm leading-6 text-error">
       <.icon name="hero-exclamation-circle-mini" class="mt-0.5 h-5 w-5 flex-none" />
       {render_slot(@inner_block)}
     </p>
@@ -486,10 +472,10 @@ defmodule DialecticWeb.CoreComponents do
     ~H"""
     <header class={[@actions != [] && "flex items-center justify-between gap-6", @class]}>
       <div>
-        <h1 class="text-lg font-semibold leading-8 text-zinc-800">
+        <h1 class="text-lg font-semibold leading-8 text-base-content">
           {render_slot(@inner_block)}
         </h1>
-        <p :if={@subtitle != []} class="mt-2 text-sm leading-6 text-zinc-600">
+        <p :if={@subtitle != []} class="mt-2 text-sm leading-6 text-muted-content">
           {render_slot(@subtitle)}
         </p>
       </div>
@@ -531,8 +517,8 @@ defmodule DialecticWeb.CoreComponents do
 
     ~H"""
     <div class="overflow-y-auto px-4 sm:overflow-visible sm:px-0">
-      <table class="w-[40rem] mt-11 sm:w-full">
-        <thead class="text-sm text-left leading-6 text-zinc-500">
+      <table class="daisy-table mt-11 w-[40rem] sm:w-full">
+        <thead class="text-sm text-left leading-6 text-muted-content">
           <tr>
             <th :for={col <- @col} class="p-0 pb-4 pr-6 font-normal">{col[:label]}</th>
             <th :if={@action != []} class="relative p-0 pb-4">
@@ -543,27 +529,27 @@ defmodule DialecticWeb.CoreComponents do
         <tbody
           id={@id}
           phx-update={match?(%Phoenix.LiveView.LiveStream{}, @rows) && "stream"}
-          class="relative divide-y divide-zinc-100 border-t border-zinc-200 text-sm leading-6 text-zinc-700"
+          class="relative divide-y divide-line border-t border-line text-sm leading-6 text-base-content"
         >
-          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="group hover:bg-zinc-50">
+          <tr :for={row <- @rows} id={@row_id && @row_id.(row)} class="group hover:bg-base-200">
             <td
               :for={{col, i} <- Enum.with_index(@col)}
               phx-click={@row_click && @row_click.(row)}
               class={["relative p-0", @row_click && "hover:cursor-pointer"]}
             >
               <div class="block py-4 pr-6">
-                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-zinc-50 sm:rounded-l-xl" />
-                <span class={["relative", i == 0 && "font-semibold text-zinc-900"]}>
+                <span class="absolute -inset-y-px right-0 -left-4 group-hover:bg-base-200 sm:rounded-l-xl" />
+                <span class={["relative", i == 0 && "font-semibold text-base-content"]}>
                   {render_slot(col, @row_item.(row))}
                 </span>
               </div>
             </td>
             <td :if={@action != []} class="relative w-14 p-0">
               <div class="relative whitespace-nowrap py-4 text-right text-sm font-medium">
-                <span class="absolute -inset-y-px -right-4 left-0 group-hover:bg-zinc-50 sm:rounded-r-xl" />
+                <span class="absolute -inset-y-px -right-4 left-0 group-hover:bg-base-200 sm:rounded-r-xl" />
                 <span
                   :for={action <- @action}
-                  class="relative ml-4 font-semibold leading-6 text-zinc-900 hover:text-zinc-700"
+                  class="relative ml-4 font-semibold leading-6 text-base-content hover:text-base-content"
                 >
                   {render_slot(action, @row_item.(row))}
                 </span>
@@ -593,10 +579,10 @@ defmodule DialecticWeb.CoreComponents do
   def list(assigns) do
     ~H"""
     <div class="mt-14">
-      <dl class="-my-4 divide-y divide-zinc-100">
+      <dl class="-my-4 divide-y divide-line">
         <div :for={item <- @item} class="flex gap-4 py-4 text-sm leading-6 sm:gap-8">
-          <dt class="w-1/4 flex-none text-zinc-500">{item.title}</dt>
-          <dd class="text-zinc-700">{render_slot(item)}</dd>
+          <dt class="w-1/4 flex-none text-muted-content">{item.title}</dt>
+          <dd class="text-base-content">{render_slot(item)}</dd>
         </div>
       </dl>
     </div>
@@ -618,7 +604,7 @@ defmodule DialecticWeb.CoreComponents do
     <div class="mt-16">
       <.link
         navigate={@navigate}
-        class="text-sm font-semibold leading-6 text-zinc-900 hover:text-zinc-700"
+        class="text-sm font-semibold leading-6 text-base-content hover:text-base-content"
       >
         <.icon name="hero-arrow-left-solid" class="h-3 w-3" />
         {render_slot(@inner_block)}
@@ -729,32 +715,32 @@ defmodule DialecticWeb.CoreComponents do
   def login_required_modal(assigns) do
     ~H"""
     <.modal :if={@show} id={@id} show on_cancel={JS.push("close_login_modal")}>
-      <div class="rounded-xl border border-stone-300 bg-[#f4f1e9] p-5 sm:p-8">
-        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-teal-800/10">
-          <.icon name="hero-lock-closed" class="h-5 w-5 text-teal-800" />
+      <div class="rounded-xl border border-line bg-base-300 p-5 sm:p-8">
+        <div class="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+          <.icon name="hero-lock-closed" class="h-5 w-5 text-primary" />
         </div>
-        <h3 class="mb-3 font-serif text-2xl font-semibold leading-tight tracking-tight text-slate-950">
+        <h3 class="mb-3 font-serif text-2xl font-semibold leading-tight tracking-tight text-base-content">
           {@title}
         </h3>
-        <p class="mb-6 text-sm leading-6 text-slate-700">
+        <p class="mb-6 text-sm leading-6 text-base-content">
           {@description}
         </p>
-        <p id={"#{@id}-account-benefits"} class="mb-6 text-sm leading-6 text-slate-700">
-          <strong class="font-semibold text-teal-800">Accounts are free.</strong>
+        <p id={"#{@id}-account-benefits"} class="mb-6 text-sm leading-6 text-base-content">
+          <strong class="font-semibold text-primary">Accounts are free.</strong>
           Keep track of your contributions, save highlights and bookmarks, and add personal learning plans.
         </p>
         <div class="flex flex-col gap-2 sm:flex-row">
           <.link
             href={~p"/users/log_in"}
             id={"#{@id}-log-in"}
-            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-content hover:bg-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Log in to continue
           </.link>
           <.link
             href={~p"/users/register"}
             id={"#{@id}-sign-up"}
-            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-base-100 px-5 py-2.5 text-sm font-semibold text-base-content hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Create a free account
           </.link>
@@ -763,7 +749,7 @@ defmodule DialecticWeb.CoreComponents do
           id={"#{@id}-keep-reading"}
           type="button"
           phx-click={JS.exec("data-cancel", to: "##{@id}")}
-          class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline decoration-teal-800/30 underline-offset-4 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Keep exploring
         </button>

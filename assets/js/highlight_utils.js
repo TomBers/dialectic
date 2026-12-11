@@ -27,22 +27,22 @@ const HighlightUtils = {
    */
   getIconColorClass(linkType) {
     const colors = {
-      explain: "text-gray-500",
-      question: "text-sky-500",
-      pro: "text-emerald-500",
-      con: "text-red-500",
-      related_idea: "text-orange-500",
-      clarify: "text-teal-500",
-      assumptions: "text-amber-500",
-      counterexample: "text-red-500",
-      implications: "text-indigo-500",
-      blind_spots: "text-purple-500",
-      says_who: "text-sky-500",
-      who_disagrees: "text-rose-500",
-      steel_man: "text-yellow-500",
-      what_if: "text-fuchsia-500",
+      explain: "text-muted-content",
+      question: "text-info",
+      pro: "text-success",
+      con: "text-error",
+      related_idea: "text-secondary",
+      clarify: "text-primary",
+      assumptions: "text-warning",
+      counterexample: "text-error",
+      implications: "text-accent",
+      blind_spots: "text-accent",
+      says_who: "text-info",
+      who_disagrees: "text-error",
+      steel_man: "text-warning",
+      what_if: "text-accent",
     };
-    return colors[linkType] || "text-gray-500";
+    return colors[linkType] || "text-muted-content";
   },
 
   /**
@@ -75,7 +75,7 @@ const HighlightUtils = {
     const button = document.createElement("button");
     button.type = "button";
     button.className =
-      "highlight-link-icon hover:scale-125 transition-transform cursor-pointer bg-transparent border-0 p-0";
+      "daisy-btn daisy-btn-ghost daisy-btn-xs h-auto highlight-link-icon hover:scale-125 transition-transform cursor-pointer bg-transparent border-0 p-0";
     button.dataset.nodeId = link.node_id;
     button.dataset.linkType = link.link_type;
     button.title = `Navigate to ${this.getLinkLabel(link.link_type)}: ${link.node_id}`;

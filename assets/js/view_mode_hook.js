@@ -117,31 +117,31 @@ export const ViewModeHook = {
 
       if (selected) {
         btn.classList.add(
-          "bg-indigo-600",
-          "text-white",
-          "border-indigo-600",
+          "bg-accent",
+          "text-accent-content",
+          "border-accent",
           "shadow-sm",
         );
         btn.classList.remove(
-          "bg-white",
-          "text-gray-700",
-          "border-gray-300",
-          "hover:bg-gray-50",
-          "hover:border-gray-300",
+          "bg-base-100",
+          "text-base-content",
+          "border-line",
+          "hover:bg-base-200",
+          "hover:border-line",
         );
       } else {
         btn.classList.remove(
-          "bg-indigo-600",
-          "text-white",
-          "border-indigo-600",
+          "bg-accent",
+          "text-accent-content",
+          "border-accent",
           "shadow-sm",
         );
         btn.classList.add(
-          "bg-white",
-          "text-gray-700",
-          "border-gray-300",
-          "hover:bg-gray-50",
-          "hover:border-gray-300",
+          "bg-base-100",
+          "text-base-content",
+          "border-line",
+          "hover:bg-base-200",
+          "hover:border-line",
         );
       }
 
@@ -159,11 +159,11 @@ export const ViewModeHook = {
 
     // Update background color
     if (isCompact) {
-      this.toggleBg.classList.remove("bg-gray-300");
-      this.toggleBg.classList.add("bg-indigo-600");
+      this.toggleBg.classList.remove("bg-strong-line");
+      this.toggleBg.classList.add("bg-accent");
     } else {
-      this.toggleBg.classList.remove("bg-indigo-600");
-      this.toggleBg.classList.add("bg-gray-300");
+      this.toggleBg.classList.remove("bg-accent");
+      this.toggleBg.classList.add("bg-strong-line");
     }
 
     // Update knob position

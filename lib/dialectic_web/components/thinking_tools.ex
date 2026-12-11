@@ -334,9 +334,9 @@ defmodule DialecticWeb.ThinkingTools do
         <.link
           id={"#{@id}-#{group.id}"}
           href={href(group.id)}
-          class="flex h-full gap-3 border border-stone-300 bg-white p-4 text-slate-950 hover:border-teal-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
+          class="flex h-full gap-3 border border-line bg-base-100 p-4 text-base-content hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
         >
-          <span><span class="block font-semibold">{group.title}</span><span class="mt-1 block text-sm leading-6 text-slate-600">{group.question}</span></span>
+          <span><span class="block font-semibold">{group.title}</span><span class="mt-1 block text-sm leading-6 text-muted-content">{group.question}</span></span>
         </.link>
       </li>
     </ul>

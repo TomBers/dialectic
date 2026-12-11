@@ -9,6 +9,7 @@ const ASK_MODE = "ask_question";
 const SelectionActionsHook = {
   mounted() {
     this.handleSelectionShow = this.handleSelectionShow.bind(this);
+    this.handleCancel = this.handleCancel.bind(this);
     this.handleKeydown = this.handleKeydown.bind(this);
     this.handleClick = this.handleClick.bind(this);
     this.handleSubmit = this.handleSubmit.bind(this);
@@ -28,6 +29,7 @@ const SelectionActionsHook = {
     window.addEventListener(this.showEventName, this.handleSelectionShow);
     window.addEventListener("keydown", this.handleKeydown);
     this.el.addEventListener("click", this.handleClick);
+    this.el.addEventListener("cancel", this.handleCancel, true);
     this.el.addEventListener("submit", this.handleSubmit);
     if (this.drawerContext()) {
       this.handleSelectionShow({detail: {
@@ -47,6 +49,7 @@ const SelectionActionsHook = {
     window.removeEventListener(this.showEventName, this.handleSelectionShow);
     window.removeEventListener("keydown", this.handleKeydown);
     this.el.removeEventListener("click", this.handleClick);
+    this.el.removeEventListener("cancel", this.handleCancel, true);
     this.el.removeEventListener("submit", this.handleSubmit);
   },
 
@@ -56,6 +59,11 @@ const SelectionActionsHook = {
 
   drawerContext() {
     return this.componentEl?.dataset.presentation === "drawer";
+  },
+
+  modalOpen() {
+    if (!this.modalEl) return false;
+    return this.drawerContext() ? !this.modalEl.classList.contains("hidden") : this.modalEl.open;
   },
 
   handleSelectionShow(event) {
@@ -211,18 +219,24 @@ const SelectionActionsHook = {
 
     this.modalEl.dataset.authReturnNode = this.selectionData?.nodeId || "";
     this.clearBrowserSelection();
-    this.previousFocus = this.drawerContext()
-      ? document.getElementById(this.componentEl.dataset.triggerId)
-      : document.activeElement;
+    if (!this.modalOpen()) {
+      this.previousFocus = this.drawerContext()
+        ? document.getElementById(this.componentEl.dataset.triggerId)
+        : document.activeElement;
+    }
     syncInquiryShortcutLabels(this.el);
-    this.modalEl.classList.remove("hidden");
-    this.modalEl.setAttribute("aria-hidden", "false");
+    if (this.drawerContext()) {
+      this.modalEl.classList.remove("hidden");
+      this.modalEl.setAttribute("aria-hidden", "false");
+    } else if (!this.modalEl.open) {
+      this.modalEl.showModal();
+    }
     this.modalEl.querySelector("[data-selection-dialog]")?.focus({ preventScroll: true });
     this.clearBrowserSelection();
   },
 
   handleNativeSelectionChange() {
-    if (!this.touchSelection || this.modalEl?.getAttribute("aria-hidden") !== "false") return;
+    if (!this.touchSelection || !this.modalOpen()) return;
 
     const activeElement = document.activeElement;
     if (this.modalEl.contains(activeElement) &&
@@ -233,15 +247,25 @@ const SelectionActionsHook = {
   },
 
   closeModal() {
-    if (!this.modalEl || (this.drawerContext() && this.pendingRequest)) return;
+    if (!this.modalOpen() || (this.drawerContext() && this.pendingRequest)) return;
 
-    this.modalEl.classList.add("hidden");
-    this.modalEl.setAttribute("aria-hidden", "true");
     this.saveDraft();
     this.toolsMenu?.close();
+    if (this.drawerContext()) {
+      this.modalEl.classList.add("hidden");
+      this.modalEl.setAttribute("aria-hidden", "true");
+      this.pushEvent("close_answer_drawer", {node_id: this.selectionData.nodeId});
+    } else {
+      this.modalEl.close();
+    }
     this.clearBrowserSelection();
     if (this.previousFocus?.isConnected) this.previousFocus.focus({ preventScroll: true });
-    if (this.drawerContext()) this.pushEvent("close_answer_drawer", {node_id: this.selectionData.nodeId});
+  },
+
+  handleCancel(event) {
+    if (event.target !== this.modalEl) return;
+    event.preventDefault();
+    this.closeModal();
   },
 
   clearBrowserSelection() {
@@ -417,7 +441,7 @@ const SelectionActionsHook = {
       const focus = this.pendingFocus;
       this.pendingFocus = null;
       if (focus && document.activeElement === focus.region && focus.control.isConnected &&
-          !focus.control.disabled && !this.modalEl.classList.contains("hidden")) {
+          !focus.control.disabled && this.modalOpen()) {
         focus.control.focus({ preventScroll: true });
       }
     }
@@ -464,8 +488,8 @@ const SelectionActionsHook = {
   },
 
   handleKeydown(event) {
-    if (!(event.target instanceof Element) || !this.modalEl || this.modalEl.classList.contains("hidden") || event.isComposing || event.repeat) return;
-    if (this.drawerContext() && !this.modalEl.contains(event.target)) return;
+    if (!(event.target instanceof Element) || !this.modalOpen() || event.isComposing || event.repeat) return;
+    if (!this.modalEl.contains(event.target)) return;
     if (event.defaultPrevented) return;
     if (handleInquiryShortcut(event, this.modalEl)) return;
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return;
@@ -479,10 +503,11 @@ const SelectionActionsHook = {
       input.focus({ preventScroll: true });
       (input.closest("[data-keyboard-composer]") || input.form).scrollIntoView({ block: "center", behavior: "instant" });
     } else if (event.key === "Escape") {
-      event.preventDefault();
-      if (editable && this.modalEl.contains(target)) {
+      if (editable) {
+        event.preventDefault();
         this.modalEl.querySelector("[data-selection-dialog]")?.focus({ preventScroll: true });
-      } else {
+      } else if (this.drawerContext()) {
+        event.preventDefault();
         this.closeModal();
       }
     }

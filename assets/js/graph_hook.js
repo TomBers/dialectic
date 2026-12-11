@@ -1,5 +1,6 @@
 import { draw_graph, fitVisibleGraph } from "./draw_graph";
 import { refreshGraphLabels } from "./graph_renderer.js";
+import { canvasPalette } from "./colors.js";
 import { layoutConfig } from "./layout_config.js";
 import { extractListItems } from "./list_detection_hook.js";
 import { syncSelectedNodeUrl } from "./selected_node_url.js";
@@ -625,8 +626,8 @@ const graphHook = {
         this._zoomToast.style.right = "12px";
         this._zoomToast.style.bottom = "96px";
         this._zoomToast.style.padding = "2px 6px";
-        this._zoomToast.style.background = "rgba(0,0,0,0.65)";
-        this._zoomToast.style.color = "#fff";
+        this._zoomToast.style.background = "var(--color-neutral)";
+        this._zoomToast.style.color = "var(--color-neutral-content)";
         this._zoomToast.style.fontSize = "12px";
         this._zoomToast.style.borderRadius = "4px";
         this._zoomToast.style.pointerEvents = "none";
@@ -763,7 +764,7 @@ const graphHook = {
           const dataUrl = this.cy.png({
             full: true,
             scale: window.devicePixelRatio || 2,
-            bg: "#ffffff",
+            bg: canvasPalette()["base-200"],
           });
 
           const ts = new Date().toISOString().replace(/[:.]/g, "-");
@@ -1317,14 +1318,14 @@ const graphHook = {
         badge.style.top = `${bb.y1 - 8}px`;
         badge.style.left = `${bb.x2 - 8}px`;
         badge.textContent = String(idx + 1);
-        badge.style.background = isActive ? "#7c3aed" : "rgba(255,255,255,0.96)";
-        badge.style.color = isActive ? "#ffffff" : "#7c3aed";
+        badge.style.background = isActive ? "var(--color-accent)" : "var(--color-base-100)";
+        badge.style.color = isActive ? "var(--color-accent-content)" : "var(--color-accent)";
         badge.style.borderColor = isActive
-          ? "#7c3aed"
-          : "rgba(168,85,247,0.35)";
+          ? "var(--color-accent)"
+          : "var(--color-line)";
         badge.style.boxShadow = isActive
-          ? "0 4px 14px rgba(124,58,237,0.28)"
-          : "0 1px 4px rgba(15,23,42,0.12)";
+          ? "0 4px 14px color-mix(in oklab, var(--color-accent) 28%, transparent)"
+          : "0 1px 4px var(--color-neutral)";
       } else {
         // Create a new badge element
         badge = document.createElement("div");
@@ -1337,9 +1338,9 @@ const graphHook = {
           width: 18px;
           height: 18px;
           border-radius: 50%;
-          background: ${isActive ? "#7c3aed" : "rgba(255,255,255,0.96)"};
-          color: ${isActive ? "#ffffff" : "#7c3aed"};
-          border: 1px solid ${isActive ? "#7c3aed" : "rgba(168,85,247,0.35)"};
+          background: ${isActive ? "var(--color-accent)" : "var(--color-base-100)"};
+          color: ${isActive ? "var(--color-accent-content)" : "var(--color-accent)"};
+          border: 1px solid ${isActive ? "var(--color-accent)" : "var(--color-line)"};
           font-size: 9px;
           font-weight: 700;
           display: flex;
@@ -1349,8 +1350,8 @@ const graphHook = {
           z-index: 10;
           box-shadow: ${
             isActive
-              ? "0 4px 14px rgba(124,58,237,0.28)"
-              : "0 1px 4px rgba(15,23,42,0.12)"
+              ? "0 4px 14px color-mix(in oklab, var(--color-accent) 28%, transparent)"
+              : "0 1px 4px var(--color-neutral)"
           };
           line-height: 1;
         `;

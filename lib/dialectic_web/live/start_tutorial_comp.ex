@@ -20,13 +20,13 @@ defmodule DialecticWeb.StartTutorialComp do
   def render(assigns) do
     ~H"""
     <div class="w-full h-full">
-      <article class="prose prose-stone prose-md max-w-none px-4 sm:px-6 md:px-8 py-4">
+      <article class="prose max-w-none px-4 sm:px-6 md:px-8 py-4">
         <h2 class="mb-2 flex items-center gap-2">
-          <.icon name="hero-sparkles" class="w-5 h-5 text-amber-500" />
+          <.icon name="hero-sparkles" class="w-5 h-5 text-warning" />
           Welcome! Let’s build your first idea map
         </h2>
 
-        <p class="text-stone-600">
+        <p class="text-muted-content">
           Start with a single question or thought. First, expand and explore unfamiliar ideas.
           Then, save key nodes and highlights so you can return for recall and revision.
         </p>
@@ -39,7 +39,7 @@ defmodule DialecticWeb.StartTutorialComp do
           </li>
         </ol>
 
-        <ul class="list-disc pl-6 space-y-1 mt-1 text-stone-600">
+        <ul class="list-disc pl-6 space-y-1 mt-1 text-muted-content">
           <li>
             <span class="font-semibold">Navigate</span>
             — save nodes for later revision, open the reader, or share your graph.
@@ -57,7 +57,7 @@ defmodule DialecticWeb.StartTutorialComp do
         </ul>
 
         <div class="mt-6">
-          <p class="text-sm text-stone-700">
+          <p class="text-sm text-base-content">
             Not sure where to start? <span class="font-semibold">Click “Inspire me”</span>
             below for a fresh starter question.
           </p>
@@ -66,16 +66,16 @@ defmodule DialecticWeb.StartTutorialComp do
         <div class="mt-6 flex flex-col items-center justify-center gap-2">
           <.link
             navigate={~p"/inspiration"}
-            class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-fuchsia-500 via-rose-500 to-amber-500 px-5 py-2.5 text-white text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-95 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-rose-300 transition"
+            class="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-accent/26 via-error/26 to-warning/26 px-5 py-2.5 text-base-content text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-95 focus:outline-hidden focus:ring-2 focus:ring-offset-2 focus:ring-error transition"
             title="Inspire me"
           >
             Inspire me
           </.link>
         </div>
 
-        <div class="mt-8 rounded-xl border border-stone-200 bg-stone-50 p-4 text-sm">
+        <div class="mt-8 rounded-xl border border-line bg-base-200 p-4 text-sm">
           <div class="font-semibold mb-1">Tips</div>
-          <ul class="list-disc pl-5 space-y-1 text-stone-700">
+          <ul class="list-disc pl-5 space-y-1 text-base-content">
             <li>Drag to pan, scroll or pinch to zoom.</li>
             <li>Click any node to center it.</li>
             <li>Use keyboard controls to move between nodes.</li>

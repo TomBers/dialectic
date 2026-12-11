@@ -57,21 +57,21 @@ defmodule DialecticWeb.InfographicGalleryLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <div class="min-h-screen bg-[#f4f1e9] text-slate-950">
-      <header class="border-b border-stone-300 bg-white">
+    <div class="min-h-screen bg-base-300 text-base-content">
+      <header class="border-b border-line bg-base-100">
         <div class="mx-auto grid max-w-7xl gap-6 px-5 py-12 sm:px-8 sm:py-16 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-end lg:px-10">
           <div class="max-w-4xl">
-            <p class="border-l-2 border-teal-700 pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-teal-800">
+            <p class="border-l-2 border-primary pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               From community grids
             </p>
             <h1 class="mt-5 font-serif text-5xl font-semibold tracking-tight sm:text-6xl">
               Infographic Gallery
             </h1>
-            <p class="mt-4 max-w-2xl text-lg leading-8 text-slate-600">
+            <p class="mt-4 max-w-2xl text-lg leading-8 text-muted-content">
               Complex ideas, drawn from RationalGrid maps.
             </p>
           </div>
-          <p class="border-t border-slate-300 pt-4 text-sm leading-6 text-slate-600">
+          <p class="border-t border-line pt-4 text-sm leading-6 text-muted-content">
             Open an image, or follow its source grid.
           </p>
         </div>
@@ -82,7 +82,7 @@ defmodule DialecticWeb.InfographicGalleryLive do
           <article :for={{infographic, index} <- Enum.with_index(@infographics, 1)}>
             <button
               type="button"
-              class="group block w-full border border-stone-300 bg-white p-2 text-left shadow-sm transition hover:border-slate-500 focus:outline-none focus:ring-2 focus:ring-teal-700 focus:ring-offset-4 focus:ring-offset-[#f4f1e9]"
+              class="daisy-btn daisy-btn-outline h-auto whitespace-normal group block w-full border border-line bg-base-100 p-2 text-left shadow-sm transition hover:border-strong-line focus:outline-hidden focus:ring-2 focus:ring-primary focus:ring-offset-4 focus:ring-offset-base-100"
               phx-click="open_infographic"
               phx-value-id={infographic.id}
               aria-label={"View #{infographic.title} infographic"}
@@ -90,29 +90,29 @@ defmodule DialecticWeb.InfographicGalleryLive do
               <img
                 src={infographic.image_path}
                 alt={infographic.title}
-                class="aspect-[4/3] w-full bg-stone-100 object-contain"
+                class="aspect-[4/3] w-full bg-base-300 object-contain"
               />
             </button>
-            <div class="mt-4 grid grid-cols-[2.5rem_1fr] gap-3 border-t border-slate-400 pt-3">
-              <span class="font-mono text-xs font-bold text-teal-800">
+            <div class="mt-4 grid grid-cols-[2.5rem_1fr] gap-3 border-t border-strong-line pt-3">
+              <span class="font-mono text-xs font-bold text-primary">
                 {index |> Integer.to_string() |> String.pad_leading(2, "0")}
               </span>
               <div>
                 <h2 class="font-serif text-2xl font-semibold tracking-tight">
                   {infographic.title}
                 </h2>
-                <p class="mt-2 text-sm leading-6 text-slate-600">{infographic.description}</p>
+                <p class="mt-2 text-sm leading-6 text-muted-content">{infographic.description}</p>
                 <div class="mt-3 flex flex-wrap gap-4 text-sm font-semibold">
                   <button
                     type="button"
                     phx-click={JS.push("open_infographic", value: %{id: infographic.id})}
-                    class="border-b border-slate-500 pb-0.5 text-slate-900 transition hover:border-teal-700 hover:text-teal-800"
+                    class="daisy-btn daisy-btn-ghost h-auto border-b border-strong-line pb-0.5 text-base-content transition hover:border-primary hover:text-primary"
                   >
                     View full size
                   </button>
                   <.link
                     navigate={~p"/g/#{infographic.graph_slug}"}
-                    class="inline-flex items-center gap-1 border-b border-slate-500 pb-0.5 text-slate-900 transition hover:border-teal-700 hover:text-teal-800"
+                    class="inline-flex items-center gap-1 border-b border-strong-line pb-0.5 text-base-content transition hover:border-primary hover:text-primary"
                   >
                     Explore grid <.icon name="hero-arrow-right" class="h-4 w-4" />
                   </.link>
@@ -124,23 +124,23 @@ defmodule DialecticWeb.InfographicGalleryLive do
 
         <section
           id="gallery-infographic-cta"
-          class="mt-14 grid gap-6 border border-slate-700 bg-slate-950 p-6 text-white sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-8"
+          class="mt-14 grid gap-6 border border-line bg-neutral p-6 text-base-content sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:p-8"
         >
           <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-teal-300">
+            <p class="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               Request an infographic
             </p>
             <h2 class="mt-2 font-serif text-3xl font-semibold">
               Turn a grid into a visual.
             </h2>
-            <p class="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+            <p class="mt-2 max-w-2xl text-sm leading-6 text-muted-content">
               Contact us about a shareable infographic.
             </p>
           </div>
           <a
             href={@contact_mailto}
             id="gallery-infographic-contact-link"
-            class="inline-flex items-center justify-center gap-2 rounded-md bg-teal-300 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-teal-200"
+            class="daisy-btn daisy-btn-accent min-h-11 focus-visible:outline-primary"
           >
             Contact us <.icon name="hero-arrow-right" class="h-4 w-4" />
           </a>
@@ -149,7 +149,7 @@ defmodule DialecticWeb.InfographicGalleryLive do
         <div class="mt-10">
           <.link
             navigate={~p"/"}
-            class="inline-flex items-center gap-2 border-b border-slate-500 pb-1 text-sm font-semibold text-slate-800 transition hover:border-teal-700 hover:text-teal-800"
+            class="inline-flex items-center gap-2 border-b border-strong-line pb-1 text-sm font-semibold text-base-content transition hover:border-primary hover:text-primary"
           >
             <.icon name="hero-arrow-left" class="h-4 w-4" /> Back to home
           </.link>
@@ -168,7 +168,7 @@ defmodule DialecticWeb.InfographicGalleryLive do
       >
         <div
           id="infographic-modal-backdrop"
-          class="fixed inset-0 bg-slate-950/90"
+          class="fixed inset-0 bg-neutral/90"
           phx-click="close_modal"
           aria-hidden="true"
         >
@@ -178,7 +178,8 @@ defmodule DialecticWeb.InfographicGalleryLive do
           <.focus_wrap id="infographic-modal-focus-wrap" class="w-full max-w-7xl">
             <div
               id="infographic-modal-content"
-              class="relative w-full border border-slate-700 bg-white shadow-2xl"
+              data-live-modal-box
+              class="daisy-modal-box relative max-h-none w-full max-w-none overflow-visible border border-line p-0 shadow-2xl"
               role="dialog"
               aria-modal="true"
               aria-labelledby="infographic-modal-title"
@@ -189,12 +190,12 @@ defmodule DialecticWeb.InfographicGalleryLive do
                 type="button"
                 phx-click="close_modal"
                 aria-label="Close infographic zoom view"
-                class="absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-md bg-slate-950 text-white shadow-lg transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-teal-300"
+                class="daisy-btn daisy-btn-neutral absolute right-3 top-3 z-10 inline-flex h-10 w-10 items-center justify-center rounded-md shadow-lg transition focus:outline-hidden focus:ring-2 focus:ring-primary"
               >
                 <.icon name="hero-x-mark" class="h-5 w-5" />
               </button>
 
-              <div class="bg-stone-100 p-3 sm:p-5">
+              <div class="bg-base-300 p-3 sm:p-5">
                 <img
                   src={@selected_infographic.image_path}
                   alt={@selected_infographic.title}
@@ -202,21 +203,24 @@ defmodule DialecticWeb.InfographicGalleryLive do
                 />
               </div>
 
-              <div class="grid gap-5 border-t border-stone-300 p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-6">
+              <div class="grid gap-5 border-t border-line p-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end sm:p-6">
                 <div>
                   <h2
                     id="infographic-modal-title"
-                    class="font-serif text-3xl font-semibold text-slate-950"
+                    class="font-serif text-3xl font-semibold text-base-content"
                   >
                     {@selected_infographic.title}
                   </h2>
-                  <p id="infographic-modal-description" class="mt-2 text-sm leading-6 text-slate-600">
+                  <p
+                    id="infographic-modal-description"
+                    class="mt-2 text-sm leading-6 text-muted-content"
+                  >
                     {@selected_infographic.description}
                   </p>
                 </div>
                 <.link
                   navigate={~p"/g/#{@selected_infographic.graph_slug}"}
-                  class="inline-flex items-center justify-center gap-2 rounded-md bg-slate-950 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
+                  class="daisy-btn daisy-btn-neutral h-auto inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-semibold transition"
                 >
                   Explore grid <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>

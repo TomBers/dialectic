@@ -77,8 +77,8 @@ defmodule DialecticWeb.ActivityLiveTest do
            |> LazyHTML.attribute("href") == ["/activity"]
 
     assert has_element?(lv, "#activity-title", "Activity")
-    assert has_element?(lv, "#activity-tabs")
-    assert has_element?(lv, "#activity-tab-feed")
+    assert has_element?(lv, "#activity-tabs.daisy-tabs")
+    assert has_element?(lv, "#activity-tab-feed.daisy-tab.daisy-tab-active .daisy-badge")
     assert has_element?(lv, "#activity-tab-my-grids")
     assert has_element?(lv, "#activity-tab-following")
     assert has_element?(lv, "#activity-filter-mentions")

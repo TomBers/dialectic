@@ -17,7 +17,7 @@
         overflow-y: auto;
         overscroll-behavior: contain;
         padding: max(1rem, env(safe-area-inset-top)) 1rem max(1.5rem, env(safe-area-inset-bottom));
-        background: #f4f1e9;
+        background: var(--color-base-200);
         visibility: hidden;
         transform: translateX(-100%);
         transition: transform 180ms ease-out, visibility 180ms;
@@ -33,7 +33,7 @@
         position: fixed;
         z-index: 10000;
         inset: 0;
-        background: rgb(15 23 42 / 40%);
+        background: color-mix(in oklab, var(--color-neutral) 40%, transparent);
         visibility: hidden;
         opacity: 0;
         transition: opacity 180ms ease-out, visibility 180ms;

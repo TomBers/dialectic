@@ -27,14 +27,14 @@ defmodule DialecticWeb.ActivityComponents do
       <.link
         id={@id}
         navigate={~p"/u/#{@username}"}
-        class="inline-flex max-w-full items-center gap-1.5 align-middle font-semibold text-teal-800 hover:underline"
+        class="inline-flex max-w-full items-center gap-1.5 align-middle font-semibold text-primary hover:underline"
       >
         <.actor_identity id={@id} avatar_url={@avatar_url} display_name={@display_name} />
       </.link>
     <% else %>
       <span
         id={@id}
-        class="inline-flex max-w-full items-center gap-1.5 align-middle font-semibold text-slate-950"
+        class="inline-flex max-w-full items-center gap-1.5 align-middle font-semibold text-base-content"
       >
         <.actor_identity id={@id} avatar_url={@avatar_url} display_name={@display_name} />
       </span>
@@ -59,7 +59,7 @@ defmodule DialecticWeb.ActivityComponents do
     <.icon
       :if={!@avatar_url || @avatar_url == ""}
       name="hero-user-circle"
-      class="h-6 w-6 shrink-0 text-slate-400"
+      class="h-6 w-6 shrink-0 text-muted-content"
     />
     <span class="truncate">{@display_name}</span>
     """

@@ -1,7 +1,7 @@
 @layer components {
     .mcp-page {
         min-height: calc(100svh - 2.5rem);
-        @apply bg-[#f4f1e9] font-sans text-slate-950;
+        @apply bg-base-300 font-sans text-base-content;
     }
 
     .mcp-shell {
@@ -9,7 +9,7 @@
     }
 
     .mcp-eyebrow {
-        @apply border-l-2 border-teal-700 pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-teal-800;
+        @apply border-l-2 border-primary pl-3 text-xs font-semibold uppercase tracking-[0.2em] text-primary;
     }
 
     .mcp-title {
@@ -21,35 +21,19 @@
     }
 
     .mcp-panel {
-        @apply min-w-0 border border-stone-300 bg-white p-5 sm:p-7;
-    }
-
-    .mcp-primary-button {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md bg-slate-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700;
-    }
-
-    .mcp-secondary-button {
-        @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-stone-400 bg-white px-5 py-3 text-sm font-semibold text-slate-800 transition-colors hover:border-teal-700 hover:bg-stone-50 hover:text-teal-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700;
-    }
-
-    .mcp-disconnect-button {
-        @apply inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-md border border-stone-300 bg-white px-4 py-2 text-sm font-semibold text-slate-600 transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rose-700;
+        @apply min-w-0 border border-line bg-base-100 p-5 sm:p-7;
     }
 
     .mcp-text-link {
-        @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800 underline decoration-stone-400 underline-offset-4 transition-colors hover:text-teal-950 hover:decoration-teal-700 focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700;
-    }
-
-    .mcp-server-input {
-        @apply mt-2 block min-h-12 w-full min-w-0 select-all rounded-md border border-stone-300 bg-stone-50 px-3 py-3 font-mono text-sm text-slate-950 shadow-none focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20;
+        @apply inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary underline decoration-muted-content underline-offset-4 transition-colors hover:text-primary hover:decoration-primary focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary;
     }
 
     .mcp-icon-tile {
-        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-teal-50 text-teal-800;
+        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/12 text-primary;
     }
 
     .mcp-step-number {
-        @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-stone-300 bg-[#f4f1e9] font-serif text-sm font-semibold text-teal-900;
+        @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line bg-base-300 font-serif text-sm font-semibold text-primary;
     }
 
     .mcp-page [id] {
@@ -57,12 +41,12 @@
     }
 
     .mcp-connection-diagram {
-        @apply min-w-0 border border-teal-900/20 bg-[#edf3ef] p-5 sm:p-7;
+        @apply min-w-0 border border-primary/20 bg-base-300 p-5 sm:p-7;
     }
 
     .mcp-connection-step {
         position: relative;
-        @apply flex items-start gap-4 border border-stone-300 bg-white p-4;
+        @apply flex items-start gap-4 border border-line bg-base-100 p-4;
     }
 
     .mcp-connection-step + .mcp-connection-step::before {
@@ -71,28 +55,28 @@
         inset-block-start: -0.8rem;
         inset-inline-start: 2.25rem;
         block-size: 0.8rem;
-        border-inline-start: 1px solid #0f766e;
+        border-inline-start: 1px solid var(--color-info);
     }
 
     .mcp-feature-item {
-        @apply relative min-w-0 border-t border-stone-300 py-6 pl-10;
+        @apply relative min-w-0 border-t border-line py-6 pl-10;
     }
 
     .mcp-feature-number {
-        @apply absolute left-0 top-6 font-mono text-xs leading-7 text-teal-800;
+        @apply absolute left-0 top-6 font-mono text-xs leading-7 text-primary;
     }
 
     .mcp-feature-item > p {
-        @apply mt-3 text-sm leading-7 text-slate-600;
+        @apply mt-3 text-sm leading-7 text-muted-content;
     }
 
     .mcp-branch-root {
-        @apply border border-teal-700 bg-teal-50 p-4 sm:p-5;
+        @apply border border-primary bg-primary/12 p-4 sm:p-5;
     }
 
     .mcp-branch-answer {
         position: relative;
-        @apply mt-6 border border-stone-300 bg-stone-50 p-4;
+        @apply mt-6 border border-line bg-base-200 p-4;
     }
 
     .mcp-branch-answer::before {
@@ -101,16 +85,16 @@
         inset-block-start: -1.5rem;
         inset-inline-start: 1.25rem;
         block-size: 1.5rem;
-        border-inline-start: 1px solid #0f766e;
+        border-inline-start: 1px solid var(--color-info);
     }
 
     .mcp-branch-options {
-        @apply ml-5 space-y-3 border-l border-stone-400 pl-5;
+        @apply ml-5 space-y-3 border-l border-strong-line pl-5;
     }
 
     .mcp-branch-options > li {
         position: relative;
-        @apply border border-stone-300 p-4;
+        @apply border border-line p-4;
     }
 
     .mcp-branch-options > li::before {
@@ -119,23 +103,23 @@
         inset-block-start: 1.25rem;
         inset-inline-start: -1.25rem;
         inline-size: 1.25rem;
-        border-block-start: 1px solid #a8a29e;
+        border-block-start: 1px solid var(--color-strong-line);
     }
 
     .mcp-branch-label {
-        @apply block text-xs font-semibold uppercase tracking-wider text-teal-800;
+        @apply block text-xs font-semibold uppercase tracking-wider text-primary;
     }
 
     .mcp-branch-options p {
-        @apply mt-2 text-sm leading-6 text-slate-700;
+        @apply mt-2 text-sm leading-6 text-base-content;
     }
 
     .mcp-disclosure > summary::marker {
-        color: #115e59;
+        color: var(--color-info);
     }
 
     .mcp-disclosure > summary:focus-visible {
-        outline: 2px solid #0f766e;
+        outline: 2px solid var(--color-info);
         outline-offset: 4px;
     }
 
@@ -148,7 +132,7 @@
     }
 
     .mcp-guide-body {
-        @apply min-w-0 space-y-4 pb-6 text-sm leading-7 text-slate-600;
+        @apply min-w-0 space-y-4 pb-6 text-sm leading-7 text-muted-content;
     }
 
     .mcp-guide-body ol {
@@ -160,20 +144,20 @@
     }
 
     .mcp-guide-body :not(pre) > code {
-        @apply break-words rounded bg-white px-1 py-0.5 text-xs text-slate-800;
+        @apply break-words rounded bg-base-100 px-1 py-0.5 text-xs text-base-content;
     }
 
     .mcp-setup-code {
-        @apply max-w-full overflow-x-auto border border-stone-300 bg-white p-4 font-mono text-xs leading-6 text-slate-900;
+        @apply max-w-full overflow-x-auto border border-line bg-base-100 p-4 font-mono text-xs leading-6 text-base-content;
     }
 
     .mcp-setup-code:focus-visible {
-        outline: 2px solid #0f766e;
+        outline: 2px solid var(--color-info);
         outline-offset: 3px;
     }
 
     .thinking-guide-group {
-        @apply border border-stone-300 bg-white;
+        @apply border border-line bg-base-100;
     }
 
     .thinking-guide-summary {
@@ -186,7 +170,7 @@
     }
 
     .thinking-guide-summary:focus-visible {
-        outline: 2px solid #0f766e;
+        outline: 2px solid var(--color-info);
         outline-offset: 4px;
     }
 
@@ -196,7 +180,7 @@
     }
 
     .thinking-guide-tool:target {
-        outline: 2px solid #0f766e;
+        outline: 2px solid var(--color-info);
         outline-offset: 4px;
     }
 

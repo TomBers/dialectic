@@ -114,7 +114,7 @@ defmodule DialecticWeb.AmbassadorLive do
               <a id="amb-hero-join" href="#join-programme" class="amb-button">
                 Register your interest <.icon name="hero-arrow-up-right" class="h-4 w-4" />
               </a>
-              <a id="amb-hero-product" href={~p"/"} class="amb-button amb-button-product">
+              <a id="amb-hero-product" href={~p"/"} class="daisy-btn daisy-btn-accent min-h-11">
                 Explore RationalGrid <.icon name="hero-arrow-up-right" class="h-4 w-4" />
               </a>
             </div>
@@ -418,7 +418,7 @@ defmodule DialecticWeb.AmbassadorLive do
                 autocomplete="email"
                 required
                 maxlength="254"
-                class="amb-input"
+                class="daisy-input amb-input"
               />
               <.input
                 field={@form[:role]}
@@ -433,7 +433,7 @@ defmodule DialecticWeb.AmbassadorLive do
                   {"Other", "other"}
                 ]}
                 required
-                class="amb-input"
+                class="daisy-select amb-input"
               />
               <.input
                 :if={@form[:role].value in ["other", :other]}
@@ -442,20 +442,20 @@ defmodule DialecticWeb.AmbassadorLive do
                 placeholder="Tell us how you’re involved in learning"
                 maxlength="100"
                 required
-                class="amb-input"
+                class="daisy-input amb-input"
               />
               <p
                 :if={@submission_error}
                 id="ambassador-submit-error"
                 role="alert"
-                class="amb-form-error"
+                class="daisy-alert daisy-alert-soft daisy-alert-error mt-3"
               >
                 {@submission_error}
               </p>
               <button
                 id="ambassador-submit"
                 type="submit"
-                class="amb-button"
+                class="daisy-btn daisy-btn-ghost h-auto amb-button"
                 disabled={!@signup_available?}
                 phx-disable-with="Saving your interest…"
               >Register my interest <.icon name="hero-arrow-up-right" class="h-4 w-4" /></button>
@@ -481,11 +481,11 @@ defmodule DialecticWeb.AmbassadorLive do
             </h2>
           </div>
           <div class="amb-faq-items">
-            <details id="amb-faq-try-today">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-try-today">
+              <summary class="daisy-collapse-title">
                 How can I try RationalGrid today?<.icon name="hero-plus" class="h-4 w-4" />
               </summary>
-              <p>
+              <p class="daisy-collapse-content">
                 Try Simple answers without an account. Sign up free to organise grids in
                 My Learning, save bookmarks and highlights, and explore with others.
                 Branded hubs and revenue sharing are still in development. <a
@@ -495,67 +495,69 @@ defmodule DialecticWeb.AmbassadorLive do
                 >Try RationalGrid today</a>.
               </p>
             </details>
-            <details id="amb-faq-product">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-product">
+              <summary class="daisy-collapse-title">
                 How does my hub connect to RationalGrid?<.icon name="hero-plus" class="h-4 w-4" />
               </summary>
-              <p>
+              <p class="daisy-collapse-content">
                 The proposed hub would bring RationalGrid’s AI workshop—its tools, shared grids,
                 and My Learning—into a space with your branding. You can use RationalGrid today
                 while we develop hubs with early educators.
               </p>
             </details>
-            <details id="amb-faq-return">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-return">
+              <summary class="daisy-collapse-title">
                 Why would students keep coming back?<.icon name="hero-plus" class="h-4 w-4" />
               </summary>
-              <p>
+              <p class="daisy-collapse-content">
                 Give them a question to build on. Before the next lesson, ask them to recall an
                 explanation, reopen it to check their understanding, and bring back a new question.
                 My Learning keeps their grids and saved passages ready for revision.
               </p>
             </details>
-            <details id="amb-faq-eligibility">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-eligibility">
+              <summary class="daisy-collapse-title">
                 Who can become an ambassador?<.icon name="hero-plus" class="h-4 w-4" />
-              </summary><p>
+              </summary><p class="daisy-collapse-content">
                 We’d love to hear from teachers, lecturers, independent tutors, schools, and institutions interested in guiding thoughtful AI use. Students can also register interest in the proposed peer referral programme.
               </p>
             </details>
-            <details id="amb-faq-cost">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-cost">
+              <summary class="daisy-collapse-title">
                 Does it cost anything to join?<.icon name="hero-plus" class="h-4 w-4" />
-              </summary><p>
+              </summary><p class="daisy-collapse-content">
                 Registering your interest is free and involves no commitment. We’ll share pricing and full programme terms before you decide whether to take part.
               </p>
             </details>
-            <details id="amb-faq-earnings">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-earnings">
+              <summary class="daisy-collapse-title">
                 How will revenue sharing work?<.icon name="hero-plus" class="h-4 w-4" />
-              </summary><p>
+              </summary><p class="daisy-collapse-content">
                 The proposed model gives educators a share of eligible subscriptions from students they bring to their hub, with a separate referral opportunity for students. Rates, eligibility, and payment terms are still being developed and will be confirmed before launch.
               </p>
             </details>
-            <details id="amb-faq-launch">
-              <summary>When can I launch my hub?<.icon name="hero-plus" class="h-4 w-4" /></summary><p>
+            <details class="daisy-collapse" id="amb-faq-launch">
+              <summary class="daisy-collapse-title">
+                When can I launch my hub?<.icon name="hero-plus" class="h-4 w-4" />
+              </summary><p class="daisy-collapse-content">
                 We’re collecting interest to shape the first version of the programme. A launch date hasn’t been set yet. Join the list for updates and opportunities to help shape early access.
               </p>
             </details>
-            <details id="amb-faq-student-learning">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-student-learning">
+              <summary class="daisy-collapse-title">
                 How can I see what students are using AI for?<.icon name="hero-plus" class="h-4 w-4" />
-              </summary><p>
+              </summary><p class="daisy-collapse-content">
                 Ask students to sign in and share their grids with you. Review their questions,
                 AI responses, and follow-ups, then ask them to explain their choices and check
                 sources. Group shared grids into your own Collections by class or project to
                 guide feedback and plan the next lesson.
               </p>
             </details>
-            <details id="amb-faq-contributors">
-              <summary>
+            <details class="daisy-collapse" id="amb-faq-contributors">
+              <summary class="daisy-collapse-title">
                 Can I see who asked each question?<.icon name="hero-plus" class="h-4 w-4" />
               </summary>
-              <p>
+              <p class="daisy-collapse-content">
                 In grids shared with you, signed-in students’ contributions show their profile
                 username when available; AI responses are labelled separately. Ask students to
                 set a username you recognise. Anonymous contributions appear as guests.

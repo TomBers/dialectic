@@ -730,7 +730,7 @@ function buildFollowUpPanel(root, questions, askQuestion, existingQuestions) {
     const button = document.createElement("button");
     button.type = "button";
     button.id = `${root.id || "markdown"}-follow-up-${index + 1}`;
-    button.className = "follow-up-question";
+    button.className = "daisy-btn daisy-btn-outline h-auto whitespace-normal follow-up-question";
     button.setAttribute("data-follow-up-question", question);
     button.setAttribute(
       "aria-label",

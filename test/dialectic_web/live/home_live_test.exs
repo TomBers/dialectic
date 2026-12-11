@@ -170,6 +170,10 @@ defmodule DialecticWeb.HomeLiveTest do
     document = LazyHTML.from_document(html)
 
     assert document
+           |> LazyHTML.query("#site-navigation.daisy-navbar #account-menu .daisy-menu")
+           |> Enum.count() == 1
+
+    assert document
            |> LazyHTML.query("#account-menu #account-profile-link")
            |> LazyHTML.attribute("href") == ["/u/headerprofile"]
 

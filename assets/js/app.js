@@ -684,7 +684,7 @@ hooks.GraphLayout = {
         button.dataset.panelToggle === this.activePanelId &&
         (!button.dataset.panelSection || button.dataset.panelSection === this.activePanelSection);
       button.setAttribute("aria-expanded", String(active));
-      button.classList.toggle("bg-slate-100", active);
+      button.classList.toggle("bg-base-300", active);
     });
     this._syncExploreState();
   },
@@ -1077,7 +1077,7 @@ let liveSocket = new LiveSocket("/live", Socket, {
 });
 
 // Show progress bar on live navigation and form submits
-topbar.config({ barColors: { 0: "#29d" }, shadowColor: "rgba(0, 0, 0, .3)" });
+topbar.config({ barColors: { 0: getComputedStyle(document.documentElement).getPropertyValue("--color-primary").trim() || "#9fe88d" }, shadowColor: "rgba(0, 0, 0, .3)" });
 const shouldShowTopbar = (event) => {
   const kind = event.detail?.kind;
   return kind !== "initial" && kind !== "error";

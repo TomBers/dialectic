@@ -20,7 +20,7 @@ defmodule DialecticWeb.SourceStatus do
       :if={@visible?}
       id={@id}
       data-source-status="links_returned"
-      class="mt-3 text-xs leading-5 text-slate-600"
+      class="mt-3 text-xs leading-5 text-muted-content"
     >
       <strong>{@count} source {if @count == 1, do: "link", else: "links"} returned.</strong>
       Claims have not been independently verified.
@@ -43,7 +43,7 @@ defmodule DialecticWeb.SourceStatus do
     assigns = assign(assigns, :targets, targets)
 
     ~H"""
-    <div :if={@targets != []} id={@id} class="mt-3 text-sm text-slate-600">
+    <div :if={@targets != []} id={@id} class="mt-3 text-sm text-muted-content">
       <p :for={target <- @targets}>Actions apply to: <strong>{target.title}</strong></p>
     </div>
     """

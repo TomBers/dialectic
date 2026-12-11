@@ -12,135 +12,133 @@ defmodule DialecticWeb.ColUtils do
   @doc """
   Returns the border class for the node card.
   """
-  def border_class("origin"), do: "border-gray-900"
-  def border_class("question"), do: "border-sky-500"
-  def border_class("user"), do: "border-green-600"
-  def border_class("answer"), do: "border-gray-400"
-  def border_class("learning_plan"), do: "border-indigo-500"
-  def border_class("thesis"), do: "border-emerald-500"
-  def border_class("antithesis"), do: "border-red-500"
-  def border_class("synthesis"), do: "border-violet-500"
-  def border_class("ideas"), do: "border-orange-500"
+  def border_class("origin"), do: "border-line"
+  def border_class("question"), do: "border-info"
+  def border_class("user"), do: "border-primary"
+  def border_class("answer"), do: "border-strong-line"
+  def border_class("learning_plan"), do: "border-accent"
+  def border_class("thesis"), do: "border-success"
+  def border_class("antithesis"), do: "border-error"
+  def border_class("synthesis"), do: "border-accent"
+  def border_class("ideas"), do: "border-secondary"
   # Cluster 1 — Core Inquiry Moves
-  def border_class("clarify"), do: "border-teal-500"
-  def border_class("assumptions"), do: "border-amber-500"
-  def border_class("counterexample"), do: "border-red-500"
-  def border_class("implications"), do: "border-indigo-500"
-  def border_class("blind_spots"), do: "border-purple-500"
+  def border_class("clarify"), do: "border-primary"
+  def border_class("assumptions"), do: "border-warning"
+  def border_class("counterexample"), do: "border-error"
+  def border_class("implications"), do: "border-accent"
+  def border_class("blind_spots"), do: "border-accent"
   # Cluster 2 — Context & Dialectical Expansion
-  def border_class("says_who"), do: "border-sky-500"
-  def border_class("who_disagrees"), do: "border-rose-500"
-  def border_class("steel_man"), do: "border-yellow-500"
-  def border_class("what_if"), do: "border-fuchsia-500"
+  def border_class("says_who"), do: "border-info"
+  def border_class("who_disagrees"), do: "border-error"
+  def border_class("steel_man"), do: "border-warning"
+  def border_class("what_if"), do: "border-accent"
   # Cluster 3 — Clarity & Communication
-  def border_class(_), do: "border-gray-200"
+  def border_class(_), do: "border-line"
 
   @doc """
   Returns the class string for the badge (pill) in the node header.
   Includes background, text color, and ring.
   """
-  def badge_class("origin"), do: "bg-gray-900 text-gray-100 ring-1 ring-gray-900/10"
-  def badge_class("question"), do: "bg-sky-50 text-sky-700 ring-1 ring-sky-600/10"
-  def badge_class("user"), do: "bg-green-100 text-green-800 ring-1 ring-green-700/10"
-  def badge_class("answer"), do: "bg-gray-100 text-gray-700 ring-1 ring-gray-600/10"
+  def badge_class("origin"), do: "bg-neutral text-base-content ring-1 ring-line/10"
+  def badge_class("question"), do: "bg-info/12 text-info ring-1 ring-info/10"
+  def badge_class("user"), do: "bg-primary/12 text-primary ring-1 ring-primary/10"
+  def badge_class("answer"), do: "bg-base-300 text-base-content ring-1 ring-strong-line/10"
 
   def badge_class("learning_plan"),
-    do: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/10"
+    do: "bg-accent/12 text-accent ring-1 ring-accent/10"
 
-  def badge_class("thesis"), do: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/10"
-  def badge_class("antithesis"), do: "bg-red-50 text-red-700 ring-1 ring-red-600/10"
-  def badge_class("synthesis"), do: "bg-violet-50 text-violet-700 ring-1 ring-violet-600/10"
-  def badge_class("ideas"), do: "bg-orange-50 text-orange-700 ring-1 ring-orange-600/10"
+  def badge_class("thesis"), do: "bg-success/12 text-success ring-1 ring-success/10"
+  def badge_class("antithesis"), do: "bg-error/12 text-error ring-1 ring-error/10"
+  def badge_class("synthesis"), do: "bg-accent/12 text-accent ring-1 ring-accent/10"
+  def badge_class("ideas"), do: "bg-secondary/12 text-secondary ring-1 ring-secondary/10"
   # Cluster 1 — Core Inquiry Moves
-  def badge_class("clarify"), do: "bg-teal-50 text-teal-700 ring-1 ring-teal-600/10"
-  def badge_class("assumptions"), do: "bg-amber-50 text-amber-700 ring-1 ring-amber-600/10"
-  def badge_class("counterexample"), do: "bg-red-50 text-red-700 ring-1 ring-red-600/10"
-  def badge_class("implications"), do: "bg-indigo-50 text-indigo-700 ring-1 ring-indigo-600/10"
-  def badge_class("blind_spots"), do: "bg-purple-50 text-purple-700 ring-1 ring-purple-600/10"
+  def badge_class("clarify"), do: "bg-primary/12 text-primary ring-1 ring-primary/10"
+  def badge_class("assumptions"), do: "bg-warning/12 text-warning ring-1 ring-warning/10"
+  def badge_class("counterexample"), do: "bg-error/12 text-error ring-1 ring-error/10"
+  def badge_class("implications"), do: "bg-accent/12 text-accent ring-1 ring-accent/10"
+  def badge_class("blind_spots"), do: "bg-accent/12 text-accent ring-1 ring-accent/10"
   # Cluster 2 — Context & Dialectical Expansion
-  def badge_class("says_who"), do: "bg-sky-50 text-sky-700 ring-1 ring-sky-600/10"
-  def badge_class("who_disagrees"), do: "bg-rose-50 text-rose-700 ring-1 ring-rose-600/10"
-  def badge_class("steel_man"), do: "bg-yellow-50 text-yellow-700 ring-1 ring-yellow-600/10"
-  def badge_class("what_if"), do: "bg-fuchsia-50 text-fuchsia-700 ring-1 ring-fuchsia-600/10"
+  def badge_class("says_who"), do: "bg-info/12 text-info ring-1 ring-info/10"
+  def badge_class("who_disagrees"), do: "bg-error/12 text-error ring-1 ring-error/10"
+  def badge_class("steel_man"), do: "bg-warning/12 text-warning ring-1 ring-warning/10"
+  def badge_class("what_if"), do: "bg-accent/12 text-accent ring-1 ring-accent/10"
   # Cluster 3 — Clarity & Communication
-  def badge_class(_), do: "bg-gray-100 text-gray-600 ring-1 ring-gray-500/10"
+  def badge_class(_), do: "bg-base-300 text-muted-content ring-1 ring-strong-line/10"
 
   def tool_color_class("highlight"),
-    do: "bg-amber-50/70 text-amber-800 ring-1 ring-amber-200/70"
+    do: "bg-warning/8 text-warning ring-1 ring-warning/70"
 
   def tool_color_class("pros_cons"),
-    do: "tool-pro-con-icon text-slate-800 ring-1 ring-stone-300"
+    do: "tool-pro-con-icon text-base-content ring-1 ring-line"
 
   def tool_color_class(type), do: badge_class(type)
 
   @doc """
   Returns the class string for the small colored dot in the minimap/tree view.
   """
-  def dot_class("origin"), do: "bg-gray-900"
-  def dot_class("question"), do: "bg-sky-500"
-  def dot_class("user"), do: "bg-green-600"
-  def dot_class("answer"), do: "bg-gray-400"
-  def dot_class("learning_plan"), do: "bg-indigo-500"
-  def dot_class("thesis"), do: "bg-emerald-500"
-  def dot_class("antithesis"), do: "bg-red-500"
-  def dot_class("synthesis"), do: "bg-violet-500"
-  def dot_class("ideas"), do: "bg-orange-500"
+  def dot_class("origin"), do: "bg-neutral"
+  def dot_class("question"), do: "bg-info"
+  def dot_class("user"), do: "bg-primary"
+  def dot_class("answer"), do: "bg-strong-line"
+  def dot_class("learning_plan"), do: "bg-accent"
+  def dot_class("thesis"), do: "bg-success"
+  def dot_class("antithesis"), do: "bg-error"
+  def dot_class("synthesis"), do: "bg-accent"
+  def dot_class("ideas"), do: "bg-secondary"
   # Cluster 1 — Core Inquiry Moves
-  def dot_class("clarify"), do: "bg-teal-500"
-  def dot_class("assumptions"), do: "bg-amber-500"
-  def dot_class("counterexample"), do: "bg-red-500"
-  def dot_class("implications"), do: "bg-indigo-500"
-  def dot_class("blind_spots"), do: "bg-purple-500"
+  def dot_class("clarify"), do: "bg-primary"
+  def dot_class("assumptions"), do: "bg-warning"
+  def dot_class("counterexample"), do: "bg-error"
+  def dot_class("implications"), do: "bg-accent"
+  def dot_class("blind_spots"), do: "bg-accent"
   # Cluster 2 — Context & Dialectical Expansion
-  def dot_class("says_who"), do: "bg-sky-500"
-  def dot_class("who_disagrees"), do: "bg-rose-500"
-  def dot_class("steel_man"), do: "bg-yellow-500"
-  def dot_class("what_if"), do: "bg-fuchsia-500"
+  def dot_class("says_who"), do: "bg-info"
+  def dot_class("who_disagrees"), do: "bg-error"
+  def dot_class("steel_man"), do: "bg-warning"
+  def dot_class("what_if"), do: "bg-accent"
   # Cluster 3 — Clarity & Communication
-  def dot_class(_), do: "bg-gray-300"
+  def dot_class(_), do: "bg-strong-line"
 
   @doc """
   Returns the accent classes for advanced-tool cards in node and selection toolbars.
   """
   def advanced_tool_surface_class("clarify"),
     do:
-      "border-2 border-teal-200/80 bg-gradient-to-br from-white to-teal-50/70 hover:border-teal-300"
+      "border-2 border-primary/80 bg-gradient-to-br from-base-100 to-primary/8 hover:border-primary/35"
 
   def advanced_tool_surface_class("assumptions"),
     do:
-      "border-2 border-amber-200/80 bg-gradient-to-br from-white to-amber-50/70 hover:border-amber-300"
+      "border-2 border-warning/80 bg-gradient-to-br from-base-100 to-warning/8 hover:border-warning/35"
 
   def advanced_tool_surface_class("counterexample"),
     do:
-      "border-2 border-red-200/80 bg-gradient-to-br from-white to-red-50/70 hover:border-red-300"
+      "border-2 border-error/80 bg-gradient-to-br from-base-100 to-error/8 hover:border-error/35"
 
   def advanced_tool_surface_class("implications"),
     do:
-      "border-2 border-indigo-200/80 bg-gradient-to-br from-white to-indigo-50/70 hover:border-indigo-300"
+      "border-2 border-accent/80 bg-gradient-to-br from-base-100 to-accent/8 hover:border-accent/35"
 
   def advanced_tool_surface_class("blind_spots"),
     do:
-      "border-2 border-purple-200/80 bg-gradient-to-br from-white to-purple-50/70 hover:border-purple-300"
+      "border-2 border-accent/80 bg-gradient-to-br from-base-100 to-accent/8 hover:border-accent/35"
 
   def advanced_tool_surface_class("says_who"),
-    do:
-      "border-2 border-sky-200/80 bg-gradient-to-br from-white to-sky-50/70 hover:border-sky-300"
+    do: "border-2 border-info/80 bg-gradient-to-br from-base-100 to-info/8 hover:border-info/35"
 
   def advanced_tool_surface_class("who_disagrees"),
     do:
-      "border-2 border-rose-200/80 bg-gradient-to-br from-white to-rose-50/70 hover:border-rose-300"
+      "border-2 border-error/80 bg-gradient-to-br from-base-100 to-error/8 hover:border-error/35"
 
   def advanced_tool_surface_class("steel_man"),
     do:
-      "border-2 border-yellow-200/80 bg-gradient-to-br from-white to-yellow-50/70 hover:border-yellow-300"
+      "border-2 border-warning/80 bg-gradient-to-br from-base-100 to-warning/8 hover:border-warning/35"
 
   def advanced_tool_surface_class("what_if"),
     do:
-      "border-2 border-fuchsia-200/80 bg-gradient-to-br from-white to-fuchsia-50/70 hover:border-fuchsia-300"
+      "border-2 border-accent/80 bg-gradient-to-br from-base-100 to-accent/8 hover:border-accent/35"
 
   def advanced_tool_surface_class(_),
-    do:
-      "border-2 border-slate-200/80 bg-gradient-to-br from-white to-slate-50/70 hover:border-slate-300"
+    do: "border-2 border-line/80 bg-gradient-to-br from-base-100 to-base-200/70 hover:border-line"
 
   @doc "Returns the shared icon for a critical-thinking tool."
   def advanced_tool_icon(type) do
@@ -161,30 +159,30 @@ defmodule DialecticWeb.ColUtils do
   @doc """
   Returns the icon chip classes for advanced-tool buttons.
   """
-  def advanced_tool_icon_class("clarify"), do: "bg-teal-100 text-teal-700"
-  def advanced_tool_icon_class("assumptions"), do: "bg-amber-100 text-amber-700"
-  def advanced_tool_icon_class("counterexample"), do: "bg-red-100 text-red-700"
-  def advanced_tool_icon_class("implications"), do: "bg-indigo-100 text-indigo-700"
-  def advanced_tool_icon_class("blind_spots"), do: "bg-purple-100 text-purple-700"
-  def advanced_tool_icon_class("says_who"), do: "bg-sky-100 text-sky-700"
-  def advanced_tool_icon_class("who_disagrees"), do: "bg-rose-100 text-rose-700"
-  def advanced_tool_icon_class("steel_man"), do: "bg-yellow-100 text-yellow-700"
-  def advanced_tool_icon_class("what_if"), do: "bg-fuchsia-100 text-fuchsia-700"
-  def advanced_tool_icon_class(_), do: "bg-slate-100 text-slate-700"
+  def advanced_tool_icon_class("clarify"), do: "bg-primary/12 text-primary"
+  def advanced_tool_icon_class("assumptions"), do: "bg-warning/12 text-warning"
+  def advanced_tool_icon_class("counterexample"), do: "bg-error/12 text-error"
+  def advanced_tool_icon_class("implications"), do: "bg-accent/12 text-accent"
+  def advanced_tool_icon_class("blind_spots"), do: "bg-accent/12 text-accent"
+  def advanced_tool_icon_class("says_who"), do: "bg-info/12 text-info"
+  def advanced_tool_icon_class("who_disagrees"), do: "bg-error/12 text-error"
+  def advanced_tool_icon_class("steel_man"), do: "bg-warning/12 text-warning"
+  def advanced_tool_icon_class("what_if"), do: "bg-accent/12 text-accent"
+  def advanced_tool_icon_class(_), do: "bg-base-300 text-base-content"
 
   @doc """
   Returns the accent text color for advanced-tool icons.
   """
-  def advanced_tool_text_class("clarify"), do: "text-teal-700"
-  def advanced_tool_text_class("assumptions"), do: "text-amber-700"
-  def advanced_tool_text_class("counterexample"), do: "text-red-700"
-  def advanced_tool_text_class("implications"), do: "text-indigo-700"
-  def advanced_tool_text_class("blind_spots"), do: "text-purple-700"
-  def advanced_tool_text_class("says_who"), do: "text-sky-700"
-  def advanced_tool_text_class("who_disagrees"), do: "text-rose-700"
-  def advanced_tool_text_class("steel_man"), do: "text-yellow-700"
-  def advanced_tool_text_class("what_if"), do: "text-fuchsia-700"
-  def advanced_tool_text_class(_), do: "text-slate-700"
+  def advanced_tool_text_class("clarify"), do: "text-primary"
+  def advanced_tool_text_class("assumptions"), do: "text-warning"
+  def advanced_tool_text_class("counterexample"), do: "text-error"
+  def advanced_tool_text_class("implications"), do: "text-accent"
+  def advanced_tool_text_class("blind_spots"), do: "text-accent"
+  def advanced_tool_text_class("says_who"), do: "text-info"
+  def advanced_tool_text_class("who_disagrees"), do: "text-error"
+  def advanced_tool_text_class("steel_man"), do: "text-warning"
+  def advanced_tool_text_class("what_if"), do: "text-accent"
+  def advanced_tool_text_class(_), do: "text-base-content"
 
   @doc """
   Returns shared selection-toolbar classes for advanced-tool buttons.

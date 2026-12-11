@@ -2,7 +2,7 @@
   <div
     id="outline-layout"
     phx-hook="GraphLayout"
-    class="reading-appearance flex w-full flex-col overflow-hidden bg-[#faf9f5]"
+    class="reading-appearance flex w-full flex-col overflow-hidden bg-base-200"
     style="height: calc(100vh - 2.5rem); height: calc(100dvh - 2.5rem);"
     data-graph-id={@graph_id}
     data-anonymous={to_string(is_nil(@current_user))}
@@ -17,7 +17,7 @@
       :if={@selected_node_id}
       id="reader-skip-to-response"
       href={"#reading-node-#{@selected_node_id}"}
-      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-12 focus:z-[10001] focus:rounded-lg focus:bg-white focus:px-4 focus:py-3 focus:text-slate-950 focus:outline-2 focus:outline-teal-700"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-12 focus:z-[10001] focus:rounded-lg focus:bg-base-100 focus:px-4 focus:py-3 focus:text-base-content focus:outline-2 focus:outline-primary"
     >
       Skip to current response
     </a>
@@ -43,7 +43,7 @@
         id="reader-view-new-thoughts"
         type="button"
         phx-click="view_new_thoughts"
-        class="flex min-h-11 w-full items-center justify-center gap-2 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-900"
+        class="daisy-btn daisy-btn-ghost h-auto flex min-h-11 w-full items-center justify-center gap-2 bg-primary/12 px-4 py-2 text-sm font-semibold text-primary"
       >
         <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
         {length(@new_thought_ids)} new {if(length(@new_thought_ids) == 1,
@@ -74,30 +74,30 @@
       <aside
         id="outline-tree"
         aria-label="Conversation outline"
-        class="hidden min-h-0 overflow-y-auto border-b border-stone-300 bg-[#faf9f5] lg:block lg:border-b-0 lg:border-r"
+        class="hidden min-h-0 overflow-y-auto border-b border-line bg-base-200 lg:block lg:border-b-0 lg:border-r"
         phx-hook="OutlineNav"
       >
-        <div class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-stone-300 bg-[#faf9f5] px-4 py-3">
+        <div class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-base-200 px-4 py-3">
           <div>
-            <h2 class="text-sm font-semibold text-slate-950">Grid outline</h2>
+            <h2 class="text-sm font-semibold text-base-content">Grid outline</h2>
           </div>
         </div>
         <div
           :if={@paths_filtered?}
-          class="sticky top-0 z-10 border-b border-slate-200 bg-white px-4 py-2"
+          class="sticky top-0 z-10 border-b border-line bg-base-100 px-4 py-2"
         >
           <button
             id="outline-show-all-paths"
             type="button"
             phx-click="show_all_paths"
-            class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100"
+            class="daisy-btn daisy-btn-outline h-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-info/35 bg-info/12 px-2.5 py-1 text-[11px] font-semibold text-info transition hover:border-info/35 hover:bg-info/12"
           >
             Show all threads <.icon name="hero-x-mark" class="h-3.5 w-3.5" />
           </button>
         </div>
 
         <%= if @outline_nodes == [] do %>
-          <div id="outline-empty-state" class="px-4 py-12 text-center text-sm text-slate-500">
+          <div id="outline-empty-state" class="px-4 py-12 text-center text-sm text-muted-content">
             No ideas to show yet.
           </div>
         <% else %>
@@ -132,14 +132,14 @@
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="outline-mobile-nav-title"
-                class="fixed inset-x-0 bottom-0 top-[5.75rem] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-slate-200 bg-white opacity-0 shadow-[0_14px_24px_-20px_rgba(15,23,42,0.25)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-8 pointer-events-none"
+                class="fixed inset-x-0 bottom-0 top-[5.75rem] z-40 sm:right-auto sm:w-[min(24rem,100%)] sm:border-r hidden overflow-y-auto border-y border-line bg-base-100 opacity-0 shadow-[0_14px_24px_-20px_color-mix(in_oklab,_var(--color-info)_8%,_transparent)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] translate-x-8 pointer-events-none"
               >
-                <div class="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 px-5 py-3">
+                <div class="sticky top-0 z-10 border-b border-line bg-base-200 px-5 py-3">
                   <div class="flex items-start justify-between gap-3">
                     <div>
                       <h2
                         id="outline-mobile-nav-title"
-                        class="mt-1 text-sm font-semibold text-slate-900"
+                        class="mt-1 text-sm font-semibold text-base-content"
                       >
                         Grid outline
                       </h2>
@@ -149,7 +149,7 @@
                       type="button"
                       aria-label="Close conversation outline"
                       phx-click={JS.dispatch("close-mobile-outline", to: "#outline-layout")}
-                      class="shrink-0 rounded-lg p-2 text-slate-600 focus-visible:outline-2 focus-visible:outline-teal-700"
+                      class="daisy-btn daisy-btn-ghost h-auto shrink-0 rounded-lg p-2 text-muted-content focus-visible:outline-2 focus-visible:outline-primary"
                     >
                       <.icon name="hero-x-mark" class="h-5 w-5" />
                     </button>
@@ -158,16 +158,19 @@
                       id="outline-mobile-show-all-paths"
                       type="button"
                       phx-click="show_all_paths"
-                      class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100"
+                      class="daisy-btn daisy-btn-outline h-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-info/35 bg-info/12 px-2.5 py-1 text-[11px] font-semibold text-info transition hover:border-info/35 hover:bg-info/12"
                     >
                       Clear filter <.icon name="hero-x-mark" class="h-3.5 w-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <div class="bg-slate-50/70 px-2 py-3">
+                <div class="bg-base-200/70 px-2 py-3">
                   <%= if @outline_nodes == [] do %>
-                    <div id="outline-mobile-empty-state" class="px-4 py-8 text-sm text-slate-500">
+                    <div
+                      id="outline-mobile-empty-state"
+                      class="px-4 py-8 text-sm text-muted-content"
+                    >
                       No ideas to show yet.
                     </div>
                   <% else %>
@@ -196,7 +199,7 @@
               data-search-terms={
                 Jason.encode!(if(@search_highlight, do: @search_highlight.terms, else: []))
               }
-              class="-mx-4 overflow-hidden border-y border-stone-300 bg-white sm:mx-0 sm:rounded-lg sm:border"
+              class="-mx-4 overflow-hidden border-y border-line bg-base-100 sm:mx-0 sm:rounded-lg sm:border"
             >
               <%= for {reading_node, index} <- Enum.with_index(@visible_reading_chain) do %>
                 <% reading_response_level = Map.get(reading_node, :response_level) %>
@@ -212,16 +215,17 @@
                   data-reading-selected={to_string(selected_reading_node?)}
                   data-reading-kind={reading_node.class}
                   class={[
+                    "daisy-card",
                     if(index == 0,
-                      do: "bg-slate-950 px-4 py-3 text-white sm:px-6 sm:py-4",
-                      else: "bg-white px-4 sm:px-6"
+                      do: "bg-neutral px-4 py-3 text-base-content sm:px-6 sm:py-4",
+                      else: "bg-base-100 px-4 sm:px-6"
                     ),
                     index > 0 &&
                       if(question? || String.trim(reading_node.body_content || "") == "",
                         do: "py-4 sm:py-5",
                         else: "py-5 sm:py-6"
                       ),
-                    index > 0 && "border-t border-slate-200"
+                    index > 0 && "border-t border-line"
                   ]}
                 >
                   <% bookmarked? = MapSet.member?(@bookmarked_node_ids, reading_node.id) %>
@@ -229,14 +233,14 @@
                     :if={@search_highlight && @search_highlight.node_id == reading_node.id}
                     id="reader-search-match-notice"
                     role="status"
-                    class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+                    class="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-warning/35 bg-warning/12 px-3 py-2 text-sm text-warning"
                   >
                     <span>Search matches: “{@search_highlight.query}”</span>
                     <button
                       id="reader-clear-search-matches"
                       type="button"
                       phx-click="clear_search_highlight"
-                      class="min-h-11 rounded-md px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-amber-800"
+                      class="daisy-btn daisy-btn-link h-auto min-h-11 rounded-md px-2 font-semibold underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-warning"
                     >
                       Clear
                     </button>
@@ -246,14 +250,14 @@
                       <%= if String.trim(reading_node.body_content || "") != "" do %>
                         <h2
                           id={"reading-title-#{reading_node.id}"}
-                          class="flex items-center gap-2 text-xs font-medium text-teal-200"
+                          class="flex items-center gap-2 text-xs font-medium text-primary"
                         >
                           <img src={~p"/images/favicon-32.png"} alt="" width="20" height="20" />
                           Starting question
                         </h2>
                         <div
                           id={"reading-prompt-#{reading_node.id}"}
-                          class="reader-prose reader-prose-dark prose prose-invert mt-3 max-w-none break-words prose-headings:tracking-tight prose-a:break-words"
+                          class="reader-prose prose mt-3 max-w-none break-words prose-headings:tracking-tight prose-a:break-words"
                         >
                           <div data-reader-body>
                             <p
@@ -289,13 +293,13 @@
                           </div>
                         </div>
                       <% else %>
-                        <p class="flex items-center gap-2 text-xs font-medium text-teal-200">
+                        <p class="flex items-center gap-2 text-xs font-medium text-primary">
                           <img src={~p"/images/favicon-32.png"} alt="" width="20" height="20" />
                           Starting question
                         </p>
                         <h2
                           id={"reading-title-#{reading_node.id}"}
-                          class="reader-heading reader-question-title mt-1 break-words font-semibold leading-snug text-white"
+                          class="reader-heading reader-question-title mt-1 break-words font-semibold leading-snug text-base-content"
                         >
                           {reading_node.full_title || reading_node.title}
                         </h2>
@@ -306,7 +310,7 @@
                       <h2
                         id={"reading-title-#{reading_node.id}"}
                         class={[
-                          "reader-heading break-words font-semibold text-slate-950",
+                          "reader-heading break-words font-semibold text-base-content",
                           if(question?,
                             do: "reader-question-title mt-2 leading-snug",
                             else: "reader-title mt-3 leading-[1.15] tracking-tight"
@@ -315,11 +319,11 @@
                       >
                         {reading_node.full_title || reading_node.title}
                       </h2>
-                      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                      <div class="mt-2 flex flex-wrap items-center gap-2 text-sm text-muted-content">
                         <span
                           id={"reader-contributor-#{reading_node.id}"}
                           class={[
-                            "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
+                            "daisy-badge daisy-badge-sm h-auto rounded-full px-2.5 py-1 text-xs font-semibold",
                             DialecticWeb.ColUtils.badge_class(reading_node.class)
                           ]}
                         >
@@ -329,7 +333,7 @@
                           :if={!question? && response_level_label(reading_response_level)}
                           id={"reader-response-level-#{reading_node.id}"}
                           data-response-level={reading_response_level}
-                          class="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 ring-1 ring-inset ring-teal-600/10"
+                          class="daisy-badge daisy-badge-sm h-auto inline-flex items-center rounded-full bg-primary/12 px-2.5 py-1 text-xs font-semibold text-primary ring-1 ring-inset ring-primary/10"
                           title={
                             "Generated using the #{response_level_label(reading_response_level)} answer level"
                           }
@@ -376,7 +380,7 @@
                         <div
                           id={"reader-generation-#{reading_node.id}"}
                           role="status"
-                          class="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-10 text-center text-sm text-slate-500"
+                          class="mt-8 rounded-2xl border border-dashed border-line bg-base-200 px-4 py-10 text-center text-sm text-muted-content"
                         >
                           No answer text yet.
                         </div>
@@ -390,7 +394,7 @@
                             data-mudg-id={@graph_id}
                             data-highlights-only="false"
                           >
-                            <article class="reader-prose prose prose-slate max-w-none prose-headings:tracking-tight prose-a:break-words">
+                            <article class="reader-prose prose max-w-none prose-headings:tracking-tight prose-a:break-words">
                               <div
                                 phx-hook="Markdown"
                                 phx-update="ignore"
@@ -426,7 +430,7 @@
                       id={"reader-node-actions-#{reading_node.id}"}
                       class={[
                         "space-y-3",
-                        if(question?, do: "mt-1", else: "mt-6 border-t border-slate-200 pt-4")
+                        if(question?, do: "mt-1", else: "mt-6 border-t border-line pt-4")
                       ]}
                     >
                       <% response_label = response_action_label(reading_node) %>
@@ -442,7 +446,7 @@
                         aria-label={
                           if(drawer_open?, do: "Hide response form", else: response_label)
                         }
-                        class="inquiry-disclosure group w-full border-stone-300 bg-white py-2 pl-2 pr-3 text-left"
+                        class="daisy-btn daisy-btn-ghost h-auto whitespace-normal inquiry-disclosure group w-full border-line bg-base-100 py-2 pl-2 pr-3 text-left"
                       >
                         <span class="inquiry-disclosure-icon">
                           <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
@@ -451,15 +455,15 @@
                           <span class="block text-sm font-semibold">
                             {if(drawer_open?, do: "Hide response form", else: response_label)}
                           </span>
-                          <span class="mt-0.5 block text-xs font-normal leading-5 text-slate-500">
+                          <span class="mt-0.5 block text-xs font-normal leading-5 text-muted-content">
                             Ask AI a follow-up or post your own thought.
                           </span>
                         </span>
                         <.icon
                           name="hero-chevron-down"
                           class={[
-                            "h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:text-teal-700 motion-reduce:transition-none",
-                            drawer_open? && "rotate-180 text-teal-700"
+                            "h-4 w-4 shrink-0 text-muted-content transition-transform group-hover:text-primary motion-reduce:transition-none",
+                            drawer_open? && "rotate-180 text-primary"
                           ]}
                         />
                       </button>
@@ -508,13 +512,13 @@
               <% @next_choices != [] -> %>
                 <section
                   id="outline-next-choices"
-                  class="border-t border-slate-200 pt-5"
+                  class="border-t border-line pt-5"
                 >
-                  <h2 class="text-xl font-semibold tracking-tight text-slate-950">
+                  <h2 class="text-xl font-semibold tracking-tight text-base-content">
                     Choose what to read next
                   </h2>
 
-                  <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+                  <ul class="mt-3 divide-y divide-line border-y border-line">
                     <%= for choice <- @next_choices do %>
                       <li>
                         <DialecticWeb.PathActionCardComp.path_action_card
@@ -537,15 +541,15 @@
               <% true -> %>
                 <section
                   id="outline-end-state"
-                  class="border-t border-slate-200 pt-5"
+                  class="border-t border-line pt-5"
                 >
                   <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                     <div class="max-w-2xl">
-                      <h2 class="text-xl font-semibold tracking-tight text-slate-950">
+                      <h2 class="text-xl font-semibold tracking-tight text-base-content">
                         End of this path
                       </h2>
                       <%= if !@can_edit && @graph_struct.is_locked do %>
-                        <p class="mt-2 text-sm text-slate-600">
+                        <p class="mt-2 text-sm text-muted-content">
                           The owner has turned off contributions to this grid.
                         </p>
                       <% end %>
@@ -557,7 +561,7 @@
                         type="button"
                         phx-click="open_follow_up"
                         phx-value-id={@reading_terminal.id}
-                        class="inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-md bg-teal-800 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-800 lg:self-auto"
+                        class="daisy-btn daisy-btn-primary min-h-11 shrink-0 self-start lg:self-auto"
                       >
                         <.icon name="hero-chat-bubble-left-right" class="h-4 w-4" />
                         Ask a follow-up
@@ -579,14 +583,16 @@
             <%= if !@paths_filtered? && @compare_context && inactive_branches != [] && !compare_section_hidden? do %>
               <section
                 id="outline-branch-compare"
-                class="border-t border-slate-200 pt-5"
+                class="border-t border-line pt-5"
               >
-                <h2 class="text-xl font-semibold tracking-tight text-slate-950">Other paths</h2>
-                <p class="mt-2 text-sm leading-6 text-slate-600">
-                  These paths branch from <span class="font-medium text-slate-800">{@compare_context.root.title}</span>.
+                <h2 class="text-xl font-semibold tracking-tight text-base-content">
+                  Other paths
+                </h2>
+                <p class="mt-2 text-sm leading-6 text-muted-content">
+                  These paths branch from <span class="font-medium text-base-content">{@compare_context.root.title}</span>.
                 </p>
 
-                <ul class="mt-3 divide-y divide-slate-200 border-y border-slate-200">
+                <ul class="mt-3 divide-y divide-line border-y border-line">
                   <%= for branch <- inactive_branches do %>
                     <li>
                       <DialecticWeb.PathActionCardComp.path_action_card
@@ -610,12 +616,12 @@
           </div>
         <% else %>
           <div class="flex h-full items-center justify-center px-6 py-12 text-center">
-            <div class="max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
-                <.icon name="hero-bars-3-bottom-left" class="h-7 w-7 text-slate-500" />
+            <div class="max-w-md rounded-3xl border border-line bg-base-100 p-8 shadow-sm">
+              <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-base-300">
+                <.icon name="hero-bars-3-bottom-left" class="h-7 w-7 text-muted-content" />
               </div>
-              <h2 class="mt-4 text-lg font-semibold text-slate-900">Choose an idea</h2>
-              <p class="mt-2 text-sm leading-6 text-slate-500">
+              <h2 class="mt-4 text-lg font-semibold text-base-content">Choose an idea</h2>
+              <p class="mt-2 text-sm leading-6 text-muted-content">
                 Select an idea from the outline to read it and explore related paths.
               </p>
             </div>
@@ -675,17 +681,19 @@
       <div
         id="highlights-drawer"
         data-right-drawer
-        class="fixed inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-slate-200 bg-slate-50 opacity-0 shadow-[-20px_0_45px_-32px_rgba(15,23,42,0.35)] transform translate-x-full transition-all duration-300 ease-in-out lg:absolute"
+        class="fixed inset-y-0 right-0 z-50 w-0 overflow-hidden border-l border-line bg-base-200 opacity-0 shadow-[-20px_0_45px_-32px_color-mix(in_oklab,_var(--color-info)_11%,_transparent)] transform translate-x-full transition-all duration-300 ease-in-out lg:absolute"
       >
         <div class="flex h-full flex-col">
-          <div class="flex items-center justify-between gap-4 border-b border-slate-200 bg-white px-5 py-4">
+          <div class="flex items-center justify-between gap-4 border-b border-line bg-base-100 px-5 py-4">
             <div class="flex min-w-0 items-center gap-3">
-              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-200/70">
+              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-warning/12 text-warning ring-1 ring-inset ring-warning/70">
                 <.icon name="hero-pencil" class="h-5 w-5" />
               </span>
               <div class="min-w-0">
-                <h2 class="text-base font-semibold tracking-tight text-slate-950">Highlights</h2>
-                <p class="mt-0.5 text-xs leading-5 text-slate-500">
+                <h2 class="text-base font-semibold tracking-tight text-base-content">
+                  Highlights
+                </h2>
+                <p class="mt-0.5 text-xs leading-5 text-muted-content">
                   {length(@visible_highlights)} saved {if(length(@visible_highlights) == 1,
                     do: "passage",
                     else: "passages"
@@ -703,7 +711,7 @@
                   detail: %{id: "highlights-drawer"}
                 )
               }
-              class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              class="daisy-btn daisy-btn-outline daisy-btn-sm inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line bg-base-100 text-muted-content transition hover:border-line hover:bg-base-200 hover:text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               aria-label="Close highlights panel"
               title="Close panel"
             >
@@ -744,7 +752,7 @@
         <button
           type="button"
           id="outline-quick-search-backdrop"
-          class="fixed inset-0 z-[9990] border-0 bg-black/20 p-0"
+          class="daisy-btn daisy-btn-ghost h-auto whitespace-normal fixed inset-0 z-[9990] border-0 bg-neutral/20 p-0"
           phx-click="close_search_overlay"
           aria-label="Close search overlay"
           tabindex="-1"
@@ -761,13 +769,13 @@
           data-return-focus-id="reader-workspace-bar-search"
         >
           <div
-            class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-2xl"
+            class="overflow-hidden rounded-xl border border-line bg-base-100 shadow-2xl"
             role="dialog"
             aria-modal="true"
             aria-labelledby="outline-quick-search-title"
           >
-            <div class="flex items-center gap-2 border-b border-gray-100 px-4 py-3">
-              <.icon name="hero-magnifying-glass" class="h-5 w-5 shrink-0 text-gray-400" />
+            <div class="flex items-center gap-2 border-b border-line px-4 py-3">
+              <.icon name="hero-magnifying-glass" class="h-5 w-5 shrink-0 text-muted-content" />
               <h2 id="outline-quick-search-title" class="sr-only">Search topics</h2>
 
               <.form
@@ -783,7 +791,7 @@
                   field={@reader_search_form[:search_term]}
                   id="outline-quick-search-input"
                   placeholder="Search this conversation…"
-                  class="w-full border-0 bg-transparent p-0 text-base text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-0 sm:text-sm"
+                  class="daisy-input w-full border-0 bg-transparent p-0 text-base text-base-content placeholder-muted-content focus:outline-hidden focus:ring-0 sm:text-sm"
                   autocomplete="off"
                   phx-debounce="200"
                 />
@@ -794,7 +802,7 @@
                 type="button"
                 phx-click="close_search_overlay"
                 aria-label="Close search"
-                class="inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded-lg p-2 text-slate-600 focus-visible:outline-2 focus-visible:outline-teal-700"
+                class="daisy-btn daisy-btn-ghost h-auto inline-flex min-h-11 min-w-11 items-center justify-center shrink-0 rounded-lg p-2 text-muted-content focus-visible:outline-2 focus-visible:outline-primary"
               >
                 <.icon name="hero-x-mark" class="h-5 w-5" />
               </button>
@@ -805,7 +813,7 @@
               role="status"
               aria-live="polite"
               aria-atomic="true"
-              class="px-4 pt-2 text-xs leading-5 text-slate-600"
+              class="px-4 pt-2 text-xs leading-5 text-muted-content"
             >
               <%= if @search_term != "" do %>
                 {@search_result_count} {if(@search_result_count == 1,
@@ -828,37 +836,37 @@
                           type="button"
                           phx-click="search_result_clicked"
                           phx-value-id={node.id}
-                          class="w-full cursor-pointer px-4 py-2.5 text-left transition-colors hover:bg-indigo-50 focus:bg-indigo-50 focus:outline-none"
+                          class="daisy-btn daisy-btn-ghost block h-auto w-full cursor-pointer px-4 py-2.5 text-left whitespace-normal transition-colors hover:bg-accent/12 focus:bg-accent/12 focus:outline-hidden"
                         >
                           <div class="flex items-center gap-2">
                             <span class={[
                               "inline-block h-2 w-2 shrink-0 rounded-full",
-                              node.class == "question" && "bg-sky-400",
-                              node.class == "user" && "bg-sky-400",
-                              node.class == "thesis" && "bg-emerald-400",
-                              node.class == "antithesis" && "bg-rose-400",
-                              node.class == "synthesis" && "bg-purple-400",
-                              node.class == "ideas" && "bg-orange-400",
-                              node.class == "learning_plan" && "bg-indigo-500",
-                              node.class == "origin" && "bg-slate-400",
+                              node.class == "question" && "bg-info/26",
+                              node.class == "user" && "bg-info/26",
+                              node.class == "thesis" && "bg-success/26",
+                              node.class == "antithesis" && "bg-error/26",
+                              node.class == "synthesis" && "bg-accent/26",
+                              node.class == "ideas" && "bg-secondary/26",
+                              node.class == "learning_plan" && "bg-accent",
+                              node.class == "origin" && "bg-strong-line",
                               node.class not in ~w(question user thesis antithesis synthesis ideas learning_plan origin) &&
-                                "bg-gray-400"
+                                "bg-strong-line"
                             ]} />
-                            <span class="shrink-0 text-xs text-gray-400">
+                            <span class="shrink-0 text-xs text-muted-content">
                               {node.class}
                             </span>
                           </div>
 
-                          <div class="mt-0.5 break-words text-sm font-medium text-gray-900">
+                          <div class="mt-0.5 break-words text-sm font-medium text-base-content">
                             {Map.get(node, :full_title) || Map.get(node, :title)}
                           </div>
 
                           <%= if Map.get(node, :search_preview) do %>
                             <div class="mt-1.5 flex items-start gap-2 text-left">
-                              <span class="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gray-500">
+                              <span class="daisy-badge daisy-badge-sm h-auto shrink-0 rounded-full bg-base-300 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-content">
                                 {Map.get(node, :search_preview_label)}
                               </span>
-                              <p class="line-clamp-2 text-xs leading-5 text-gray-500">
+                              <p class="line-clamp-2 text-xs leading-5 text-muted-content">
                                 {Map.get(node, :search_preview)}
                               </p>
                             </div>
@@ -872,14 +880,14 @@
                     id="outline-search-more"
                     type="button"
                     phx-click="show_more_search_results"
-                    class="min-h-11 w-full border-t border-slate-200 px-4 py-3 text-sm font-semibold text-teal-800 hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700"
+                    class="daisy-btn daisy-btn-ghost h-auto min-h-11 w-full border-t border-line px-4 py-3 text-sm font-semibold text-primary hover:bg-primary/12 focus-visible:outline-2 focus-visible:outline-primary"
                   >
                     Show more results
                   </button>
                 <% else %>
                   <div class="px-4 py-6 text-center">
-                    <p class="text-sm text-gray-500">No topics found for "{@search_term}"</p>
-                    <p class="mt-2 text-sm text-slate-600">
+                    <p class="text-sm text-muted-content">No topics found for "{@search_term}"</p>
+                    <p class="mt-2 text-sm text-muted-content">
                       Try fewer words or a different term.
                     </p>
                   </div>
@@ -887,7 +895,7 @@
               </div>
             <% else %>
               <div class="px-4 py-4 text-center">
-                <p class="text-xs text-gray-400">
+                <p class="text-xs text-muted-content">
                   Search titles, responses and source passages in this conversation. Words can appear in any order.
                 </p>
               </div>

@@ -1679,16 +1679,16 @@ function _injectDepthToggleStyles() {
   height: 28px;
   padding: 0;
   border-radius: 12px;
-  background: #ffffff;
-  border: 1.5px solid #cbd5e1;
-  color: #475569;
+  background: var(--color-base-100);
+  border: 1.5px solid var(--color-line);
+  color: var(--color-base-content);
   font-size: 16px;
   font-weight: 600;
   font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease,
               box-shadow 0.15s ease, transform 0.1s ease;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-neutral) 35%, transparent);
   user-select: none;
   line-height: 1;
   white-space: nowrap;
@@ -1710,42 +1710,42 @@ function _injectDepthToggleStyles() {
   transform: translateX(-1px) rotate(-45deg);
 }
 .depth-toggle-btn:hover {
-  background: #f1f5f9;
-  border-color: #94a3b8;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.12);
+  background: var(--color-base-200);
+  border-color: var(--color-strong-line);
+  box-shadow: 0 2px 4px color-mix(in oklab, var(--color-neutral) 50%, transparent);
 }
 .depth-toggle-btn:active {
-  background: #e2e8f0;
+  background: var(--color-base-300);
   transform: translate(var(--depth-toggle-translate-x), var(--depth-toggle-translate-y)) scale(calc(var(--depth-toggle-scale) * 0.95));
 }
 /* Hidden branch → explicit amber Show action. */
 .depth-toggle-btn.depth-collapsed-btn {
-  background: #fef3c7;
-  border-color: #f59e0b;
-  color: #92400e;
+  background: color-mix(in oklab, var(--color-warning) 18%, transparent);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
   box-shadow: none;
 }
 .depth-toggle-btn.depth-collapsed-btn:hover {
-  background: #fde68a;
-  border-color: #d97706;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+  background: color-mix(in oklab, var(--color-warning) 28%, transparent);
+  border-color: var(--color-warning);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--color-neutral) 35%, transparent);
 }
 /* Visible branch → subtle grey Hide action. */
 .depth-toggle-btn.depth-expanded-btn {
   background: transparent;
   border-color: transparent;
-  color: #64748b;
+  color: var(--color-muted-content);
   box-shadow: none;
 }
 .depth-toggle-btn.depth-expanded-btn:hover,
 .depth-toggle-btn.depth-expanded-btn:focus-visible,
 .depth-toggle-btn.depth-expanded-btn.depth-control-active {
-  background: #ffffff;
-  border-color: #cbd5e1;
-  color: #475569;
+  background: var(--color-base-100);
+  border-color: var(--color-line);
+  color: var(--color-base-content);
 }
 .depth-toggle-btn:focus-visible {
-  outline: 2px solid #0f766e;
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
 .graph-focus-controls {
@@ -1770,7 +1770,7 @@ function _injectDepthToggleStyles() {
   width: 2px;
   height: max(0px, calc(var(--visibility-stack-span, 28px) - 18px));
   border-radius: 9999px;
-  background: #cbd5e1;
+  background: var(--color-line);
   content: "";
 }
 .graph-focus-controls button {
@@ -1782,29 +1782,30 @@ function _injectDepthToggleStyles() {
   width: 28px;
   height: 28px;
   padding: 0;
-  border: 1.5px solid #0f766e;
+  border: 1.5px solid var(--color-primary);
   border-radius: 12px;
-  background: #0f766e;
-  color: #ffffff;
+  background: var(--color-primary);
+  color: var(--color-primary-content);
   cursor: pointer;
   pointer-events: auto;
-  box-shadow: 0 1px 3px rgba(15,118,110,0.3);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--color-neutral) 55%, transparent);
   transition: background 0.15s ease, border-color 0.15s ease,
               box-shadow 0.15s ease;
 }
 .graph-focus-controls button:hover {
-  background: #115e59;
-  border-color: #115e59;
-  box-shadow: 0 2px 6px rgba(15,118,110,0.4);
+  background: color-mix(in oklab, var(--color-primary) 84%, var(--color-base-100));
+  border-color: color-mix(in oklab, var(--color-primary) 84%, var(--color-base-100));
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--color-neutral) 65%, transparent);
 }
 .graph-focus-controls button.branch-focused-btn {
-  border-color: #2563eb;
-  background: #2563eb;
-  box-shadow: 0 1px 3px rgba(37,99,235,0.3);
+  border-color: var(--color-info);
+  background: var(--color-info);
+  color: var(--color-info-content);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--color-neutral) 55%, transparent);
 }
 .graph-focus-controls button.branch-focused-btn:hover {
-  border-color: #1d4ed8;
-  background: #1d4ed8;
+  border-color: color-mix(in oklab, var(--color-info) 84%, var(--color-base-100));
+  background: color-mix(in oklab, var(--color-info) 84%, var(--color-base-100));
 }
 .graph-focus-controls.graph-clear-focus-controls {
   top: 12px;
@@ -1815,12 +1816,12 @@ function _injectDepthToggleStyles() {
   gap: 8px;
   transform: translateX(-50%);
   pointer-events: auto;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-line);
   border-radius: 9999px;
-  background: rgba(255,255,255,0.96);
+  background: color-mix(in oklab, var(--color-base-100) 96%, transparent);
   padding: 5px 8px 5px 10px;
-  color: #475569;
-  box-shadow: 0 2px 8px rgba(15,23,42,0.12);
+  color: var(--color-base-content);
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--color-neutral) 50%, transparent);
   font: 600 11px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 .graph-focus-controls.graph-clear-focus-controls button {
@@ -1829,12 +1830,13 @@ function _injectDepthToggleStyles() {
   border: 0;
   border-radius: 9999px;
   padding: 5px 9px;
-  background: #2563eb;
+  background: var(--color-info);
+  color: var(--color-info-content);
   box-shadow: none;
   font: inherit;
 }
 .graph-focus-controls.graph-clear-focus-controls button:hover {
-  background: #1d4ed8;
+  background: color-mix(in oklab, var(--color-info) 84%, var(--color-base-100));
 }
 .branch-focus-icon {
   position: relative;
@@ -1920,6 +1922,7 @@ function _rebuildFocusControls(cy, container) {
 
     const clearButton = document.createElement("button");
     clearButton.type = "button";
+    clearButton.className = "daisy-btn daisy-btn-info daisy-btn-xs";
     clearButton.textContent = "Show all paths";
     clearButton.setAttribute("aria-label", "Show all graph paths");
     clearButton.addEventListener("mousedown", (event) => event.stopPropagation());
@@ -1935,6 +1938,7 @@ function _rebuildFocusControls(cy, container) {
 
   const button = document.createElement("button");
   button.type = "button";
+  button.className = "daisy-btn daisy-btn-primary daisy-btn-square daisy-btn-xs";
   button.title = "Focus this path and hide the others";
   button.setAttribute("aria-label", "Focus the selected graph branch");
 
@@ -2025,7 +2029,7 @@ function _rebuildDepthToggleOverlays(cy, container) {
 
     const btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "depth-toggle-btn";
+    btn.className = "daisy-btn daisy-btn-ghost daisy-btn-square daisy-btn-xs depth-toggle-btn";
     btn.tabIndex = -1; // keep out of tab order — canvas controls aren't keyboard-navigable
     btn.dataset.nodeId = n.id();
 

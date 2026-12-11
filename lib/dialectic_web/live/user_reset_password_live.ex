@@ -6,12 +6,12 @@ defmodule DialecticWeb.UserResetPasswordLive do
   def render(assigns) do
     ~H"""
     <div class="mx-auto max-w-md px-6 py-14">
-      <div class="rounded-2xl border border-zinc-200/70 bg-white shadow-sm">
-        <div class="border-b border-zinc-100 px-6 py-5">
-          <h1 class="text-xl font-semibold tracking-tight text-zinc-900">
+      <div class="rounded-2xl border border-line/70 bg-base-100 shadow-sm">
+        <div class="border-b border-line px-6 py-5">
+          <h1 class="text-xl font-semibold tracking-tight text-base-content">
             Reset password
           </h1>
-          <p class="mt-1 text-sm text-zinc-600">
+          <p class="mt-1 text-sm text-muted-content">
             Choose a new password for your account.
           </p>
         </div>
@@ -32,7 +32,6 @@ defmodule DialecticWeb.UserResetPasswordLive do
               type="password"
               label="New password"
               required
-              class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
             />
 
             <.input
@@ -40,13 +39,12 @@ defmodule DialecticWeb.UserResetPasswordLive do
               type="password"
               label="Confirm new password"
               required
-              class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
             />
 
             <:actions>
               <.button
                 phx-disable-with="Resetting..."
-                class="w-full inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+                class="daisy-btn daisy-btn-primary w-full min-h-11"
               >
                 Reset password
               </.button>
@@ -57,7 +55,7 @@ defmodule DialecticWeb.UserResetPasswordLive do
             <.link
               id="reset-password-login-link"
               href={~p"/users/log_in"}
-              class="text-sm font-semibold text-indigo-600 hover:text-indigo-500"
+              class="text-sm font-semibold text-accent hover:text-accent"
             >
               Back to log in
             </.link>
@@ -65,7 +63,7 @@ defmodule DialecticWeb.UserResetPasswordLive do
             <.link
               id="reset-password-registration-link"
               href={~p"/users/register"}
-              class="text-sm font-semibold text-zinc-700 hover:text-zinc-900"
+              class="text-sm font-semibold text-base-content hover:text-base-content"
             >
               Create an account
             </.link>

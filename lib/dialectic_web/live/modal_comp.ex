@@ -47,9 +47,9 @@ defmodule DialecticWeb.Live.ModalComp do
     base = "inline-flex items-center px-3 py-1.5 text-sm rounded-md border "
 
     if enabled do
-      base <> "bg-white hover:bg-gray-50 border-gray-300"
+      base <> "bg-base-100 hover:bg-base-200 border-line"
     else
-      base <> "bg-gray-100 text-gray-400 border-gray-200 cursor-not-allowed pointer-events-none"
+      base <> "bg-base-300 text-muted-content border-line cursor-not-allowed pointer-events-none"
     end
   end
 
@@ -70,11 +70,11 @@ defmodule DialecticWeb.Live.ModalComp do
         >
           <!-- Directional navigation buttons -->
           <!-- Top sticky bar (Parent) -->
-          <div class="sticky top-0 z-10 flex justify-center bg-white/90 backdrop-blur px-2 py-1 md:py-2 border-b border-gray-100">
+          <div class="sticky top-0 z-10 flex justify-center bg-base-100/90 backdrop-blur px-2 py-1 md:py-2 border-b border-line">
             <button
               phx-click={JS.push("node_move", value: %{direction: "up"})}
               disabled={!@nav_can_up}
-              class={nav_button_class(@nav_can_up)}
+              class={["daisy-btn daisy-btn-ghost h-auto", nav_button_class(@nav_can_up)]}
               title="Go to parent"
             >
               <%= if @nav_parent_title do %>
@@ -93,8 +93,8 @@ defmodule DialecticWeb.Live.ModalComp do
 
           <!-- Side arrows (hidden on small screens) -->
 
-          <article class="prose prose-stone prose-lg md:prose-xl lg:prose-2xl max-w-none selection-content space-y-4 min-h-[50vh]">
-            <h2 class="text-xl sm:text-2xl md:text-3xl">
+          <article class="prose mx-auto min-h-[50vh] max-w-[var(--rg-read-max-width,68ch)] sm:prose-lg">
+            <h2>
               <span
                 phx-hook="Markdown"
                 id={"markdown-title-" <> @id}
@@ -103,24 +103,23 @@ defmodule DialecticWeb.Live.ModalComp do
               ></span>
             </h2>
 
-            <div class="text-base sm:text-lg">
-              <div
-                phx-hook="Markdown"
-                id={"markdown-body-" <> @id}
-                data-md={Map.get(@node || %{}, :content, "")}
-                data-grounding={DialecticWeb.MarkdownGrounding.encode(@node)}
-                data-body-only="true"
-              >
-              </div>
+            <div
+              phx-hook="Markdown"
+              phx-update="ignore"
+              id={"markdown-body-" <> @id}
+              data-md={Map.get(@node || %{}, :content, "")}
+              data-grounding={DialecticWeb.MarkdownGrounding.encode(@node)}
+              data-body-only="true"
+            >
             </div>
           </article>
 
           <!-- Bottom sticky bar (Child) -->
-          <div class="sticky bottom-0 z-10 flex justify-center bg-white/90 backdrop-blur px-2 py-1 md:py-2 border-t border-gray-100">
+          <div class="sticky bottom-0 z-10 flex justify-center bg-base-100/90 backdrop-blur px-2 py-1 md:py-2 border-t border-line">
             <button
               phx-click={JS.push("node_move", value: %{direction: "down"})}
               disabled={!@nav_can_down}
-              class={nav_button_class(@nav_can_down)}
+              class={["daisy-btn daisy-btn-ghost h-auto", nav_button_class(@nav_can_down)]}
               title="Go to child"
             >
               <%= if @nav_child_title do %>

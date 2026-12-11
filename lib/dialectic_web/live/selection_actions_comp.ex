@@ -152,41 +152,57 @@ defmodule DialecticWeb.SelectionActionsComp do
       data-draft-key={"#{@context}-drafts:#{@graph_id}:#{if(@current_user, do: @current_user.id, else: "guest")}"}
       data-guest-draft-key={if(@current_user, do: "#{@context}-drafts:#{@graph_id}:guest")}
     >
-      <div
+      <dialog
         :if={@presentation == :modal}
         id={"selection-actions-modal-#{@id}"}
-        class="hidden"
+        class="daisy-modal"
         phx-update="ignore"
-        aria-hidden="true"
+        aria-labelledby={"selection-actions-focus-#{@id}"}
       >
-        <div
-          data-selection-close
-          class="fixed inset-0 z-[999] bg-slate-950/40 backdrop-blur-sm transition-opacity duration-200"
-        >
-        </div>
-        <.focus_wrap
-          id={"selection-actions-focus-#{@id}"}
-          role="dialog"
-          data-selection-dialog
-          tabindex="-1"
-          aria-modal="true"
-          aria-label={
-            cond do
-              @context == :answer -> "Respond to this answer"
-              @highlight_only -> "Save selected passage"
-              true -> "Selected passage actions"
-            end
-          }
-          class="fixed left-1/2 top-1/2 z-[1000] flex max-h-[88vh] w-[92vw] max-w-[620px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-[1.35rem] border border-slate-200 bg-white shadow-[0_28px_72px_rgba(15,23,42,0.2)] ring-1 ring-slate-950/5 transition-[max-width,opacity,transform] duration-200 opacity-100 scale-100"
-        >
+        <div class="daisy-modal-box flex max-h-[88dvh] max-w-[620px] flex-col overflow-hidden border border-line p-0">
+          <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-2 sm:px-5">
+            <h2
+              id={"selection-actions-focus-#{@id}"}
+              data-selection-dialog
+              tabindex="-1"
+              autofocus
+              class="text-base font-semibold"
+            >
+              {cond do
+                @context == :answer -> "Respond to this answer"
+                @highlight_only -> "Save selected passage"
+                true -> "Selected passage actions"
+              end}
+            </h2>
+            <button
+              id={"selection-actions-close-#{@id}"}
+              type="button"
+              data-selection-close
+              class="daisy-btn daisy-btn-circle daisy-btn-neutral min-h-11 min-w-11 shrink-0"
+              aria-label={
+                if(@context == :answer, do: "Close answer actions", else: "Close selection actions")
+              }
+            >
+              <.icon name="hero-x-mark" class="size-5" />
+            </button>
+          </header>
           <.action_content {assigns} />
-        </.focus_wrap>
-      </div>
+        </div>
+        <div class="daisy-modal-backdrop">
+          <button
+            id={"selection-actions-backdrop-#{@id}"}
+            type="button"
+            data-selection-close
+            tabindex="-1"
+            aria-label="Dismiss dialog"
+          ></button>
+        </div>
+      </dialog>
       <div
         :if={@presentation == :drawer}
         id={"selection-actions-modal-#{@id}"}
         phx-update="ignore"
-        class="hidden rounded-xl border border-teal-200 bg-white transition focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-100/70"
+        class="hidden rounded-xl border border-primary/35 bg-base-100 transition focus-within:border-accent/35 focus-within:ring-2 focus-within:ring-accent/70"
         aria-hidden="true"
       >
         <div
@@ -207,48 +223,32 @@ defmodule DialecticWeb.SelectionActionsComp do
     ~H"""
     <div class={[
       "relative",
-      if(@presentation == :drawer, do: "p-2 sm:p-3", else: "overflow-y-auto p-3 sm:p-5")
+      if(@presentation == :drawer,
+        do: "p-2 sm:p-3",
+        else: "min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5"
+      )
     ]}>
-      <div :if={@presentation == :modal} class="flex items-start gap-3">
-        <div class="min-w-0 flex-1">
-          <blockquote
-            id={"selection-actions-passage-#{@id}"}
-            data-selection-text
-            class="font-serif text-xl font-medium leading-7 tracking-tight text-slate-950 sm:text-[1.35rem] sm:leading-8"
-          >
-          </blockquote>
-          <button
-            :if={@context == :selection}
-            id={"selection-actions-copy-#{@id}"}
-            type="button"
-            data-selection-copy
-            class="mt-3 inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-          >
-            <span data-selection-copy-icon>
-              <.icon name="hero-clipboard-document" class="h-3.5 w-3.5" />
-            </span>
-            <span data-selection-copy-check class="hidden text-emerald-600">
-              <.icon name="hero-check" class="h-3.5 w-3.5" />
-            </span>
-            <span data-selection-copy-label aria-live="polite">Copy text</span>
-          </button>
-        </div>
-        <button
-          id={"selection-actions-close-#{@id}"}
-          type="button"
-          data-selection-close
-          class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-400 transition-colors hover:bg-slate-50 hover:text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-          aria-label={
-            cond do
-              @context == :answer -> "Close answer actions"
-              true -> "Close selection actions"
-            end
-          }
+      <div :if={@presentation == :modal}>
+        <blockquote
+          id={"selection-actions-passage-#{@id}"}
+          data-selection-text
+          class="rounded-e-field border-s-2 border-primary/60 bg-base-200 px-3 py-2 font-serif text-lg font-medium leading-snug wrap-anywhere sm:text-xl"
         >
-          <.icon
-            name="hero-x-mark"
-            class="h-4 w-4"
-          />
+        </blockquote>
+        <button
+          :if={@context == :selection}
+          id={"selection-actions-copy-#{@id}"}
+          type="button"
+          data-selection-copy
+          class="daisy-btn daisy-btn-outline daisy-btn-sm mt-2"
+        >
+          <span data-selection-copy-icon>
+            <.icon name="hero-clipboard-document" class="size-3.5" />
+          </span>
+          <span data-selection-copy-check class="hidden text-success">
+            <.icon name="hero-check" class="size-3.5" />
+          </span>
+          <span data-selection-copy-label aria-live="polite">Copy text</span>
         </button>
       </div>
 
@@ -256,26 +256,26 @@ defmodule DialecticWeb.SelectionActionsComp do
         :if={!@current_user && @context == :selection}
         id={"selection-sign-in-required-#{@id}"}
         aria-labelledby={"selection-sign-in-title-#{@id}"}
-        class="mt-5 rounded-xl border border-stone-300 bg-[#f4f1e9] p-4 sm:p-5"
+        class="mt-5 rounded-xl border border-line bg-base-300 p-4 sm:p-5"
       >
-        <h2 id={"selection-sign-in-title-#{@id}"} class="text-xl font-semibold text-slate-950">
+        <h2 id={"selection-sign-in-title-#{@id}"} class="text-xl font-semibold text-base-content">
           Log in to use this passage
         </h2>
-        <p class="mt-2 text-sm leading-6 text-slate-700">
+        <p class="mt-2 text-sm leading-6 text-base-content">
           Highlight it, ask a follow-up or respond with your own thoughts.
         </p>
         <div class="mt-4 flex flex-col gap-2 sm:flex-row">
           <.link
             id={"selection-log-in-#{@id}"}
             href={~p"/users/log_in"}
-            class="inline-flex min-h-11 items-center justify-center rounded-lg bg-teal-800 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="daisy-btn daisy-btn-primary h-auto inline-flex min-h-11 items-center justify-center rounded-lg px-5 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Log in
           </.link>
           <.link
             id={"selection-sign-up-#{@id}"}
             href={~p"/users/register"}
-            class="inline-flex min-h-11 items-center justify-center rounded-lg border border-stone-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-900 hover:bg-stone-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center justify-center rounded-lg border border-line bg-base-100 px-5 py-2.5 text-sm font-semibold text-base-content hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             Create a free account
           </.link>
@@ -284,14 +284,14 @@ defmodule DialecticWeb.SelectionActionsComp do
           id={"selection-keep-reading-#{@id}"}
           type="button"
           data-selection-close
-          class="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-teal-800 underline decoration-teal-800/30 underline-offset-4 hover:text-teal-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+          class="daisy-btn daisy-btn-link h-auto mt-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Keep reading
         </button>
       </section>
       <div
         :if={@current_user && @context == :selection}
-        class="mt-2 flex gap-2 text-xs text-slate-500"
+        class="mt-2 flex gap-2 text-xs text-muted-content"
       >
         <span data-selection-question-count class="hidden"></span>
         <span data-selection-comment-count class="hidden"></span>
@@ -301,12 +301,12 @@ defmodule DialecticWeb.SelectionActionsComp do
         data-selection-status
         role="status"
         aria-live="polite"
-        class="mt-2 text-sm text-slate-700"
+        class="mt-2 text-sm text-base-content"
       >
       </p>
       <div
         :if={@current_user || @context == :answer}
-        class={@presentation == :modal && "mt-3 border-t border-slate-100 pt-3"}
+        class={@presentation == :modal && "mt-3 border-t border-line pt-3"}
       >
         <.live_component
           module={DialecticWeb.InquiryActionsComp}

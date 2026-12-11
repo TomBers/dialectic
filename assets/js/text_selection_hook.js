@@ -223,7 +223,7 @@ const textSelectionHook = {
     const originalColor = span.style.backgroundColor;
 
     span.style.transition = "background-color 0.5s";
-    span.style.backgroundColor = "rgba(255, 165, 0, 0.6)";
+    span.style.backgroundColor = "color-mix(in oklab, var(--color-warning) 30%, transparent)";
 
     setTimeout(() => {
       span.style.backgroundColor = originalColor;

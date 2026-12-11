@@ -140,8 +140,17 @@ defmodule DialecticWeb.GraphAccessTest do
              "#reader-workspace-bar-outline[aria-controls='outline-mobile-nav-panel']"
            )
 
-    assert has_element?(reader, "#reader-workspace-bar-reader[aria-current='page']")
-    assert has_element?(grid, "#graph-workspace-bar-graph[aria-current='page']")
+    assert has_element?(
+             reader,
+             ".daisy-join #reader-workspace-bar-reader.daisy-join-item[aria-current='page']"
+           )
+
+    assert has_element?(
+             grid,
+             ".daisy-join #graph-workspace-bar-graph.daisy-join-item[aria-current='page']"
+           )
+
+    assert has_element?(reader, "#reader-workspace-bar-search[aria-haspopup='dialog'] .daisy-kbd")
     refute has_element?(grid, "#graph-workspace-bar-outline-desktop")
     refute has_element?(grid, "#graph-map-details")
     assert has_element?(grid, "#graph-top-menu #grid-chat-toggle[aria-controls='chat-drawer']")

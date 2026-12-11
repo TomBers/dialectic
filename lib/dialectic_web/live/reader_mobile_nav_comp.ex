@@ -11,6 +11,7 @@ defmodule DialecticWeb.ReaderMobileNavComp do
     ~H"""
     <nav id="reader-mobile-toolbar" aria-label="Reader actions" class="reader-mobile-toolbar">
       <button
+        class="daisy-btn daisy-btn-ghost daisy-btn-sm"
         id="reader-workspace-bar-outline"
         type="button"
         phx-click={JS.dispatch("toggle-mobile-outline", to: "#outline-layout")}
@@ -30,6 +31,7 @@ defmodule DialecticWeb.ReaderMobileNavComp do
         <span data-explore-label>Show outline</span>
       </button>
       <button
+        class="daisy-btn daisy-btn-ghost daisy-btn-sm"
         id="reader-mobile-search"
         type="button"
         phx-click={JS.focus() |> JS.push("open_search_overlay_click")}
@@ -42,12 +44,13 @@ defmodule DialecticWeb.ReaderMobileNavComp do
         type="button"
         phx-click="open_follow_up"
         disabled={!@can_edit}
-        class="disabled:opacity-40"
+        class="daisy-btn daisy-btn-ghost h-auto disabled:opacity-40"
       >
         <.icon name="hero-chat-bubble-left-right" class="h-5 w-5" />
         <span>Ask</span>
       </button>
       <button
+        class="daisy-btn daisy-btn-ghost daisy-btn-sm"
         id="reader-mobile-more"
         type="button"
         phx-click={JS.dispatch("toggle-panel", to: "#outline-layout", detail: %{id: "right-panel"})}

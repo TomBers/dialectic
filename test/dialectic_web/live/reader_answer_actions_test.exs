@@ -452,7 +452,7 @@ defmodule DialecticWeb.ReaderAnswerActionsTest do
     assert has_element?(view, "#reading-node-2 #answer-actions-2[data-presentation='drawer']")
     assert has_element?(view, "#selection-actions-focus-answer-actions-2[role='region']")
     refute has_element?(view, "#answer-actions-2 [phx-hook='Phoenix.FocusWrap']")
-    assert has_element?(view, "#selection-actions-focus-selection-actions[aria-modal='true']")
+    assert has_element?(view, "dialog#selection-actions-modal-selection-actions")
     view |> element("#outline-reading-node-2-ask") |> render_click()
     assert has_element?(view, "#reader-answer-drawer-2[hidden]")
     refute has_element?(view, "#answer-actions-2")

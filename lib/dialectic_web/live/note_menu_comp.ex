@@ -8,12 +8,12 @@ defmodule DialecticWeb.NoteMenuComp do
   def render(assigns) do
     ~H"""
     <div class="hidden sm:flex items-center text-xs overflow-x-auto whitespace-nowrap w-full">
-      <div class="bg-white">
-        <div class="text-xs font-semibold text-gray-600 mb-2">Export</div>
+      <div class="bg-base-100">
+        <div class="text-xs font-semibold text-muted-content mb-2">Export</div>
         <div class="flex items-center justify-center gap-2">
           <button
             type="button"
-            class="download-png inline-flex items-center justify-center w-8 h-8 rounded-md border border-green-200 text-green-600 hover:bg-green-50"
+            class="daisy-btn daisy-btn-outline daisy-btn-sm download-png inline-flex items-center justify-center w-8 h-8 rounded-md border border-primary/35 text-primary hover:bg-primary/12"
             aria-label="Download PNG"
             title="Download PNG (Alt-click to capture full graph)"
           >
@@ -49,7 +49,7 @@ defmodule DialecticWeb.NoteMenuComp do
                 do: "#{@graph_struct.slug}.md",
                 else: "#{@graph_id}.md"
             }
-            class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-purple-200 text-purple-600 hover:bg-purple-50"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-accent/35 text-accent hover:bg-accent/12"
             title="Download Markdown"
           >
             <svg
@@ -84,7 +84,7 @@ defmodule DialecticWeb.NoteMenuComp do
                 do: "#{@graph_struct.slug}.json",
                 else: "#{@graph_id}.json"
             }
-            class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-blue-200 text-blue-600 hover:bg-blue-50"
+            class="inline-flex items-center justify-center w-8 h-8 rounded-md border border-info/35 text-info hover:bg-info/12"
             title="Download JSON (for image generation)"
           >
             <svg

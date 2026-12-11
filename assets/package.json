@@ -8,6 +8,7 @@
     "@tailwindcss/typography": "^0.5.20",
     "cytoscape": "3.34.3",
     "cytoscape-dagre": "^4.0.0",
+    "daisyui": "5.8.3",
     "dompurify": "^3.4.14",
     "katex": "^0.18.4",
     "marked": "^18.0.10"

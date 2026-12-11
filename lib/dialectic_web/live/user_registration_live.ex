@@ -7,31 +7,31 @@ defmodule DialecticWeb.UserRegistrationLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div id="registration-page" class="bg-[#f4f1e9] px-5 py-8 sm:px-8 sm:py-12">
-        <section class="mx-auto max-w-lg rounded-lg border border-stone-300 bg-white px-5 py-7 sm:px-8 sm:py-9">
+      <div id="registration-page" class="bg-base-300 px-5 py-8 sm:px-8 sm:py-12">
+        <section class="mx-auto max-w-lg rounded-lg border border-line bg-base-100 px-5 py-7 sm:px-8 sm:py-9">
           <.link
             id="registration-home-link"
             navigate={~p"/"}
-            class="mb-5 inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="mb-5 inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <img src={~p"/images/brandmark.svg"} alt="" width="28" height="28" class="h-7 w-7" />
-            <span class="font-semibold text-slate-950">RationalGrid</span>
+            <span class="font-semibold text-base-content">RationalGrid</span>
           </.link>
-          <div class="border-b border-stone-200 pb-5">
-            <h1 class="text-3xl font-semibold tracking-tight text-slate-950">
+          <div class="border-b border-line pb-5">
+            <h1 class="text-3xl font-semibold tracking-tight text-base-content">
               Create an account
             </h1>
 
-            <p id="registration-benefits" class="mt-2 text-sm text-slate-600">
+            <p id="registration-benefits" class="mt-2 text-sm text-muted-content">
               Free account. No payment details.
             </p>
 
-            <p class="mt-1 text-sm text-zinc-600">
+            <p class="mt-1 text-sm text-muted-content">
               Already registered?
               <.link
                 id="registration-login-link"
                 navigate={~p"/users/log_in"}
-                class="font-semibold text-teal-800 hover:text-teal-700"
+                class="font-semibold text-primary hover:text-primary"
               >
                 Log in
               </.link>
@@ -60,7 +60,6 @@ defmodule DialecticWeb.UserRegistrationLive do
                 label="Email"
                 autocomplete="email"
                 required
-                class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6"
               />
 
               <div class="relative" data-password-wrapper>
@@ -70,14 +69,13 @@ defmodule DialecticWeb.UserRegistrationLive do
                   label="Password"
                   autocomplete="new-password"
                   required
-                  class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6 pr-10"
                 />
                 <button
                   type="button"
                   id="register-password-toggle"
                   phx-hook="PasswordToggle"
                   phx-update="ignore"
-                  class="absolute right-3 top-[2.35rem] text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
+                  class="daisy-btn daisy-btn-ghost h-auto absolute right-3 top-[2.35rem] text-muted-content hover:text-muted-content transition-colors focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100 rounded-full"
                   aria-label="Show password"
                   aria-pressed="false"
                 >
@@ -93,7 +91,7 @@ defmodule DialecticWeb.UserRegistrationLive do
               <:actions>
                 <.button
                   phx-disable-with="Creating account..."
-                  class="w-full inline-flex items-center justify-center rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                  class="daisy-btn daisy-btn-primary w-full min-h-11"
                 >
                   Create an account
                 </.button>
@@ -102,10 +100,10 @@ defmodule DialecticWeb.UserRegistrationLive do
 
             <div class="relative my-6">
               <div class="absolute inset-0 flex items-center" aria-hidden="true">
-                <div class="w-full border-t border-zinc-200"></div>
+                <div class="w-full border-t border-line"></div>
               </div>
               <div class="relative flex justify-center text-sm font-medium leading-6">
-                <span class="bg-white px-4 text-zinc-500">Or continue with</span>
+                <span class="bg-base-100 px-4 text-muted-content">Or continue with</span>
               </div>
             </div>
 
@@ -115,7 +113,7 @@ defmodule DialecticWeb.UserRegistrationLive do
                 href={~p"/auth/google"}
                 data-analytics-event="registration_google_clicked"
                 data-analytics-location="registration_page"
-                class="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-600"
+                class="flex w-full items-center justify-center gap-3 rounded-xl bg-base-100 px-4 py-3 text-sm font-semibold text-base-content shadow-sm ring-1 ring-inset ring-line hover:bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                   <path

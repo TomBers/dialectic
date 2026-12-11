@@ -62,15 +62,15 @@ defmodule DialecticWeb.NewGridForm do
   def render(assigns) do
     ~H"""
     <div id={@id <> "-panel"} class="w-full">
-      <h2 class="text-xl font-semibold text-slate-950">{@label}</h2>
+      <h2 class="text-xl font-semibold text-base-content">{@label}</h2>
       <p
         id={@id <> "-privacy"}
-        class="mt-2 flex max-w-xl items-start gap-2 text-sm leading-6 text-slate-600"
+        class="mt-2 flex max-w-xl items-start gap-2 text-sm leading-6 text-muted-content"
       >
         <.icon name="hero-lock-closed" class="mt-1 h-4 w-4 shrink-0" />
         <span>Only you can access it until you share it.</span>
       </p>
-      <p :if={@context} id={@id <> "-context"} class="mt-3 text-sm font-medium text-teal-800">
+      <p :if={@context} id={@id <> "-context"} class="mt-3 text-sm font-medium text-primary">
         {@context}
       </p>
       <.form
@@ -95,16 +95,16 @@ defmodule DialecticWeb.NewGridForm do
             rows="3"
             required
             autocomplete="off"
-            class="block min-h-28 w-full resize-y rounded-md border border-stone-400 bg-white px-4 py-3 text-base leading-6 text-slate-950 placeholder:text-slate-500 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-700/20"
+            class="daisy-textarea min-h-28 w-full resize-y px-4 py-3 text-base leading-6 placeholder:text-muted-content"
           />
-          <div class="flex min-w-0 flex-wrap items-center gap-2 border-t border-stone-300 pt-3">
+          <div class="flex min-w-0 flex-wrap items-center gap-2 border-t border-line pt-3">
             <button
               id="new-idea-create-submit"
               type="submit"
               phx-disable-with="Creating your grid…"
               data-analytics-event="grid_creation_requested"
               data-analytics-location="my_learning"
-              class="inline-flex min-h-12 items-center justify-center gap-2 rounded-md bg-teal-800 px-5 py-3 text-base font-semibold text-white hover:bg-teal-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 disabled:cursor-wait disabled:opacity-60"
+              class="daisy-btn daisy-btn-primary daisy-btn-lg px-5 text-base disabled:cursor-wait"
             >
               Create a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
             </button>
@@ -123,9 +123,12 @@ defmodule DialecticWeb.NewGridForm do
         :if={@busy}
         id={@id <> "-progress"}
         role="status"
-        class="mt-4 flex items-center gap-2 text-sm font-medium text-teal-800"
+        class="mt-4 flex items-center gap-2 text-sm font-medium text-primary"
       >
-        <.icon name="hero-arrow-path" class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+        <span
+          class="daisy-loading daisy-loading-spinner daisy-loading-sm motion-reduce:hidden"
+          aria-hidden="true"
+        ></span>
         Creating your grid…
       </p>
     </div>

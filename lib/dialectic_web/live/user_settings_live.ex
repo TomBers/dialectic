@@ -10,13 +10,13 @@ defmodule DialecticWeb.UserSettingsLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <.modal id="profile-banner-picker-modal" class="border-zinc-200">
+    <.modal id="profile-banner-picker-modal" class="border-line">
       <div class="space-y-5">
         <div>
-          <h2 id="profile-banner-picker-title" class="text-lg font-semibold text-zinc-900">
+          <h2 id="profile-banner-picker-title" class="text-lg font-semibold text-base-content">
             Choose or upload a profile banner
           </h2>
-          <p id="profile-banner-picker-description" class="mt-1 text-sm text-zinc-600">
+          <p id="profile-banner-picker-description" class="mt-1 text-sm text-muted-content">
             This banner sits at the top of your public profile home.
           </p>
         </div>
@@ -25,19 +25,19 @@ defmodule DialecticWeb.UserSettingsLive do
           id="banner-cropper"
           phx-hook="BannerCropper"
           phx-update="ignore"
-          class="rounded-xl border border-zinc-200 bg-zinc-50 p-4"
+          class="rounded-xl border border-line bg-base-200 p-4"
         >
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 class="text-sm font-semibold text-zinc-900">Upload your own banner</h3>
-              <p class="mt-1 text-xs text-zinc-500">
+              <h3 class="text-sm font-semibold text-base-content">Upload your own banner</h3>
+              <p class="mt-1 text-xs text-muted-content">
                 Crop a wide image to match the profile header. Uploaded banners override SVG choices.
               </p>
             </div>
             <div class="flex flex-wrap gap-2">
               <label
                 for="banner-file-input"
-                class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800"
+                class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-neutral px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-neutral"
               >
                 Choose image
               </label>
@@ -51,17 +51,17 @@ defmodule DialecticWeb.UserSettingsLive do
             </div>
           </div>
 
-          <div data-banner-editor class="mt-4 hidden rounded-xl border border-zinc-200 bg-white p-4">
+          <div data-banner-editor class="mt-4 hidden rounded-xl border border-line bg-base-100 p-4">
             <canvas
               data-banner-canvas
               width="640"
               height="168"
-              class="h-auto w-full cursor-move rounded-lg border border-zinc-200 bg-white shadow-sm"
+              class="h-auto w-full cursor-move rounded-lg border border-line bg-base-100 shadow-sm"
             ></canvas>
 
             <div class="mt-4 grid gap-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
               <div>
-                <label for="banner-zoom" class="text-xs font-medium text-zinc-600">Zoom</label>
+                <label for="banner-zoom" class="text-xs font-medium text-muted-content">Zoom</label>
                 <input
                   id="banner-zoom"
                   data-banner-zoom
@@ -70,41 +70,41 @@ defmodule DialecticWeb.UserSettingsLive do
                   max="3"
                   step="0.01"
                   value="1"
-                  class="mt-2 w-full accent-indigo-600"
+                  class="daisy-range daisy-range-primary mt-2 w-full accent-accent"
                 />
               </div>
               <div class="flex flex-wrap gap-2">
                 <button
                   type="button"
                   data-banner-save
-                  class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+                  class="daisy-btn daisy-btn-accent h-auto rounded-lg px-4 py-2 text-sm font-semibold shadow-sm"
                 >
                   Save banner
                 </button>
                 <button
                   type="button"
                   data-banner-cancel
-                  class="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+                  class="daisy-btn daisy-btn-outline h-auto rounded-lg border border-line bg-base-100 px-4 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
                 >
                   Cancel
                 </button>
               </div>
             </div>
 
-            <p data-banner-error class="mt-3 hidden text-sm text-red-600"></p>
+            <p data-banner-error class="mt-3 hidden text-sm text-error"></p>
           </div>
         </div>
 
         <%= if @uploaded_banner_url do %>
-          <div class="flex flex-col gap-2 rounded-xl border border-emerald-200 bg-emerald-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-            <p class="text-sm font-medium text-emerald-800">
+          <div class="flex flex-col gap-2 rounded-xl border border-success/35 bg-success/12 p-3 sm:flex-row sm:items-center sm:justify-between">
+            <p class="text-sm font-medium text-success">
               Uploaded banner is active.
             </p>
             <button
               type="button"
               id="remove-uploaded-banner-button"
               phx-click="remove_banner"
-              class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+              class="daisy-btn daisy-btn-outline h-auto inline-flex items-center justify-center rounded-lg border border-line bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
             >
               Remove uploaded banner
             </button>
@@ -120,19 +120,20 @@ defmodule DialecticWeb.UserSettingsLive do
               |> JS.push("select_profile_banner", value: %{id: "theme-gradient"})
             }
             class={[
-              "overflow-hidden rounded-xl border-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
+              "daisy-btn daisy-btn-ghost block h-auto p-0 whitespace-normal",
+              "overflow-hidden rounded-xl border-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
               is_nil(@uploaded_banner_url) && is_nil(@current_banner_id) &&
-                "border-indigo-500 ring-2 ring-indigo-200",
-              (@uploaded_banner_url || @current_banner_id) && "border-zinc-200"
+                "border-accent ring-2 ring-accent",
+              (@uploaded_banner_url || @current_banner_id) && "border-line"
             ]}
           >
             <div class="h-32 overflow-hidden sm:h-40">
-              <div class="h-full w-full bg-gradient-to-r from-indigo-500 to-blue-400"></div>
+              <div class="h-full w-full bg-gradient-to-r from-accent/26 to-info/26"></div>
             </div>
             <div class="flex items-center justify-between px-3 py-2">
-              <span class="text-sm font-semibold text-zinc-900">Theme gradient</span>
+              <span class="text-sm font-semibold text-base-content">Theme gradient</span>
               <%= if is_nil(@uploaded_banner_url) && is_nil(@current_banner_id) do %>
-                <span class="text-xs font-semibold text-indigo-600">Selected</span>
+                <span class="text-xs font-semibold text-accent">Selected</span>
               <% end %>
             </div>
           </button>
@@ -146,10 +147,11 @@ defmodule DialecticWeb.UserSettingsLive do
                 |> JS.push("select_profile_banner", value: %{id: banner.id})
               }
               class={[
-                "overflow-hidden rounded-xl border-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600",
+                "daisy-btn daisy-btn-ghost block h-auto p-0 whitespace-normal",
+                "overflow-hidden rounded-xl border-2 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
                 is_nil(@uploaded_banner_url) && @current_banner_id == banner.id &&
-                  "border-indigo-500 ring-2 ring-indigo-200",
-                (@uploaded_banner_url || @current_banner_id != banner.id) && "border-zinc-200"
+                  "border-accent ring-2 ring-accent",
+                (@uploaded_banner_url || @current_banner_id != banner.id) && "border-line"
               ]}
             >
               <div class="h-32 overflow-hidden sm:h-40">
@@ -160,22 +162,22 @@ defmodule DialecticWeb.UserSettingsLive do
                 />
               </div>
               <div class="flex items-center justify-between px-3 py-2">
-                <span class="text-sm font-semibold text-zinc-900">{banner.name}</span>
+                <span class="text-sm font-semibold text-base-content">{banner.name}</span>
                 <%= if is_nil(@uploaded_banner_url) && @current_banner_id == banner.id do %>
-                  <span class="text-xs font-semibold text-indigo-600">Selected</span>
+                  <span class="text-xs font-semibold text-accent">Selected</span>
                 <% end %>
               </div>
             </button>
           <% end %>
         </div>
 
-        <p class="text-xs text-zinc-500">
+        <p class="text-xs text-muted-content">
           Banner patterns are local SVGs selected from the free SVGBackgrounds.com set.
           <a
             href="https://www.svgbackgrounds.com/set/free-svg-backgrounds-and-patterns/"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-indigo-600 hover:text-indigo-500 underline"
+            class="font-medium text-accent hover:text-accent underline"
           >
             Attribution
           </a>
@@ -184,17 +186,17 @@ defmodule DialecticWeb.UserSettingsLive do
     </.modal>
 
     <div class="mx-auto max-w-3xl px-6 py-14">
-      <div class="rounded-2xl border border-zinc-200/70 bg-white shadow-sm">
-        <div class="border-b border-zinc-100 px-6 py-5">
+      <div class="rounded-2xl border border-line/70 bg-base-100 shadow-sm">
+        <div class="border-b border-line px-6 py-5">
           <div class="flex items-start justify-between gap-4">
             <div class="min-w-0">
-              <p class="text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <p class="text-xs font-semibold uppercase tracking-wide text-muted-content">
                 Settings
               </p>
-              <h1 class="mt-1 text-xl font-semibold tracking-tight text-zinc-900">
+              <h1 class="mt-1 text-xl font-semibold tracking-tight text-base-content">
                 Account settings
               </h1>
-              <p class="mt-1 max-w-2xl text-sm text-zinc-600">
+              <p class="mt-1 max-w-2xl text-sm text-muted-content">
                 Manage your public profile, reading preferences, email, and password.
               </p>
             </div>
@@ -203,7 +205,7 @@ defmodule DialecticWeb.UserSettingsLive do
               href={~p"/users/log_out"}
               method="delete"
               id="user-settings-logout"
-              class="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-500 shadow-sm hover:bg-zinc-50 hover:text-zinc-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+              class="inline-flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg border border-line bg-base-100 text-muted-content shadow-sm hover:bg-base-200 hover:text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               aria-label="Log out"
               title="Log out"
             >
@@ -212,11 +214,11 @@ defmodule DialecticWeb.UserSettingsLive do
           </div>
 
           <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span class="text-zinc-500">Public URL</span>
+            <span class="text-muted-content">Public URL</span>
             <.link
               navigate={~p"/u/#{@effective_username}"}
               id="user-settings-view-profile"
-              class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-50 px-2.5 py-1.5 font-medium text-zinc-800 hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-line bg-base-200 px-2.5 py-1.5 font-medium text-base-content hover:border-accent/35 hover:bg-accent/12 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               /u/{@effective_username}
               <.icon name="hero-arrow-top-right-on-square" class="h-3.5 w-3.5" />
@@ -229,17 +231,17 @@ defmodule DialecticWeb.UserSettingsLive do
             <%!-- Profile Section --%>
             <section id="user-settings-profile-section" class="space-y-4">
               <div class="flex items-start gap-3">
-                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 ring-1 ring-indigo-100">
-                  <.icon name="hero-user-circle" class="h-5 w-5 text-indigo-700" />
+                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/12 ring-1 ring-accent">
+                  <.icon name="hero-user-circle" class="h-5 w-5 text-accent" />
                 </div>
 
                 <div>
-                  <h2 class="text-base font-semibold text-zinc-900">Public profile</h2>
-                  <p class="mt-1 text-sm text-zinc-600">
+                  <h2 class="text-base font-semibold text-base-content">Public profile</h2>
+                  <p class="mt-1 text-sm text-muted-content">
                     Customize the page people see when they visit
                     <.link
                       navigate={~p"/u/#{@effective_username}"}
-                      class="font-medium text-indigo-600 hover:text-indigo-500"
+                      class="font-medium text-accent hover:text-accent"
                     >
                       /u/{@effective_username}
                     </.link>
@@ -247,13 +249,13 @@ defmodule DialecticWeb.UserSettingsLive do
                 </div>
               </div>
 
-              <div class="rounded-2xl border border-zinc-200/60 bg-zinc-50/50 overflow-hidden">
+              <div class="rounded-2xl border border-line/60 bg-base-200/50 overflow-hidden">
                 <%!-- Header Image Preview --%>
                 <button
                   type="button"
                   id="profile-banner-picker-button"
                   phx-click={show_modal("profile-banner-picker-modal")}
-                  class="group relative block h-32 w-full overflow-hidden text-left sm:h-40"
+                  class="daisy-btn daisy-btn-ghost whitespace-normal group relative block h-32 w-full overflow-hidden text-left sm:h-40"
                   aria-label="Choose profile banner"
                   title="Choose profile banner"
                 >
@@ -265,10 +267,10 @@ defmodule DialecticWeb.UserSettingsLive do
                         class="h-full w-full object-cover"
                       />
                     <% true -> %>
-                      <span class="block h-full w-full bg-gradient-to-r from-indigo-500 to-blue-400"></span>
+                      <span class="block h-full w-full bg-gradient-to-r from-accent/26 to-info/26"></span>
                   <% end %>
 
-                  <span class="absolute bottom-2 right-2 rounded-full bg-black/45 px-3 py-1 text-xs font-semibold text-white opacity-0 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100">
+                  <span class="daisy-badge daisy-badge-sm h-auto absolute bottom-2 right-2 rounded-full bg-neutral/45 px-3 py-1 text-xs font-semibold text-base-content opacity-0 shadow-sm transition group-hover:opacity-100 group-focus-visible:opacity-100">
                     Choose banner
                   </span>
                 </button>
@@ -276,7 +278,7 @@ defmodule DialecticWeb.UserSettingsLive do
                 <div class="relative px-6 pb-6">
                   <%!-- Avatar Preview --%>
                   <div class="mb-6 flex flex-col gap-4 -mt-12 sm:-mt-14 sm:flex-row sm:items-end">
-                    <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-white shadow-sm flex items-center justify-center overflow-hidden flex-shrink-0">
+                    <div class="h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-line shadow-sm flex items-center justify-center overflow-hidden flex-shrink-0">
                       <%= if @avatar_preview_url do %>
                         <img
                           src={@avatar_preview_url}
@@ -284,27 +286,27 @@ defmodule DialecticWeb.UserSettingsLive do
                           class="h-full w-full object-cover rounded-full"
                         />
                       <% else %>
-                        <div class="h-full w-full flex items-center justify-center rounded-full bg-indigo-100 text-indigo-600 text-3xl font-bold">
+                        <div class="h-full w-full flex items-center justify-center rounded-full bg-accent/12 text-accent text-3xl font-bold">
                           {String.first(@effective_username) |> String.upcase()}
                         </div>
                       <% end %>
                     </div>
                     <div class="min-w-0 pb-1 sm:pt-12">
-                      <p class="text-sm font-medium text-zinc-900">{@effective_username}</p>
+                      <p class="text-sm font-medium text-base-content">{@effective_username}</p>
                       <%= if @avatar_preview_url do %>
-                        <p class="text-xs text-emerald-600 mt-0.5">Uploaded photo</p>
+                        <p class="text-xs text-success mt-0.5">Uploaded photo</p>
                       <% end %>
                     </div>
                   </div>
 
                   <div
                     id="avatar-upload-section"
-                    class="mb-6 rounded-xl border border-zinc-200 bg-white p-4"
+                    class="mb-6 rounded-xl border border-line bg-base-100 p-4"
                   >
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <h3 class="text-sm font-semibold text-zinc-900">Profile photo</h3>
-                        <p class="mt-1 text-xs text-zinc-500">
+                        <h3 class="text-sm font-semibold text-base-content">Profile photo</h3>
+                        <p class="mt-1 text-xs text-muted-content">
                           Upload and crop the avatar shown beside your username.
                         </p>
                       </div>
@@ -314,7 +316,7 @@ defmodule DialecticWeb.UserSettingsLive do
                           type="button"
                           id="avatar-remove-button"
                           phx-click="remove_avatar"
-                          class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+                          class="daisy-btn daisy-btn-outline h-auto inline-flex items-center justify-center rounded-lg border border-line bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
                         >
                           Remove photo
                         </button>
@@ -330,7 +332,7 @@ defmodule DialecticWeb.UserSettingsLive do
                       <div>
                         <label
                           for="avatar-file-input"
-                          class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-zinc-900 px-3 py-2 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800"
+                          class="inline-flex cursor-pointer items-center justify-center rounded-lg bg-neutral px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-neutral"
                         >
                           Choose photo
                         </label>
@@ -345,7 +347,7 @@ defmodule DialecticWeb.UserSettingsLive do
 
                       <div
                         data-avatar-editor
-                        class="hidden rounded-xl border border-zinc-200 bg-zinc-50 p-4"
+                        class="hidden rounded-xl border border-line bg-base-200 p-4"
                       >
                         <div class="flex flex-col gap-4 md:flex-row">
                           <div class="flex justify-center">
@@ -353,13 +355,13 @@ defmodule DialecticWeb.UserSettingsLive do
                               data-avatar-canvas
                               width="320"
                               height="320"
-                              class="h-80 w-80 max-w-full cursor-move rounded-full border border-zinc-200 bg-white shadow-sm"
+                              class="h-80 w-80 max-w-full cursor-move rounded-full border border-line bg-base-100 shadow-sm"
                             ></canvas>
                           </div>
 
                           <div class="flex-1 space-y-4">
                             <div>
-                              <label for="avatar-zoom" class="text-xs font-medium text-zinc-600">
+                              <label for="avatar-zoom" class="text-xs font-medium text-muted-content">
                                 Zoom
                               </label>
                               <input
@@ -370,7 +372,7 @@ defmodule DialecticWeb.UserSettingsLive do
                                 max="3"
                                 step="0.01"
                                 value="1"
-                                class="mt-2 w-full accent-indigo-600"
+                                class="daisy-range daisy-range-primary mt-2 w-full accent-accent"
                               />
                             </div>
 
@@ -378,33 +380,33 @@ defmodule DialecticWeb.UserSettingsLive do
                               <button
                                 type="button"
                                 data-avatar-rotate-left
-                                class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+                                class="daisy-btn daisy-btn-outline h-auto rounded-lg border border-line bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
                               >
                                 Rotate left
                               </button>
                               <button
                                 type="button"
                                 data-avatar-rotate-right
-                                class="rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+                                class="daisy-btn daisy-btn-outline h-auto rounded-lg border border-line bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
                               >
                                 Rotate right
                               </button>
                             </div>
 
-                            <p data-avatar-error class="hidden text-sm text-red-600"></p>
+                            <p data-avatar-error class="hidden text-sm text-error"></p>
 
                             <div class="flex flex-wrap gap-2 pt-2">
                               <button
                                 type="button"
                                 data-avatar-save
-                                class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500"
+                                class="daisy-btn daisy-btn-accent h-auto rounded-lg px-4 py-2 text-sm font-semibold shadow-sm"
                               >
                                 Save photo
                               </button>
                               <button
                                 type="button"
                                 data-avatar-cancel
-                                class="rounded-lg border border-zinc-200 bg-white px-4 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+                                class="daisy-btn daisy-btn-outline h-auto rounded-lg border border-line bg-base-100 px-4 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
                               >
                                 Cancel
                               </button>
@@ -422,8 +424,8 @@ defmodule DialecticWeb.UserSettingsLive do
                     phx-change="validate_profile"
                   >
                     <div>
-                      <h3 class="text-sm font-semibold text-zinc-900">Profile basics</h3>
-                      <p class="mt-1 text-xs text-zinc-500">
+                      <h3 class="text-sm font-semibold text-base-content">Profile basics</h3>
+                      <p class="mt-1 text-xs text-muted-content">
                         Set the username and short intro for your public profile home.
                       </p>
                     </div>
@@ -433,7 +435,6 @@ defmodule DialecticWeb.UserSettingsLive do
                       type="text"
                       label="Username"
                       required
-                      class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                     />
 
                     <.input
@@ -441,14 +442,10 @@ defmodule DialecticWeb.UserSettingsLive do
                       type="textarea"
                       label="Bio"
                       placeholder="Tell people a bit about yourself and what you explore on RationalGrid..."
-                      class="mt-2 block min-h-[6rem] w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                     />
 
                     <:actions>
-                      <.button
-                        phx-disable-with="Saving..."
-                        class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                      >
+                      <.button phx-disable-with="Saving...">
                         Save profile
                       </.button>
                     </:actions>
@@ -456,12 +453,12 @@ defmodule DialecticWeb.UserSettingsLive do
 
                   <div
                     id="profile-links-section"
-                    class="mt-10 rounded-xl border border-zinc-200 bg-white p-4"
+                    class="mt-10 rounded-xl border border-line bg-base-100 p-4"
                   >
                     <div class="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <h3 class="text-sm font-semibold text-zinc-900">Profile links</h3>
-                        <p class="mt-1 text-xs text-zinc-500">
+                        <h3 class="text-sm font-semibold text-base-content">Profile links</h3>
+                        <p class="mt-1 text-xs text-muted-content">
                           Add the places people should use to follow your work or get in touch.
                         </p>
                       </div>
@@ -469,7 +466,7 @@ defmodule DialecticWeb.UserSettingsLive do
                         type="button"
                         id="add-profile-link-button"
                         phx-click="add_profile_link"
-                        class="inline-flex items-center justify-center rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm font-semibold text-zinc-700 shadow-sm hover:bg-zinc-50"
+                        class="daisy-btn daisy-btn-outline h-auto inline-flex items-center justify-center rounded-lg border border-line bg-base-100 px-3 py-2 text-sm font-semibold text-base-content shadow-sm hover:bg-base-200"
                       >
                         <.icon name="hero-plus" class="mr-1.5 h-4 w-4" /> Add link
                       </button>
@@ -483,7 +480,7 @@ defmodule DialecticWeb.UserSettingsLive do
                     >
                       <div class="space-y-4">
                         <%= for {link, index} <- Enum.with_index(@profile_links_rows) do %>
-                          <div class="rounded-lg border border-zinc-100 bg-zinc-50/60 p-3">
+                          <div class="rounded-lg border border-line bg-base-200/60 p-3">
                             <div class="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] sm:items-start">
                               <.input
                                 id={"profile_links_#{index}_label"}
@@ -492,7 +489,6 @@ defmodule DialecticWeb.UserSettingsLive do
                                 label={if index == 0, do: "Label", else: nil}
                                 value={link["label"]}
                                 placeholder="GitHub, Email, Discord"
-                                class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                               />
 
                               <.input
@@ -502,7 +498,6 @@ defmodule DialecticWeb.UserSettingsLive do
                                 label={if index == 0, do: "URL or email", else: nil}
                                 value={link["value"]}
                                 placeholder="https://example.com or you@example.com"
-                                class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                               />
 
                               <button
@@ -510,7 +505,7 @@ defmodule DialecticWeb.UserSettingsLive do
                                 id={"remove-profile-link-#{index}"}
                                 phx-click="remove_profile_link"
                                 phx-value-index={index}
-                                class="mt-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-200 bg-white text-zinc-600 shadow-sm hover:bg-zinc-50 sm:mt-8"
+                                class="daisy-btn daisy-btn-outline mt-2 inline-flex h-10 w-10 items-center justify-center rounded-lg border border-line bg-base-100 text-muted-content shadow-sm hover:bg-base-200 sm:mt-8"
                                 aria-label={"Remove profile link #{index + 1}"}
                                 title="Remove link"
                               >
@@ -522,14 +517,11 @@ defmodule DialecticWeb.UserSettingsLive do
                       </div>
 
                       <%= if @profile_links_error do %>
-                        <p class="mt-3 text-sm text-red-600">{@profile_links_error}</p>
+                        <p class="mt-3 text-sm text-error">{@profile_links_error}</p>
                       <% end %>
 
                       <div class="mt-4 flex items-center justify-end">
-                        <.button
-                          phx-disable-with="Saving links..."
-                          class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                        >
+                        <.button phx-disable-with="Saving links...">
                           Save profile links
                         </.button>
                       </div>
@@ -539,23 +531,25 @@ defmodule DialecticWeb.UserSettingsLive do
               </div>
             </section>
 
-            <div class="h-px bg-zinc-100"></div>
+            <div class="h-px bg-base-300"></div>
 
             <section id="user-settings-appearance-section" class="space-y-4">
               <div class="flex items-start gap-3">
-                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 ring-1 ring-violet-100">
-                  <.icon name="hero-eye" class="h-5 w-5 text-violet-700" />
+                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/12 ring-1 ring-accent">
+                  <.icon name="hero-eye" class="h-5 w-5 text-accent" />
                 </div>
 
                 <div>
-                  <h2 class="text-base font-semibold text-zinc-900">Reading and grid appearance</h2>
-                  <p class="mt-1 text-sm text-zinc-600">
+                  <h2 class="text-base font-semibold text-base-content">
+                    Reading and grid appearance
+                  </h2>
+                  <p class="mt-1 text-sm text-muted-content">
                     These preferences apply to every grid you open while signed in.
                   </p>
                 </div>
               </div>
 
-              <div class="rounded-2xl border border-zinc-200/60 bg-zinc-50/50 p-5 sm:p-6">
+              <div class="rounded-2xl border border-line/60 bg-base-200/50 p-5 sm:p-6">
                 <.simple_form
                   for={@appearance_form}
                   id="appearance-form"
@@ -595,23 +589,23 @@ defmodule DialecticWeb.UserSettingsLive do
                       label="Grid spacing"
                       options={[{"Spaced", "spaced"}, {"Compact", "compact"}]}
                     />
-                    <div class="rounded-xl border border-zinc-200 bg-white px-4 py-3">
+                    <div class="rounded-xl border border-line bg-base-100 px-4 py-3">
                       <.input
                         field={@appearance_form[:high_contrast]}
                         type="checkbox"
                         label="High contrast grid"
                       />
-                      <p class="mt-1 pl-7 text-xs leading-5 text-zinc-500">
+                      <p class="mt-1 pl-7 text-xs leading-5 text-muted-content">
                         Adds clearer borders and a subtle colour tint to nodes.
                       </p>
                     </div>
-                    <div class="rounded-xl border border-zinc-200 bg-white px-4 py-3">
+                    <div class="rounded-xl border border-line bg-base-100 px-4 py-3">
                       <.input
                         field={@appearance_form[:reduce_motion]}
                         type="checkbox"
                         label="Reduce motion"
                       />
-                      <p class="mt-1 pl-7 text-xs leading-5 text-zinc-500">
+                      <p class="mt-1 pl-7 text-xs leading-5 text-muted-content">
                         Minimises grid movement and interface animation.
                       </p>
                     </div>
@@ -619,15 +613,15 @@ defmodule DialecticWeb.UserSettingsLive do
 
                   <div
                     id="reading-preview"
-                    class="reading-appearance rounded-xl border border-zinc-200 bg-white p-5 sm:p-6"
+                    class="reading-appearance rounded-xl border border-line bg-base-100 p-5 sm:p-6"
                     data-reading-font={@appearance_form[:reading_font].value}
                     data-reading-density={@appearance_form[:reading_density].value}
                     aria-label="Reading preview"
                   >
-                    <p class="mb-4 text-xs font-medium uppercase tracking-wide text-zinc-500">
+                    <p class="mb-4 text-xs font-medium uppercase tracking-wide text-muted-content">
                       Reading preview · changes apply after saving
                     </p>
-                    <article class="reader-prose prose prose-slate mx-auto">
+                    <article class="reader-prose prose mx-auto">
                       <div data-reader-body>
                         <h3>Room to think</h3>
                         <p>
@@ -652,15 +646,15 @@ defmodule DialecticWeb.UserSettingsLive do
                     </article>
                   </div>
 
-                  <details class="group rounded-xl border border-zinc-200 bg-white">
-                    <summary class="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-zinc-700 hover:text-zinc-950">
+                  <details class="daisy-collapse group rounded-xl border border-line bg-base-100">
+                    <summary class="daisy-collapse-title flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-base-content hover:text-base-content">
                       <span>Advanced grid layout</span>
                       <.icon
                         name="hero-chevron-down"
-                        class="h-4 w-4 text-zinc-400 transition group-open:rotate-180"
+                        class="h-4 w-4 text-muted-content transition group-open:rotate-180"
                       />
                     </summary>
-                    <div class="border-t border-zinc-100 px-4 pb-4 pt-3">
+                    <div class="daisy-collapse-content border-t border-line px-4 pb-4 pt-3">
                       <.input
                         field={@appearance_form[:graph_direction]}
                         type="select"
@@ -676,10 +670,7 @@ defmodule DialecticWeb.UserSettingsLive do
                   </details>
 
                   <:actions>
-                    <.button
-                      phx-disable-with="Saving..."
-                      class="inline-flex items-center justify-center rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700"
-                    >
+                    <.button phx-disable-with="Saving...">
                       Save appearance
                     </.button>
                   </:actions>
@@ -687,24 +678,24 @@ defmodule DialecticWeb.UserSettingsLive do
               </div>
             </section>
 
-            <div class="h-px bg-zinc-100"></div>
+            <div class="h-px bg-base-300"></div>
 
             <%!-- Email Section --%>
             <section id="user-settings-email-section" class="space-y-4">
               <div class="flex items-start gap-3">
-                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 ring-1 ring-indigo-100">
-                  <.icon name="hero-envelope" class="h-5 w-5 text-indigo-700" />
+                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/12 ring-1 ring-accent">
+                  <.icon name="hero-envelope" class="h-5 w-5 text-accent" />
                 </div>
 
                 <div>
-                  <h2 class="text-base font-semibold text-zinc-900">Account email</h2>
-                  <p class="mt-1 text-sm text-zinc-600">
+                  <h2 class="text-base font-semibold text-base-content">Account email</h2>
+                  <p class="mt-1 text-sm text-muted-content">
                     Update the email address associated with your account.
                   </p>
                 </div>
               </div>
 
-              <div class="rounded-2xl border border-zinc-200/60 bg-zinc-50/50 p-5 sm:p-6">
+              <div class="rounded-2xl border border-line/60 bg-base-200/50 p-5 sm:p-6">
                 <.simple_form
                   for={@email_form}
                   id="email_form"
@@ -716,7 +707,6 @@ defmodule DialecticWeb.UserSettingsLive do
                     type="email"
                     label="Email"
                     required
-                    class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                   />
 
                   <.input
@@ -727,14 +717,10 @@ defmodule DialecticWeb.UserSettingsLive do
                     label="Current password"
                     value={@email_form_current_password}
                     required
-                    class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                   />
 
                   <:actions>
-                    <.button
-                      phx-disable-with="Changing..."
-                      class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                    >
+                    <.button phx-disable-with="Changing...">
                       Change email
                     </.button>
                   </:actions>
@@ -742,24 +728,24 @@ defmodule DialecticWeb.UserSettingsLive do
               </div>
             </section>
 
-            <div class="h-px bg-zinc-100"></div>
+            <div class="h-px bg-base-300"></div>
 
             <%!-- Password Section --%>
             <section id="user-settings-password-section" class="space-y-4">
               <div class="flex items-start gap-3">
-                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 ring-1 ring-indigo-100">
-                  <.icon name="hero-key" class="h-5 w-5 text-indigo-700" />
+                <div class="mt-0.5 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/12 ring-1 ring-accent">
+                  <.icon name="hero-key" class="h-5 w-5 text-accent" />
                 </div>
 
                 <div>
-                  <h2 class="text-base font-semibold text-zinc-900">Account password</h2>
-                  <p class="mt-1 text-sm text-zinc-600">
+                  <h2 class="text-base font-semibold text-base-content">Account password</h2>
+                  <p class="mt-1 text-sm text-muted-content">
                     Change your password. You'll be asked to log in again after updating.
                   </p>
                 </div>
               </div>
 
-              <div class="rounded-2xl border border-zinc-200/60 bg-zinc-50/50 p-5 sm:p-6">
+              <div class="rounded-2xl border border-line/60 bg-base-200/50 p-5 sm:p-6">
                 <.simple_form
                   for={@password_form}
                   id="password_form"
@@ -781,14 +767,12 @@ defmodule DialecticWeb.UserSettingsLive do
                     type="password"
                     label="New password"
                     required
-                    class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                   />
 
                   <.input
                     field={@password_form[:password_confirmation]}
                     type="password"
                     label="Confirm new password"
-                    class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                   />
 
                   <.input
@@ -799,14 +783,10 @@ defmodule DialecticWeb.UserSettingsLive do
                     id="current_password_for_password"
                     value={@current_password}
                     required
-                    class="mt-2 block w-full rounded-lg border border-zinc-200 bg-white text-zinc-900 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 sm:text-sm sm:leading-6"
                   />
 
                   <:actions>
-                    <.button
-                      phx-disable-with="Changing..."
-                      class="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
-                    >
+                    <.button phx-disable-with="Changing...">
                       Change password
                     </.button>
                   </:actions>
@@ -819,7 +799,7 @@ defmodule DialecticWeb.UserSettingsLive do
             <.link
               navigate={~p"/"}
               id="user-settings-back-home"
-              class="inline-flex items-center gap-2 text-sm font-semibold text-zinc-700 hover:text-zinc-900"
+              class="inline-flex items-center gap-2 text-sm font-semibold text-base-content hover:text-base-content"
             >
               <.icon name="hero-arrow-left" class="h-4 w-4" /> Back to home
             </.link>
@@ -827,12 +807,12 @@ defmodule DialecticWeb.UserSettingsLive do
             <.link
               href={~p"/users/connections"}
               id="user-settings-connections"
-              class="text-sm font-semibold text-zinc-700 hover:text-zinc-900"
+              class="text-sm font-semibold text-base-content hover:text-base-content"
             >
               Connected apps
             </.link>
 
-            <p class="text-xs text-zinc-500">
+            <p class="text-xs text-muted-content">
               Need help? Email support.
             </p>
           </div>

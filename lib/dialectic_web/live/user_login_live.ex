@@ -4,27 +4,27 @@ defmodule DialecticWeb.UserLoginLive do
   def render(assigns) do
     ~H"""
     <Layouts.app flash={@flash}>
-      <div id="login-page" class="bg-[#f4f1e9] px-5 py-8 sm:px-8 sm:py-12">
-        <section class="mx-auto max-w-lg rounded-lg border border-stone-300 bg-white px-5 py-7 sm:px-8 sm:py-9">
+      <div id="login-page" class="bg-base-300 px-5 py-8 sm:px-8 sm:py-12">
+        <section class="mx-auto max-w-lg rounded-lg border border-line bg-base-100 px-5 py-7 sm:px-8 sm:py-9">
           <.link
             id="login-home-link"
             navigate={~p"/"}
-            class="mb-5 inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+            class="mb-5 inline-flex min-h-11 items-center gap-2 rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <img src={~p"/images/brandmark.svg"} alt="" width="28" height="28" class="h-7 w-7" />
-            <span class="font-semibold text-slate-950">RationalGrid</span>
+            <span class="font-semibold text-base-content">RationalGrid</span>
           </.link>
-          <div class="border-b border-stone-200 pb-5">
-            <h1 class="text-3xl font-semibold tracking-tight text-slate-950">
+          <div class="border-b border-line pb-5">
+            <h1 class="text-3xl font-semibold tracking-tight text-base-content">
               Log in to RationalGrid
             </h1>
 
-            <p class="mt-1 text-sm text-zinc-600">
+            <p class="mt-1 text-sm text-muted-content">
               Don’t have an account?
               <.link
                 id="login-sign-up-link"
                 navigate={~p"/users/register"}
-                class="font-semibold text-teal-800 hover:text-teal-700"
+                class="font-semibold text-primary hover:text-primary"
               >
                 Sign up
               </.link>
@@ -46,7 +46,6 @@ defmodule DialecticWeb.UserLoginLive do
                 label="Email"
                 autocomplete="username"
                 required
-                class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6"
               />
 
               <div class="relative" data-password-wrapper>
@@ -56,14 +55,13 @@ defmodule DialecticWeb.UserLoginLive do
                   label="Password"
                   autocomplete="current-password"
                   required
-                  class="mt-2 block w-full rounded-lg border border-stone-300 bg-white text-slate-950 shadow-sm focus:border-teal-700 focus:ring-2 focus:ring-teal-600/20 sm:text-sm sm:leading-6 pr-10"
                 />
                 <button
                   type="button"
                   id="login-password-toggle"
                   phx-hook="PasswordToggle"
                   phx-update="ignore"
-                  class="absolute right-3 top-[2.35rem] text-zinc-400 hover:text-zinc-600 transition-colors focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 focus-visible:ring-offset-white rounded-full"
+                  class="daisy-btn daisy-btn-ghost h-auto absolute right-3 top-[2.35rem] text-muted-content hover:text-muted-content transition-colors focus:outline-hidden focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-base-100 rounded-full"
                   aria-label="Show password"
                   aria-pressed="false"
                 >
@@ -78,24 +76,12 @@ defmodule DialecticWeb.UserLoginLive do
 
               <:actions>
                 <div class="flex items-center justify-between gap-4 w-full">
-                  <label class="flex items-center gap-2 text-sm text-zinc-700 select-none">
-                    <input type="hidden" name={@form[:remember_me].name} value="false" />
-                    <input
-                      type="checkbox"
-                      id={@form[:remember_me].id}
-                      name={@form[:remember_me].name}
-                      value="true"
-                      checked={
-                        Phoenix.HTML.Form.normalize_value("checkbox", @form[:remember_me].value)
-                      }
-                      class="h-4 w-4 rounded border-stone-300 text-teal-700 focus:ring-teal-600"
-                    /> Keep me logged in
-                  </label>
+                  <.input field={@form[:remember_me]} type="checkbox" label="Keep me logged in" />
 
                   <.link
                     id="login-forgot-password-link"
                     href={~p"/users/reset_password"}
-                    class="text-sm font-semibold text-teal-800 hover:text-teal-700"
+                    class="text-sm font-semibold text-primary hover:text-primary"
                   >
                     Forgot password?
                   </.link>
@@ -105,7 +91,7 @@ defmodule DialecticWeb.UserLoginLive do
               <:actions>
                 <.button
                   phx-disable-with="Logging in..."
-                  class="w-full inline-flex items-center justify-center rounded-xl bg-slate-950 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+                  class="daisy-btn daisy-btn-primary w-full min-h-11"
                 >
                   Log in
                 </.button>
@@ -114,10 +100,10 @@ defmodule DialecticWeb.UserLoginLive do
 
             <div class="relative my-6">
               <div class="absolute inset-0 flex items-center" aria-hidden="true">
-                <div class="w-full border-t border-zinc-200"></div>
+                <div class="w-full border-t border-line"></div>
               </div>
               <div class="relative flex justify-center text-sm font-medium leading-6">
-                <span class="bg-white px-4 text-zinc-500">Or continue with</span>
+                <span class="bg-base-100 px-4 text-muted-content">Or continue with</span>
               </div>
             </div>
 
@@ -127,7 +113,7 @@ defmodule DialecticWeb.UserLoginLive do
                 href={~p"/auth/google"}
                 data-analytics-event="login_google_clicked"
                 data-analytics-location="login_page"
-                class="flex w-full items-center justify-center gap-3 rounded-xl bg-white px-4 py-3 text-sm font-semibold text-zinc-900 shadow-sm ring-1 ring-inset ring-zinc-300 hover:bg-zinc-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-600"
+                class="flex w-full items-center justify-center gap-3 rounded-xl bg-base-100 px-4 py-3 text-sm font-semibold text-base-content shadow-sm ring-1 ring-inset ring-line hover:bg-base-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                   <path

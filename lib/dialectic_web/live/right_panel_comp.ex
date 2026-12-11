@@ -209,7 +209,7 @@ defmodule DialecticWeb.RightPanelComp do
   def render(assigns) do
     ~H"""
     <div class="space-y-1.5">
-      <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-slate-600">
+      <p class="px-3 pb-2 pt-1 text-xs font-semibold uppercase tracking-wide text-muted-content">
         Your reading
       </p>
       <button
@@ -224,24 +224,24 @@ defmodule DialecticWeb.RightPanelComp do
         data-panel-toggle="highlights-drawer"
         aria-controls="highlights-drawer"
         aria-expanded="false"
-        class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100"
+        class="daisy-btn daisy-btn-ghost h-auto flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-base-content hover:bg-base-300"
       >
-        <.icon name="hero-bookmark" class="h-4 w-4 text-slate-600" /> Saved highlights
-        <span class="ml-auto text-xs text-slate-600">{@highlights_count}</span>
+        <.icon name="hero-bookmark" class="h-4 w-4 text-muted-content" /> Saved highlights
+        <span class="ml-auto text-xs text-muted-content">{@highlights_count}</span>
       </button>
       <section
         id="reading-style-options"
         aria-labelledby="reading-style-heading"
-        class="rounded-lg border border-stone-300 bg-white"
+        class="rounded-lg border border-line bg-base-100"
       >
         <h3
           id="reading-style-heading"
           tabindex="-1"
-          class="px-3 py-2.5 text-xs font-semibold text-gray-800"
+          class="px-3 py-2.5 text-xs font-semibold text-base-content"
         >
           Reading options
         </h3>
-        <div class="grid grid-cols-2 gap-1.5 border-t border-stone-300 p-2">
+        <div class="grid grid-cols-2 gap-1.5 border-t border-line p-2">
           <button
             :for={
               {label, description, style} <- [
@@ -256,7 +256,7 @@ defmodule DialecticWeb.RightPanelComp do
             phx-click="save_reader_appearance"
             phx-value-style={style}
             aria-pressed={to_string(@reader_style == style)}
-            class="min-h-11 rounded-lg border border-stone-300 px-3 py-2 text-xs font-medium text-gray-700 hover:bg-stone-100 aria-pressed:border-teal-700 aria-pressed:bg-teal-800 aria-pressed:text-white"
+            class="daisy-btn daisy-btn-outline h-auto min-h-11 rounded-lg border border-line px-3 py-2 text-xs font-medium text-base-content hover:bg-base-300 aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-content"
           >
             <span class="block">{label}</span>
             <span class="mt-0.5 block text-[11px] font-normal">{description}</span>
@@ -264,7 +264,7 @@ defmodule DialecticWeb.RightPanelComp do
         </div>
       </section>
 
-      <p class="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-slate-600">
+      <p class="px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-muted-content">
         This grid
       </p>
       <button
@@ -273,18 +273,18 @@ defmodule DialecticWeb.RightPanelComp do
         type="button"
         phx-click={if(@following_graph?, do: "unfollow_graph", else: "follow_graph")}
         aria-pressed={to_string(@following_graph?)}
-        class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100"
+        class="daisy-btn daisy-btn-ghost h-auto flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-base-content hover:bg-base-300"
       >
-        <.icon name="hero-bell" class="h-4 w-4 text-slate-600" />
+        <.icon name="hero-bell" class="h-4 w-4 text-muted-content" />
         {if(@following_graph?, do: "Following this grid", else: "Follow this grid")}
       </button>
       <.link
         :if={!@current_user}
         id="reader-tools-follow-login"
         navigate={~p"/users/log_in"}
-        class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 hover:bg-stone-100"
+        class="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-base-content hover:bg-base-300"
       >
-        <.icon name="hero-bell" class="h-4 w-4 text-slate-600" /> Sign in to follow this grid
+        <.icon name="hero-bell" class="h-4 w-4 text-muted-content" /> Sign in to follow this grid
       </.link>
       <button
         :if={@mode == :graph}
@@ -303,62 +303,62 @@ defmodule DialecticWeb.RightPanelComp do
         }
         disabled={is_nil(@graph_id)}
         data-panel-toggle="presentation-drawer"
-        class="hidden w-full items-center gap-2.5 rounded-lg border border-stone-300 bg-white px-3 py-2.5 text-left shadow-sm transition hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-45 md:flex"
+        class="daisy-btn daisy-btn-outline h-auto whitespace-normal hidden w-full items-center gap-2.5 rounded-lg border border-line bg-base-100 px-3 py-2.5 text-left shadow-sm transition hover:bg-base-300 disabled:cursor-not-allowed disabled:opacity-45 md:flex"
         aria-label="Start presentation setup"
       >
-        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-violet-50 text-violet-600">
+        <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent/12 text-accent">
           <.icon name="hero-presentation-chart-bar" class="h-4 w-4" />
         </span>
         <span class="flex-1">
-          <span class="block text-xs font-semibold text-gray-800">Presentation</span>
-          <span class="block text-[11px] leading-tight text-gray-500">Build and present a slide deck</span>
+          <span class="block text-xs font-semibold text-base-content">Presentation</span>
+          <span class="block text-[11px] leading-tight text-muted-content">Build and present a slide deck</span>
         </span>
-        <.icon name="hero-chevron-right" class="h-4 w-4 text-slate-600" />
+        <.icon name="hero-chevron-right" class="h-4 w-4 text-muted-content" />
       </button>
 
       <%!-- Export Section --%>
       <details
         id="details-export"
-        class="group rounded-lg border border-stone-300 bg-white shadow-sm hover:shadow transition-shadow"
+        class="daisy-collapse group rounded-lg border border-line bg-base-100 shadow-sm hover:shadow transition-shadow"
         open={MapSet.member?(@open_sections, "export")}
       >
         <summary
-          class="list-none cursor-pointer select-none px-3 py-2.5 rounded-lg hover:bg-stone-100/50 transition-colors"
+          class="daisy-collapse-title list-none cursor-pointer select-none px-3 py-2.5 rounded-lg hover:bg-base-300/50 transition-colors"
           phx-click="toggle_section"
           phx-value-section="export"
           phx-target={@myself}
         >
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <div class="flex items-center justify-center w-7 h-7 rounded-md bg-sky-50 text-sky-600">
+              <div class="flex items-center justify-center w-7 h-7 rounded-md bg-info/12 text-info">
                 <.icon name="hero-arrow-down-tray" class="w-4 h-4" />
               </div>
               <div>
-                <div class="text-xs font-semibold text-gray-800">Download</div>
-                <p class="text-[11px] text-gray-500 leading-tight">
+                <div class="text-xs font-semibold text-base-content">Download</div>
+                <p class="text-[11px] text-muted-content leading-tight">
                   Download your grid
                 </p>
               </div>
             </div>
             <.icon
               name="hero-chevron-down"
-              class="w-4 h-4 text-slate-600 transition-transform duration-200 group-open:rotate-180"
+              class="w-4 h-4 text-muted-content transition-transform duration-200 group-open:rotate-180"
             />
           </div>
         </summary>
-        <div class="border-t border-stone-300 px-3 py-2.5">
+        <div class="daisy-collapse-content border-t border-line px-3 py-2.5">
           <div class="grid grid-cols-1 gap-2">
             <button
               :if={@mode == :graph}
               type="button"
-              class="download-png flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 bg-gray-50 hover:bg-gray-100 hover:border-gray-300 transition-colors"
+              class="daisy-btn daisy-btn-outline h-auto download-png flex items-center gap-2 px-3 py-2 rounded-lg border border-line bg-base-200 hover:bg-base-300 hover:border-line transition-colors"
               aria-label="Download PNG"
               title="Download PNG (Alt-click to capture full graph)"
             >
-              <.icon name="hero-photo" class="w-4 h-4 text-emerald-600" />
+              <.icon name="hero-photo" class="w-4 h-4 text-success" />
               <div class="flex-1 text-left">
-                <div class="text-xs font-medium text-gray-800">Download PNG</div>
-                <div class="text-[11px] text-gray-500">Image snapshot of graph</div>
+                <div class="text-xs font-medium text-base-content">Download PNG</div>
+                <div class="text-[11px] text-muted-content">Image snapshot of graph</div>
               </div>
             </button>
             <.link
@@ -377,13 +377,13 @@ defmodule DialecticWeb.RightPanelComp do
                   do: "#{@graph_struct.slug}.md",
                   else: "#{@graph_id}.md"
               }
-              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 bg-gray-50 hover:bg-gray-100 hover:border-gray-300 transition-colors"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-line bg-base-200 hover:bg-base-300 hover:border-line transition-colors"
               title="Download Markdown"
             >
-              <.icon name="hero-document-text" class="w-4 h-4 text-purple-600" />
+              <.icon name="hero-document-text" class="w-4 h-4 text-accent" />
               <div class="flex-1 text-left">
-                <div class="text-xs font-medium text-gray-800">Download Markdown</div>
-                <div class="text-[11px] text-gray-500">Plain text with formatting</div>
+                <div class="text-xs font-medium text-base-content">Download Markdown</div>
+                <div class="text-[11px] text-muted-content">Plain text with formatting</div>
               </div>
             </.link>
 
@@ -403,13 +403,13 @@ defmodule DialecticWeb.RightPanelComp do
                   do: "#{@graph_struct.slug}.json",
                   else: "#{@graph_id}.json"
               }
-              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-stone-300 bg-gray-50 hover:bg-gray-100 hover:border-gray-300 transition-colors"
+              class="flex items-center gap-2 px-3 py-2 rounded-lg border border-line bg-base-200 hover:bg-base-300 hover:border-line transition-colors"
               title="Download JSON (for image generation)"
             >
-              <.icon name="hero-code-bracket" class="w-4 h-4 text-blue-600" />
+              <.icon name="hero-code-bracket" class="w-4 h-4 text-info" />
               <div class="flex-1 text-left">
-                <div class="text-xs font-medium text-gray-800">Download JSON</div>
-                <div class="text-[11px] text-gray-500">Minimal data for visualization</div>
+                <div class="text-xs font-medium text-base-content">Download JSON</div>
+                <div class="text-[11px] text-muted-content">Minimal data for visualization</div>
               </div>
             </.link>
           </div>
@@ -419,34 +419,34 @@ defmodule DialecticWeb.RightPanelComp do
       <%!-- Utilities Section --%>
       <details
         id="details-utilities"
-        class="group rounded-lg border border-stone-300 bg-white shadow-sm hover:shadow transition-shadow"
+        class="daisy-collapse group rounded-lg border border-line bg-base-100 shadow-sm hover:shadow transition-shadow"
         open={MapSet.member?(@open_sections, "utilities")}
       >
         <summary
-          class="list-none cursor-pointer select-none px-3 py-2.5 rounded-lg hover:bg-stone-100/50 transition-colors"
+          class="daisy-collapse-title list-none cursor-pointer select-none px-3 py-2.5 rounded-lg hover:bg-base-300/50 transition-colors"
           phx-click="toggle_section"
           phx-value-section="utilities"
           phx-target={@myself}
         >
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
-              <div class="flex items-center justify-center w-7 h-7 rounded-md bg-orange-50 text-orange-600">
+              <div class="flex items-center justify-center w-7 h-7 rounded-md bg-secondary/12 text-secondary">
                 <.icon name="hero-language" class="w-4 h-4" />
               </div>
               <div>
-                <div class="text-xs font-semibold text-gray-800">Translate this idea</div>
-                <p class="text-[11px] text-gray-500 leading-tight">
+                <div class="text-xs font-semibold text-base-content">Translate this idea</div>
+                <p class="text-[11px] text-muted-content leading-tight">
                   Read the selected idea in another language
                 </p>
               </div>
             </div>
             <.icon
               name="hero-chevron-down"
-              class="w-4 h-4 text-slate-600 transition-transform duration-200 group-open:rotate-180"
+              class="w-4 h-4 text-muted-content transition-transform duration-200 group-open:rotate-180"
             />
           </div>
         </summary>
-        <div class="border-t border-stone-300 px-3 py-2.5">
+        <div class="daisy-collapse-content border-t border-line px-3 py-2.5">
           <% encoded_text = encoded_node_text(@node) %>
           <div class="flex flex-wrap gap-1.5">
             <%= for {label, code} <- translate_targets() do %>
@@ -454,13 +454,13 @@ defmodule DialecticWeb.RightPanelComp do
                 href={google_translate_url(encoded_text, code)}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white text-xs font-medium text-gray-700 hover:bg-stone-100 hover:border-gray-300 hover:text-gray-900 transition-colors shadow-sm"
+                class="inline-flex items-center px-2.5 py-1.5 rounded-lg border border-line bg-base-100 text-xs font-medium text-base-content hover:bg-base-300 hover:border-line hover:text-base-content transition-colors shadow-sm"
               >
                 {label}
               </a>
             <% end %>
           </div>
-          <p class="mt-2 text-[11px] text-slate-600">
+          <p class="mt-2 text-[11px] text-muted-content">
             Opens Google Translate with the selected idea’s content.
           </p>
         </div>
@@ -470,10 +470,10 @@ defmodule DialecticWeb.RightPanelComp do
         id="graph-help-button"
         type="button"
         phx-click="open_help_modal"
-        class="flex min-h-11 w-full items-center gap-2.5 rounded-lg border border-stone-300 px-3 py-2.5 text-xs font-semibold text-gray-800 hover:bg-stone-100"
+        class="daisy-btn daisy-btn-outline h-auto flex min-h-11 w-full items-center gap-2.5 rounded-lg border border-line px-3 py-2.5 text-xs font-semibold text-base-content hover:bg-base-300"
         aria-label="Open how-to guide for this page"
       >
-        <.icon name="hero-question-mark-circle" class="h-4 w-4 text-gray-500" /> How to use
+        <.icon name="hero-question-mark-circle" class="h-4 w-4 text-muted-content" /> How to use
       </button>
     </div>
     """

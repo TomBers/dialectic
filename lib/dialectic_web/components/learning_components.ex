@@ -8,7 +8,11 @@ defmodule DialecticWeb.LearningComponents do
     <div id="learning-sidebar-shell" class="contents">
       <div id="learning-sidebar-controller" phx-hook="LearningSidebar" phx-update="ignore"></div>
       <div id="learning-sidebar-backdrop" aria-hidden="true"></div>
-      <aside id="learning-sidebar" aria-label="Topics and collections" class="space-y-6">
+      <aside
+        id="learning-sidebar"
+        aria-label="Topics and collections"
+        class="min-w-0 space-y-3 lg:sticky lg:top-14 lg:max-h-[calc(100dvh-4.25rem)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-box lg:border lg:border-line lg:bg-base-100 lg:p-2"
+      >
         <div class="flex items-center justify-between gap-3 lg:hidden">
           <h2 id="learning-browse-title" class="font-serif text-xl font-semibold">
             Browse My Learning
@@ -17,7 +21,7 @@ defmodule DialecticWeb.LearningComponents do
             id="learning-browse-close"
             type="button"
             aria-label="Close topics and collections"
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-slate-600 hover:bg-white"
+            class="daisy-btn daisy-btn-ghost inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-content hover:bg-base-100"
           >
             <.icon name="hero-x-mark" class="h-5 w-5" />
           </button>
@@ -39,12 +43,15 @@ defmodule DialecticWeb.LearningComponents do
       <h2
         id="learning-collections-heading"
         data-learning-folder-drop="root"
-        class="mb-1 mt-6 rounded px-3 text-sm font-semibold text-slate-700 data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500"
+        class="mb-1 mt-3 rounded-field border-t border-line px-2 pt-3 text-sm font-semibold data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-primary"
       >
         Collections
       </h2>
       <div id="learning-collections" phx-update="stream" class="space-y-1">
-        <p id="learning-collections-empty" class="hidden px-3 py-2 text-sm text-slate-600 only:block">
+        <p
+          id="learning-collections-empty"
+          class="hidden px-2 py-1.5 text-xs leading-relaxed text-muted-content only:block"
+        >
           Create a collection to group your grids.
         </p>
         <div
@@ -61,7 +68,7 @@ defmodule DialecticWeb.LearningComponents do
             phx-value-id={folder.id}
             aria-expanded={to_string(folder.expanded?)}
             aria-label={"#{if(folder.expanded?, do: "Collapse", else: "Expand")} #{folder.name}"}
-            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-slate-500 hover:bg-white lg:h-auto lg:w-auto lg:p-1"
+            class="daisy-btn daisy-btn-ghost inline-flex h-11 w-11 shrink-0 items-center justify-center rounded text-muted-content hover:bg-base-100 lg:h-auto lg:w-auto lg:p-1"
           >
             <.icon
               name={if(folder.expanded?, do: "hero-chevron-down", else: "hero-chevron-right")}
@@ -78,14 +85,14 @@ defmodule DialecticWeb.LearningComponents do
             aria-current={if(@selected && @selected.id == folder.id, do: "page")}
             title={folder.path}
             class={[
-              "flex min-w-0 flex-1 items-center gap-2 rounded-md px-3 py-3 text-sm data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-teal-500",
+              "flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-field px-2 py-1.5 text-sm data-[drag-over=true]:ring-2 data-[drag-over=true]:ring-primary lg:min-h-9",
               if(@selected && @selected.id == folder.id,
-                do: "bg-teal-800 font-semibold text-white",
-                else: "hover:bg-white"
+                do: "bg-primary/12 font-semibold text-primary",
+                else: "text-muted-content hover:bg-base-200 hover:text-base-content"
               )
             ]}
           >
-            <.icon name="hero-folder" class="h-5 w-5 shrink-0" />
+            <.icon name="hero-folder" class="size-4 shrink-0" />
             <span class="min-w-0 flex-1 break-words">{folder.name}</span>
             <span
               aria-label={"#{folder.grid_count} #{if(folder.grid_count == 1, do: "grid", else: "grids")}"}
