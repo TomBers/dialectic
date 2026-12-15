@@ -43,7 +43,9 @@ defmodule DialecticWeb.LearningLive do
        edit_form: nil,
        saved_kind: "all",
        collection_options: [],
-       organise_title: nil,
+       organise_titles: nil,
+       filing_form: nil,
+       highlight_form: nil,
        organise_form: to_form(Ecto.Changeset.change(%CollectionGrid{}), as: :membership),
        graph_to_delete: nil,
        more?: false,
@@ -69,13 +71,23 @@ defmodule DialecticWeb.LearningLive do
        |> push_patch(to: ~p"/my/learning")}
     else
       search = String.slice(params["q"] || "", 0, 200)
+      sort = if params["sort"] in ["title", "opened"], do: params["sort"], else: "default"
+
+      saved_kind =
+        case params["saved"] do
+          "unfiled" when is_nil(collection) -> "unfiled"
+          kind when kind in ["bookmarks", "highlights"] -> kind
+          _ -> "all"
+        end
+
+      browse_params = Map.take(params, ~w(collection saved q include_subfolders add sort))
 
       {:noreply,
        socket
        |> assign(
          collection: collection,
-         learning_return_path:
-           ~p"/my/learning?#{Map.take(params, ~w(collection saved q include_subfolders add))}",
+         browse_params: browse_params,
+         learning_return_path: ~p"/my/learning?#{browse_params}",
          new_grid_requested?: params["new"] == "true",
          include_subfolders?:
            params["include_subfolders"] == "true" and not is_nil(collection) and
@@ -85,8 +97,11 @@ defmodule DialecticWeb.LearningLive do
          creating_folder?: false,
          folder_form: to_form(Learning.change_collection(), as: :folder),
          moving_folder?: false,
-         saved_kind:
-           if(params["saved"] in ["bookmarks", "highlights"], do: params["saved"], else: "all"),
+         sort: sort,
+         sort_form: to_form(%{"sort" => sort}),
+         saved_kind: saved_kind,
+         organise_titles: nil,
+         highlight_form: nil,
          adding?: not is_nil(collection) and params["add"] == "true",
          editing?: false,
          edit_form: if(collection, do: to_form(Learning.change_collection(collection))),
@@ -137,18 +152,8 @@ defmodule DialecticWeb.LearningLive do
   end
 
   def handle_event("toggle_subfolders", %{"scope" => %{"include_subfolders" => value}}, socket) do
-    params = %{
-      saved: socket.assigns.saved_kind,
-      q: socket.assigns.search,
-      include_subfolders: value == "true"
-    }
-
-    params =
-      if socket.assigns.collection,
-        do: Map.put(params, :collection, collection_id(socket)),
-        else: params
-
-    {:noreply, push_patch(socket, to: ~p"/my/learning?#{params}")}
+    {:noreply,
+     push_patch(socket, to: browse_path(socket.assigns, %{"include_subfolders" => value}))}
   end
 
   def handle_event("move_folder", _params, %{assigns: %{collection: %{origin: :manual}}} = socket) do
@@ -243,42 +248,107 @@ defmodule DialecticWeb.LearningLive do
   end
 
   def handle_event("search", %{"q" => query}, socket) do
-    params = %{q: String.slice(query, 0, 200)}
+    {:noreply,
+     push_patch(socket,
+       to: browse_path(socket.assigns, %{"q" => String.slice(query, 0, 200)}),
+       replace: true
+     )}
+  end
 
-    params =
-      if socket.assigns.collection,
-        do: Map.put(params, :collection, collection_id(socket)),
-        else: params
-
-    params = if socket.assigns.adding?, do: Map.put(params, :add, "true"), else: params
-
-    params =
-      if socket.assigns.include_subfolders?,
-        do: Map.put(params, :include_subfolders, true),
-        else: params
-
-    params =
-      if socket.assigns.saved_kind != "all",
-        do: Map.put(params, :saved, socket.assigns.saved_kind),
-        else: params
-
-    {:noreply, push_patch(socket, to: ~p"/my/learning?#{params}")}
+  def handle_event("sort", %{"sort" => sort}, socket)
+      when sort in ["default", "title", "opened"] do
+    {:noreply, push_patch(socket, to: browse_path(socket.assigns, %{"sort" => sort}))}
   end
 
   def handle_event("drop_grid", %{"title" => title, "collection_id" => id}, socket) do
-    add_to_collection(socket, id, title)
+    add_to_collection(socket, id, [title])
   end
 
+  def handle_event("select_grids", %{"selection" => params}, socket) do
+    {:noreply,
+     assign(socket,
+       selected_count: length(selected_titles(params)),
+       selection_form: to_form(params, as: :selection)
+     )}
+  end
+
+  def handle_event("organise_selected", %{"selection" => params}, socket) do
+    case selected_titles(params) do
+      [] -> {:noreply, socket}
+      titles -> {:noreply, prepare_filing(socket, titles)}
+    end
+  end
+
+  def handle_event("organise_selected", _, socket), do: {:noreply, socket}
+
   def handle_event("organise_grid", %{"title" => title}, socket) do
-    {:noreply, assign(socket, :organise_title, title)}
+    {:noreply, prepare_filing(socket, [title])}
   end
 
   def handle_event("cancel_organise", _params, socket) do
-    {:noreply, assign(socket, :organise_title, nil)}
+    {:noreply, assign(socket, :organise_titles, nil)}
   end
 
   def handle_event("file_grid", %{"membership" => %{"collection_id" => id}}, socket) do
-    add_to_collection(socket, id, socket.assigns.organise_title)
+    add_to_collection(socket, id, socket.assigns.organise_titles)
+  end
+
+  def handle_event(
+        "create_and_file",
+        %{"filing" => attrs},
+        %{assigns: %{organise_titles: [_ | _] = titles}} = socket
+      ) do
+    case Learning.create_and_file(socket.assigns.current_user, Map.take(attrs, ["name"]), titles) do
+      {:ok, collection} ->
+        {:noreply, filed(socket, collection)}
+
+      {:error, %Ecto.Changeset{} = changeset} ->
+        {:noreply, assign(socket, :filing_form, to_form(changeset, as: :filing))}
+
+      {:error, _} ->
+        {:noreply, put_flash(socket, :error, "This grid is no longer available.")}
+    end
+  end
+
+  def handle_event("create_and_file", _, socket), do: {:noreply, socket}
+
+  def handle_event("edit_highlight", %{"id" => id}, socket) do
+    case Learning.get_highlight(socket.assigns.current_user, id) do
+      nil ->
+        {:noreply, put_flash(socket, :error, "Highlight not found.")}
+
+      highlight ->
+        {:noreply,
+         assign(
+           socket,
+           :highlight_form,
+           to_form(Dialectic.Highlights.change_highlight(highlight))
+         )}
+    end
+  end
+
+  def handle_event("cancel_highlight", _, socket),
+    do: {:noreply, assign(socket, :highlight_form, nil)}
+
+  def handle_event("save_highlight", %{"highlight" => %{"note" => note}}, socket) do
+    form = socket.assigns.highlight_form
+
+    with %{} = highlight <-
+           form && Learning.get_highlight(socket.assigns.current_user, form.data.id),
+         {:ok, _} <- Dialectic.Highlights.update_highlight(highlight, %{note: note}) do
+      {:noreply,
+       socket
+       |> assign(:highlight_form, nil)
+       |> load_grids(true)
+       |> put_flash(:info, "Highlight updated.")}
+    else
+      {:error, changeset} ->
+        {:noreply, assign(socket, :highlight_form, to_form(changeset))}
+
+      _ ->
+        {:noreply,
+         socket |> assign(:highlight_form, nil) |> put_flash(:error, "Highlight not found.")}
+    end
   end
 
   def handle_event("remove_bookmark", %{"id" => id}, socket) do
@@ -414,6 +484,9 @@ defmodule DialecticWeb.LearningLive do
 
     options =
       [{"Collections", collections}, {"Topics", topics}]
+      |> Enum.reject(fn {label, _} ->
+        label == "Topics" and socket.assigns.saved_kind == "unfiled"
+      end)
       |> Enum.reject(fn {_label, items} -> items == [] end)
       |> Enum.map(fn {label, items} -> {label, Enum.map(items, &{&1.path, &1.id})} end)
 
@@ -472,17 +545,34 @@ defmodule DialecticWeb.LearningLive do
     |> stream(:collections, visible, reset: true)
   end
 
-  defp add_to_collection(socket, id, title) do
-    case Learning.add_grid(socket.assigns.current_user, id, title || "") do
+  defp prepare_filing(socket, titles) do
+    assign(socket,
+      organise_titles: titles,
+      filing_form: to_form(Learning.change_collection(), as: :filing)
+    )
+  end
+
+  defp selected_titles(params) do
+    for {"learning-grid-" <> encoded, "true"} <- params,
+        {:ok, title} <- [Base.url_decode64(encoded, padding: false)],
+        String.valid?(title),
+        do: title
+  end
+
+  defp filed(socket, collection) do
+    socket
+    |> assign(:organise_titles, nil)
+    |> refresh_collections()
+    |> load_grids(true)
+    |> put_flash(:info, "Filed in #{collection.name}.")
+  end
+
+  defp add_to_collection(socket, id, titles) do
+    case Learning.file_grids(socket.assigns.current_user, id, titles) do
       {:ok, _} ->
         collection = Learning.get_collection(socket.assigns.current_user, id)
 
-        {:noreply,
-         socket
-         |> assign(:organise_title, nil)
-         |> refresh_collections()
-         |> load_grids(true)
-         |> put_flash(:info, "Grid filed in #{collection.name}.")}
+        {:noreply, filed(socket, collection)}
 
       {:error, _} ->
         {:noreply,
@@ -586,16 +676,36 @@ defmodule DialecticWeb.LearningLive do
   defp load_grids(socket, reset?) do
     offset = if reset?, do: 0, else: socket.assigns.offset
 
-    results =
-      Learning.list_grids(socket.assigns.current_user,
-        collection_id: if(socket.assigns.adding?, do: nil, else: collection_id(socket)),
-        exclude_collection_id: if(socket.assigns.adding?, do: collection_id(socket)),
-        search: socket.assigns.search,
-        saved_kind: socket.assigns.saved_kind,
-        include_subfolders: socket.assigns.include_subfolders? and not socket.assigns.adding?,
-        limit: @page_size + 1,
-        offset: offset
-      )
+    opts = [
+      sort: socket.assigns.sort,
+      collection_id: if(socket.assigns.adding?, do: nil, else: collection_id(socket)),
+      exclude_collection_id: if(socket.assigns.adding?, do: collection_id(socket)),
+      search: socket.assigns.search,
+      saved_kind: socket.assigns.saved_kind,
+      include_subfolders: socket.assigns.include_subfolders? and not socket.assigns.adding?,
+      limit: @page_size + 1,
+      offset: offset
+    ]
+
+    user = socket.assigns.current_user
+    results = Learning.list_grids(user, opts)
+
+    socket =
+      if reset? do
+        home? =
+          is_nil(socket.assigns.collection) and socket.assigns.saved_kind == "all" and
+            socket.assigns.search == "" and not socket.assigns.new_grid_requested? and
+            socket.assigns.sort == "default"
+
+        assign(socket,
+          selection_form: to_form(%{}, as: :selection),
+          selected_count: 0,
+          counts: Learning.counts(user, opts),
+          recent: if(home? and results != [], do: Learning.recent(user))
+        )
+      else
+        socket
+      end
 
     socket
     |> assign(
@@ -647,6 +757,7 @@ defmodule DialecticWeb.LearningLive do
       >
         {@title}
       </h2>
+      <p class="px-2 pb-1 text-xs leading-relaxed text-muted-content">Grouped from grid tags</p>
       <div id={@id} phx-update="stream" class="space-y-1">
         <p
           id={@id <> "-empty"}
@@ -669,7 +780,7 @@ defmodule DialecticWeb.LearningLive do
           ]}
         >
           <.icon name={@icon} class="size-4 shrink-0" />
-          <span class="min-w-0 flex-1 break-words">{collection.name}</span>
+          <span class="min-w-0 flex-1 wrap-anywhere">{collection.name}</span>
           <span
             aria-label={"#{collection.grid_count} #{if(collection.grid_count == 1, do: "grid", else: "grids")}"}
             class="text-xs tabular-nums"
@@ -758,21 +869,70 @@ defmodule DialecticWeb.LearningLive do
     """
   end
 
-  defp filter_path(collection, kind, include_subfolders? \\ false, search \\ "") do
+  defp filter_path(collection, kind) do
+    kind = if collection && kind == "unfiled", do: "all", else: kind
     params = if collection, do: %{collection: collection.id, saved: kind}, else: %{saved: kind}
 
-    params =
-      if collection && include_subfolders?,
-        do: Map.put(params, :include_subfolders, true),
-        else: params
-
-    params = if search != "", do: Map.put(params, :q, search), else: params
     ~p"/my/learning?#{params}"
   end
+
+  defp browse_path(assigns, changes) do
+    params =
+      assigns.browse_params
+      |> Map.merge(changes)
+      |> Map.reject(fn {key, value} ->
+        value == "" || {key, value} in [{"sort", "default"}, {"include_subfolders", "false"}]
+      end)
+
+    ~p"/my/learning?#{params}"
+  end
+
+  defp result_label(kind, count) when kind in ["bookmarks", "highlights"] do
+    label = if count == 1, do: String.trim_trailing(kind, "s"), else: kind
+    "#{count} #{label} in grids matching"
+  end
+
+  defp result_label(_, 1), do: "1 grid matching"
+  defp result_label(_, count), do: "#{count} grids matching"
 
   defp new_grid_path(collection) do
     params = if collection, do: %{collection: collection.id, new: true}, else: %{new: true}
     ~p"/my/learning?#{params}"
+  end
+
+  attr :item, :map, required: true
+  attr :id, :string, required: true
+  attr :label, :string, required: true
+  attr :icon, :string, required: true
+  attr :return_path, :string, required: true
+
+  defp recent_item(assigns) do
+    ~H"""
+    <.link
+      id={@id}
+      href={
+        learning_grid_path(
+          @item,
+          @return_path,
+          @item.node_id,
+          if(@item.highlight, do: [highlight: @item.highlight], else: [])
+        )
+      }
+      class="learning-recent-item group"
+    >
+      <span class="flex items-center gap-2 text-sm font-semibold text-primary">
+        <.icon name={@icon} class="size-4" /> {@label}
+        <.icon name="hero-arrow-up-right" class="ms-auto size-4" />
+      </span>
+      <span class="mt-2 line-clamp-2 font-serif text-xl leading-snug font-medium wrap-anywhere group-hover:underline underline-offset-4">
+        {if @item.highlight, do: "“#{@item.text}”", else: @item.text}
+      </span>
+      <span
+        :if={@item.title != @item.text}
+        class="mt-2 line-clamp-1 text-sm text-muted-content wrap-anywhere"
+      >{@item.title}</span>
+    </.link>
+    """
   end
 
   @impl true
@@ -820,18 +980,24 @@ defmodule DialecticWeb.LearningLive do
         </.form>
       </.modal>
       <.modal
-        :if={@organise_title}
+        :if={@organise_titles}
         id="learning-organise-modal"
         show
         on_cancel={JS.push("cancel_organise")}
       >
         <h2 id="learning-organise-modal-title" class="text-xl font-semibold">
-          Organise grid
+          {if length(@organise_titles) == 1,
+            do: "Organise grid",
+            else: "Organise #{length(@organise_titles)} grids"}
         </h2>
-        <p id="learning-organise-modal-description" class="mt-2 text-sm text-muted-content">
-          {@organise_title}
+        <p
+          id="learning-organise-modal-description"
+          class="mt-2 max-h-36 overflow-auto wrap-anywhere text-sm text-muted-content"
+        >
+          {Enum.join(@organise_titles, " · ")}
         </p>
         <.form
+          :if={@collection_options != []}
           for={@organise_form}
           id="learning-organise-form"
           phx-submit="file_grid"
@@ -843,31 +1009,111 @@ defmodule DialecticWeb.LearningLive do
             type="select"
             label="Destination"
             options={@collection_options}
-            prompt="Choose a topic, collection or folder"
+            prompt={
+              if @saved_kind == "unfiled",
+                do: "Choose a collection or folder",
+                else: "Choose a topic, collection or folder"
+            }
             required
           />
-          <p :if={@collection_options == []} class="text-sm text-muted-content">
-            Create your first collection in the sidebar, then add this grid.
-          </p>
           <p
-            :if={@collection_options != []}
             id="learning-filing-hint"
             class="text-sm text-muted-content"
           >
-            Within a collection, this moves the grid to its new folder. Other collections and topics keep it. Its sharing settings stay the same.
+            {if @saved_kind == "unfiled",
+              do: "Filing keeps your topics and sharing settings unchanged.",
+              else:
+                "Within a collection, filing moves the grid to the chosen folder. Other collections, topics and sharing settings stay the same."}
           </p>
           <div class="flex items-center gap-4">
             <button
               id="learning-file-grid"
               type="submit"
-              disabled={@collection_options == []}
               class="daisy-btn daisy-btn-primary h-auto rounded-md px-4 py-2 text-sm font-semibold disabled:opacity-50"
-            >File grid</button>
+            >{if length(@organise_titles) == 1, do: "File grid", else: "File grids"}</button>
             <button
               id="learning-cancel-organise"
               type="button"
               phx-click="cancel_organise"
               class="daisy-btn daisy-btn-ghost h-auto text-sm font-semibold text-muted-content"
+            >Cancel</button>
+          </div>
+        </.form>
+        <details
+          id="learning-file-new"
+          open={@collection_options == [] || @filing_form.errors != []}
+          class="mt-4 border-t border-line pt-3"
+        >
+          <summary class="cursor-pointer py-2 text-sm font-semibold text-primary">
+            Create a new collection
+          </summary>
+          <.form
+            for={@filing_form}
+            id="learning-file-new-form"
+            phx-submit="create_and_file"
+            class="mt-2 space-y-4"
+          >
+            <.input
+              field={@filing_form[:name]}
+              id="learning-file-new-name"
+              label="Collection name"
+              required
+              maxlength="80"
+              placeholder="e.g. Ideas for my essay"
+            />
+            <button
+              id="learning-file-new-submit"
+              type="submit"
+              class="daisy-btn daisy-btn-primary"
+              phx-disable-with="Filing…"
+            >Create and file</button>
+          </.form>
+        </details>
+        <button
+          :if={@collection_options == []}
+          id="learning-cancel-organise"
+          type="button"
+          phx-click="cancel_organise"
+          class="daisy-btn daisy-btn-ghost mt-2"
+        >Cancel</button>
+      </.modal>
+      <.modal
+        :if={@highlight_form}
+        id="learning-note-modal"
+        show
+        on_cancel={JS.push("cancel_highlight")}
+      >
+        <h2 id="learning-note-modal-title" class="font-serif text-2xl font-semibold">Your note</h2>
+        <blockquote
+          id="learning-note-modal-description"
+          class="my-4 max-h-40 overflow-auto border-s-2 border-warning ps-3 text-sm leading-relaxed wrap-anywhere"
+        >
+          {@highlight_form.data.selected_text_snapshot}
+        </blockquote>
+        <.form for={@highlight_form} id="learning-note-form" phx-submit="save_highlight">
+          <.input
+            id="learning-note-text"
+            field={@highlight_form[:note]}
+            type="textarea"
+            label="What made this worth saving?"
+            placeholder="Add a connection, a question or a reminder…"
+            rows="4"
+          />
+          <p class="mt-2 flex items-center gap-2 text-sm text-muted-content">
+            <.icon name="hero-lock-closed" class="size-4" /> Only you can see this note.
+          </p>
+          <div class="mt-5 flex gap-3">
+            <button
+              id="learning-note-save"
+              type="submit"
+              class="daisy-btn daisy-btn-primary"
+              phx-disable-with="Saving…"
+            >Save note</button>
+            <button
+              id="learning-note-cancel"
+              type="button"
+              phx-click="cancel_highlight"
+              class="daisy-btn daisy-btn-ghost"
             >Cancel</button>
           </div>
         </.form>
@@ -904,12 +1150,17 @@ defmodule DialecticWeb.LearningLive do
             id="learning-header"
             class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-4"
           >
-            <h1
-              id="learning-title"
-              class="font-serif text-3xl font-semibold tracking-tight sm:text-4xl"
-            >
-              My Learning
-            </h1>
+            <div>
+              <h1
+                id="learning-title"
+                class="font-serif text-3xl font-semibold tracking-tight sm:text-4xl"
+              >
+                My Learning
+              </h1>
+              <p class="mt-1 text-sm text-muted-content">
+                Your questions, saved passages and notes in one place.
+              </p>
+            </div>
             <div class="flex flex-wrap items-center gap-2">
               <button
                 id="learning-browse-toggle"
@@ -933,7 +1184,7 @@ defmodule DialecticWeb.LearningLive do
                   )
                 ]}
               >
-                <.icon name="hero-plus" class="size-4" /> Create a grid
+                <.icon name="hero-plus" class="size-4" /> New private grid
               </.link>
             </div>
           </header>
@@ -943,7 +1194,7 @@ defmodule DialecticWeb.LearningLive do
               <nav aria-label="Topics and collections">
                 <.link
                   id="learning-all-grids"
-                  patch={filter_path(nil, @saved_kind)}
+                  patch={~p"/my/learning"}
                   aria-current={if(is_nil(@collection), do: "page")}
                   class={[
                     "flex min-h-11 items-center gap-2 rounded-field px-2 py-1.5 text-sm font-semibold lg:min-h-9",
@@ -953,12 +1204,12 @@ defmodule DialecticWeb.LearningLive do
                     )
                   ]}
                 >
-                  <.icon name="hero-squares-2x2" class="size-4" /> All of My Learning
+                  <.icon name="hero-squares-2x2" class="size-4" /> My library
                 </.link>
                 <LearningComponents.folder_tree
                   items={@streams.collections}
                   selected={@collection}
-                  saved_kind={@saved_kind}
+                  saved_kind={if @saved_kind == "unfiled", do: "all", else: @saved_kind}
                 >
                   <details
                     id="learning-create-panel"
@@ -1107,65 +1358,132 @@ defmodule DialecticWeb.LearningLive do
                 </div>
               </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-col gap-3">
                 <nav
+                  :if={!@adding?}
                   id="learning-content-filters"
                   aria-label="Learning content"
-                  class="daisy-join rounded-field border border-line bg-base-100"
+                  class="learning-filters"
                 >
                   <.link
                     :for={
-                      {kind, label} <- [
-                        {"all", "Grids"},
-                        {"bookmarks", "Bookmarks"},
-                        {"highlights", "Highlights"}
+                      {kind, label, icon} <- [
+                        {"all", "Grids", "hero-squares-2x2"},
+                        {"bookmarks", "Bookmarks", "hero-bookmark"},
+                        {"highlights", "Highlights", "hero-pencil-square"},
+                        {"unfiled", "Unfiled", "hero-inbox"}
                       ]
                     }
+                    :if={kind != "unfiled" || is_nil(@collection)}
                     id={"learning-filter-#{kind}"}
-                    patch={filter_path(@collection, kind, @include_subfolders?, @search)}
+                    patch={browse_path(assigns, %{"saved" => kind})}
                     aria-current={if(@saved_kind == kind and !@show_new_grid?, do: "page")}
-                    class={[
-                      "daisy-join-item daisy-btn daisy-btn-sm min-h-10 focus-visible:z-10",
-                      if(@saved_kind == kind and !@show_new_grid?,
-                        do: "daisy-btn-soft daisy-btn-primary",
-                        else: "daisy-btn-ghost text-muted-content"
-                      )
-                    ]}
-                  >{label}</.link>
+                  >
+                    <.icon name={icon} class="size-4 shrink-0" />
+                    {label}
+                    <span id={"learning-count-#{kind}"} class="text-xs tabular-nums">{@counts[kind]}</span>
+                  </.link>
                 </nav>
-                <.form
-                  :if={!@show_new_grid?}
-                  for={@search_form}
-                  id="learning-search"
-                  role="search"
-                  aria-label="Search learning content"
-                  phx-change="search"
-                  phx-submit="search"
-                  class="relative w-full min-w-0 sm:w-64"
+                <div :if={!@show_new_grid?} class="flex flex-wrap items-center gap-2">
+                  <.form
+                    for={@search_form}
+                    id="learning-search"
+                    role="search"
+                    aria-label="Search learning content"
+                    phx-change="search"
+                    phx-submit="search"
+                    class="relative min-w-[min(100%,14rem)] flex-1"
+                  >
+                    <.icon
+                      name="hero-magnifying-glass"
+                      class="pointer-events-none absolute inset-s-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-content"
+                    />
+                    <.input
+                      field={@search_form[:q]}
+                      id="learning-search-input"
+                      type="search"
+                      aria-label={
+                        if(@collection, do: "Search #{@collection.name}", else: "Search My Learning")
+                      }
+                      placeholder={
+                        if(@collection,
+                          do: "Search this #{group_kind(@collection)}",
+                          else: "Search grids, passages and notes…"
+                        )
+                      }
+                      phx-debounce="300"
+                      maxlength="200"
+                      class="daisy-input min-h-10 w-full ps-9 text-base placeholder:text-muted-content sm:text-sm"
+                    />
+                  </.form>
+                  <.form for={@sort_form} id="learning-sort" phx-change="sort" phx-submit="sort">
+                    <.input
+                      field={@sort_form[:sort]}
+                      type="select"
+                      aria-label="Sort grids"
+                      id="learning-order"
+                      options={[
+                        {if(@saved_kind in ["bookmarks", "highlights"],
+                           do: "Recently saved",
+                           else: "Newest first"
+                         ), "default"},
+                        {"Last opened", "opened"},
+                        {"Title A–Z", "title"}
+                      ]}
+                      class="daisy-select min-h-10 w-auto bg-base-100 text-base sm:text-sm"
+                    />
+                  </.form>
+                </div>
+                <div
+                  :if={@search != "" && !@show_new_grid?}
+                  class="flex flex-wrap items-center gap-2 text-sm"
                 >
-                  <.icon
-                    name="hero-magnifying-glass"
-                    class="pointer-events-none absolute inset-s-3 top-1/2 z-10 size-4 -translate-y-1/2 text-muted-content"
-                  />
-                  <.input
-                    field={@search_form[:q]}
-                    id="learning-search-input"
-                    type="search"
-                    aria-label={
-                      if(@collection, do: "Search #{@collection.name}", else: "Search My Learning")
-                    }
-                    placeholder={
-                      if(@collection,
-                        do: "Search this #{group_kind(@collection)}",
-                        else: "Search My Learning"
-                      )
-                    }
-                    phx-debounce="300"
-                    maxlength="200"
-                    class="daisy-input min-h-10 w-full ps-9 text-base placeholder:text-muted-content sm:text-sm"
-                  />
-                </.form>
+                  <span role="status" class="wrap-anywhere">{result_label(
+                    @saved_kind,
+                    @counts[@saved_kind]
+                  )} “{@search}”</span>
+                  <.link
+                    id="learning-clear-search"
+                    patch={browse_path(assigns, %{"q" => ""})}
+                    class="font-semibold text-primary hover:underline"
+                  >Clear search</.link>
+                </div>
+                <p
+                  :if={@saved_kind == "unfiled" && !@show_new_grid?}
+                  id="learning-unfiled-hint"
+                  class="text-sm text-muted-content"
+                >
+                  These grids aren’t in a collection or folder yet. Filing them keeps their topics intact.
+                </p>
               </div>
+
+              <section
+                :if={@recent && (@recent.reading || @recent.saved)}
+                id="learning-recent"
+                aria-label="Recent work"
+                class="mt-4 grid gap-3 sm:grid-flow-col sm:auto-cols-fr"
+              >
+                <.recent_item
+                  :if={@recent.reading}
+                  id="learning-resume"
+                  item={@recent.reading}
+                  label="Continue reading"
+                  icon="hero-book-open"
+                  return_path={@learning_return_path}
+                />
+                <.recent_item
+                  :if={@recent.saved}
+                  id="learning-revisit"
+                  item={@recent.saved}
+                  label={
+                    if @recent.saved.highlight,
+                      do: "Recently highlighted",
+                      else: "Recently bookmarked"
+                  }
+                  icon={if @recent.saved.highlight, do: "hero-pencil-square", else: "hero-bookmark"}
+                  return_path={@learning_return_path}
+                />
+              </section>
 
               <.form
                 :if={@creating_folder? && @collection && @collection.origin == :manual}
@@ -1226,6 +1544,12 @@ defmodule DialecticWeb.LearningLive do
                 id="learning-create-grid"
                 class="daisy-card mt-3 max-w-2xl rounded-box border border-line bg-base-100 p-4 sm:p-5"
               >
+                <.link
+                  :if={@new_grid_requested? && @counts["all"] > 0}
+                  id="learning-cancel-grid"
+                  patch={@learning_return_path}
+                  class="mb-3 inline-flex items-center gap-1 text-sm text-primary hover:underline"
+                ><.icon name="hero-arrow-left" class="size-4" /> Back to library</.link>
                 <.live_component
                   module={DialecticWeb.NewGridForm}
                   id="learning-new-grid-form"
@@ -1318,266 +1642,345 @@ defmodule DialecticWeb.LearningLive do
                 >
                   Choose grids to add to {@collection.name}. A grid can belong to multiple topics and collections.
                 </p>
-                <div
-                  id="learning-grids"
-                  phx-update="stream"
-                  class="daisy-list mt-3 rounded-box border border-line bg-base-100"
+                <.form
+                  for={@selection_form}
+                  id="learning-selection"
+                  phx-change={if @saved_kind == "unfiled", do: "select_grids"}
+                  phx-submit="organise_selected"
                 >
-                  <div id="learning-no-grids" class="hidden px-4 py-8 text-center only:block">
-                    <%= cond do %>
-                      <% @search != "" -> %>
-                        <h3 class="text-lg font-semibold">No matching grids</h3>
-                        <p class="mt-2 text-sm leading-6 text-muted-content">
-                          Try a different title, topic or phrase from an answer or highlight.
-                        </p>
-                      <% @adding? -> %>
-                        <h3 class="text-lg font-semibold">No more grids to add</h3>
-                        <p class="mt-2 text-sm leading-6 text-muted-content">
-                          Create a new grid, or bookmark a community grid to find it here.
-                        </p>
-                      <% @saved_kind != "all" -> %>
-                        <h3 class="text-lg font-semibold">No {@saved_kind} here yet</h3>
-                        <p class="mt-2 text-sm leading-6 text-muted-content">
-                          {if(@saved_kind == "bookmarks",
-                            do: "Open a grid and bookmark an answer to find it here.",
-                            else: "Select a passage in a grid and highlight it to find it here."
-                          )}
-                        </p>
-                      <% @folder_count > 0 && !@include_subfolders? -> %>
-                        <h3 id="learning-folder-empty-title" class="text-lg font-semibold">
-                          Browse a folder above
-                        </h3>
-                        <p class="mt-2 text-sm leading-6 text-muted-content">
-                          Select Include subfolders to see their grids together.
-                        </p>
-                      <% @collection -> %>
-                        <h3 class="text-lg font-semibold">
-                          No grids in this {group_kind(@collection)}
-                        </h3>
-                        <p class="mt-2 text-sm leading-6 text-muted-content">
-                          Add an existing grid or start a new one on this subject.
-                        </p>
-                      <% true -> %>
-                        <h3 class="text-lg font-semibold">No grids yet</h3>
-                        <p class="mt-2 text-sm leading-6 text-muted-content">
-                          Create a grid or bookmark an answer in a <.link
-                            navigate={~p"/community"}
-                            class="font-medium text-primary underline underline-offset-4"
-                          >community grid</.link>.
-                        </p>
-                    <% end %>
-                  </div>
-                  <article
-                    :for={{id, grid} <- @streams.grids}
-                    id={id}
-                    class="daisy-list-row block rounded-none px-3 py-3 transition-colors first-of-type:rounded-t-box last-of-type:rounded-b-box hover:bg-base-200/60 sm:px-4"
+                  <div
+                    :if={@saved_kind == "unfiled" && @counts["unfiled"] > 0}
+                    id="learning-batch-actions"
+                    class="sticky top-14 z-10 mt-2 flex flex-wrap items-center justify-between gap-2 border-b border-line bg-base-300 py-2"
                   >
-                    <div class="flex items-start gap-2">
-                      <button
-                        id={id <> "-drag"}
-                        type="button"
-                        draggable="true"
-                        data-learning-drag
-                        data-grid-title={grid.title}
-                        phx-click="organise_grid"
-                        phx-value-title={grid.title}
-                        aria-label={"Organise #{grid.title}; drag to a topic or collection, or click to choose"}
-                        title="Drag to a topic or collection, or click to organise"
-                        class="daisy-btn daisy-btn-ghost daisy-btn-sm daisy-btn-square min-h-9 min-w-9 shrink-0 cursor-grab text-muted-content hover:text-primary active:cursor-grabbing"
-                      >
-                        <.icon name="hero-bars-3" class="size-4" />
-                      </button>
-                      <div class="min-w-0 flex-1 pt-1">
-                        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                          <h3 class="min-w-0 font-serif text-lg leading-snug font-medium wrap-anywhere sm:text-xl">
-                            <.link
-                              id={id <> "-open"}
-                              href={learning_grid_path(grid, @learning_return_path)}
-                              class="hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-                            >{grid.title}</.link>
-                          </h3>
-                          <span
-                            id={id <> "-access"}
-                            role="img"
-                            aria-label={if(grid.is_public, do: "Public grid", else: "Private grid")}
-                            class={[
-                              "daisy-badge daisy-badge-sm daisy-badge-soft gap-1",
-                              if(grid.is_public,
-                                do: "daisy-badge-primary",
-                                else: "daisy-badge-warning"
-                              )
-                            ]}
-                          >
-                            <.icon
-                              name={
-                                if(grid.is_public, do: "hero-globe-alt", else: "hero-lock-closed")
-                              }
-                              class="size-3.5"
-                            />
-                            <span>{if(grid.is_public, do: "Public", else: "Private")}</span>
-                          </span>
-                        </div>
-                        <div
-                          :if={grid.collections != [] || grid.tags not in [nil, []]}
-                          id={id <> "-metadata"}
-                          class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-content"
-                        >
-                          <.link
-                            :for={collection <- grid.collections}
-                            id={id <> "-topic-#{collection.id}"}
-                            patch={filter_path(collection, @saved_kind)}
-                            class="daisy-badge daisy-badge-outline daisy-badge-sm h-auto min-h-6 max-w-full border-line py-0.5 wrap-anywhere whitespace-normal hover:border-primary/50 hover:text-primary"
-                          >{collection.path}</.link>
-                          <span
-                            :for={tag <- remaining_grid_tags(grid)}
-                            data-grid-tag
-                            class="daisy-badge daisy-badge-ghost daisy-badge-sm h-auto min-h-6 max-w-full py-0.5 wrap-anywhere whitespace-normal"
-                          >{tag_label(tag)}</span>
-                        </div>
-                      </div>
-                      <.grid_management
-                        id={id}
-                        grid={grid}
-                        collection={@collection}
-                        adding?={@adding?}
-                        owner?={grid.user_id == @current_user.id}
-                      />
-                    </div>
+                    <span role="status" class="text-sm font-medium">{if @selected_count > 0,
+                      do: "#{@selected_count} selected",
+                      else: "Select grids to file together"}</span>
                     <button
-                      :if={@adding?}
-                      id={id <> "-add"}
-                      type="button"
-                      phx-click="add_grid"
-                      phx-value-title={grid.title}
-                      class="daisy-btn daisy-btn-soft daisy-btn-primary daisy-btn-sm ms-11 mt-2 h-auto max-w-[calc(100%-2.75rem)] py-1.5 whitespace-normal"
-                    >Add to {@collection.name}</button>
-
-                    <div :if={grid.search_matches != []} id={id <> "-matches"} class="mt-2 space-y-2">
-                      <.link
-                        :for={{match, index} <- Enum.with_index(grid.search_matches)}
-                        id={id <> "-match-#{index}"}
-                        href={
-                          learning_grid_path(
-                            grid,
-                            @learning_return_path,
-                            match.node_id,
-                            if(match.highlight_id, do: [highlight: match.highlight_id], else: [])
-                          )
-                        }
-                        class="block rounded-field border-s-2 border-primary/40 bg-base-200 px-3 py-2 text-sm wrap-anywhere hover:border-primary"
-                      >
-                        <span class="font-semibold text-primary">{match.label}</span>
-                        <p class="mt-1">{match.preview}</p>
-                      </.link>
-                    </div>
-
-                    <details
-                      :if={
-                        (@saved_kind != "highlights" && grid.bookmarks != []) ||
-                          (@saved_kind != "bookmarks" && grid.highlights != [])
-                      }
-                      id={id <> "-saved"}
-                      open={@saved_kind != "all"}
-                      class="daisy-collapse group mt-2 rounded-field border border-line bg-base-200"
+                      id="learning-organise-selected"
+                      type="submit"
+                      disabled={@selected_count == 0}
+                      class="daisy-btn daisy-btn-primary daisy-btn-sm min-h-9"
                     >
-                      <summary class="daisy-collapse-title flex min-h-9 list-none items-center justify-between gap-2 px-3 py-1.5 text-sm font-semibold">
-                        <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-                          <span
-                            :if={@saved_kind != "highlights" && grid.bookmarks != []}
-                            class="inline-flex items-center gap-1.5"
-                          >
-                            <.icon name="hero-bookmark" class="size-3.5 text-primary" />
-                            {length(grid.bookmarks)} {if(length(grid.bookmarks) == 1,
-                              do: "bookmark",
-                              else: "bookmarks"
+                      <.icon name="hero-folder-plus" class="size-4" /> Organise selected
+                    </button>
+                  </div>
+                  <div
+                    id="learning-grids"
+                    phx-update="stream"
+                    class="mt-4 divide-y divide-line rounded-box border border-line bg-base-100"
+                  >
+                    <div id="learning-no-grids" class="hidden px-4 py-8 text-center only:block">
+                      <%= cond do %>
+                        <% @search != "" -> %>
+                          <h3 class="text-lg font-semibold">No matching grids</h3>
+                          <p class="mt-2 text-sm leading-6 text-muted-content">
+                            Try a different title, topic or phrase from an answer or highlight.
+                          </p>
+                        <% @adding? -> %>
+                          <h3 class="text-lg font-semibold">No more grids to add</h3>
+                          <p class="mt-2 text-sm leading-6 text-muted-content">
+                            Create a new grid, or bookmark a community grid to find it here.
+                          </p>
+                        <% @saved_kind == "unfiled" -> %>
+                          <h3 id="learning-filed-empty" class="text-lg font-semibold">
+                            Nothing left to file
+                          </h3>
+                          <.link
+                            patch={~p"/my/learning"}
+                            class="mt-3 inline-block text-sm font-semibold text-primary hover:underline"
+                          >Back to my library</.link>
+                        <% @saved_kind != "all" -> %>
+                          <h3 class="text-lg font-semibold">No {@saved_kind} here yet</h3>
+                          <p class="mt-2 text-sm leading-6 text-muted-content">
+                            {if(@saved_kind == "bookmarks",
+                              do: "Open a grid and bookmark an answer to find it here.",
+                              else: "Select a passage in a grid and highlight it to find it here."
                             )}
-                          </span>
-                          <span
-                            :if={@saved_kind != "bookmarks" && grid.highlights != []}
-                            class="inline-flex items-center gap-1.5"
-                          >
-                            <.icon name="hero-pencil-square" class="size-3.5 text-warning" />
-                            {length(grid.highlights)} {if(length(grid.highlights) == 1,
-                              do: "highlight",
-                              else: "highlights"
-                            )}
-                          </span>
-                        </span>
-                        <.icon
-                          name="hero-chevron-down"
-                          class="size-3.5 shrink-0 text-muted-content group-open:rotate-180"
-                        />
-                      </summary>
-                      <div class="daisy-collapse-content space-y-3 border-t border-line px-3 pt-3">
-                        <section
-                          :if={@saved_kind != "highlights" && grid.bookmarks != []}
-                          aria-label="Bookmarks"
-                          class="space-y-3"
+                          </p>
+                        <% @folder_count > 0 && !@include_subfolders? -> %>
+                          <h3 id="learning-folder-empty-title" class="text-lg font-semibold">
+                            Browse a folder above
+                          </h3>
+                          <p class="mt-2 text-sm leading-6 text-muted-content">
+                            Select Include subfolders to see their grids together.
+                          </p>
+                        <% @collection -> %>
+                          <h3 class="text-lg font-semibold">
+                            No grids in this {group_kind(@collection)}
+                          </h3>
+                          <p class="mt-2 text-sm leading-6 text-muted-content">
+                            Add an existing grid or start a new one on this subject.
+                          </p>
+                        <% true -> %>
+                          <h3 class="text-lg font-semibold">No grids yet</h3>
+                          <p class="mt-2 text-sm leading-6 text-muted-content">
+                            Create a grid or bookmark an answer in a <.link
+                              navigate={~p"/community"}
+                              class="font-medium text-primary underline underline-offset-4"
+                            >community grid</.link>.
+                          </p>
+                      <% end %>
+                    </div>
+                    <article
+                      :for={{id, grid} <- @streams.grids}
+                      id={id}
+                      class="block px-4 py-4 first-of-type:rounded-t-box last-of-type:rounded-b-box hover:bg-base-200/40 sm:px-5"
+                    >
+                      <div class="flex items-start gap-2">
+                        <div
+                          :if={@saved_kind == "unfiled"}
+                          class="mt-1 me-1 [&_label]:cursor-pointer [&_label]:p-1"
                         >
-                          <div
-                            :for={bookmark <- grid.bookmarks}
-                            id={"learning-bookmark-#{bookmark.id}"}
-                            class="flex items-start justify-between gap-3"
-                          >
-                            <.link
-                              id={"learning-bookmark-#{bookmark.id}-open"}
-                              href={learning_grid_path(grid, @learning_return_path, bookmark.node_id)}
-                              class="inline-flex items-start gap-2 text-sm font-semibold text-primary"
+                          <.input
+                            type="checkbox"
+                            id={id <> "-select"}
+                            field={@selection_form[id]}
+                            aria-label={"Select #{grid.title}"}
+                          />
+                        </div>
+                        <div class="min-w-0 flex-1 pt-1">
+                          <div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                            <h3 class="min-w-0 font-serif text-lg leading-snug font-medium wrap-anywhere sm:text-xl">
+                              <.link
+                                id={id <> "-open"}
+                                href={learning_grid_path(grid, @learning_return_path)}
+                                class="hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                              >{grid.title}</.link>
+                            </h3>
+                            <span
+                              id={id <> "-access"}
+                              role="img"
+                              aria-label={if(grid.is_public, do: "Public grid", else: "Private grid")}
+                              class="inline-flex items-center gap-1 text-xs text-muted-content"
                             >
-                              <.icon name="hero-bookmark" class="mt-0.5 h-4 w-4 shrink-0" /> {bookmark.title}
-                            </.link>
-                            <button
-                              id={"learning-bookmark-#{bookmark.id}-remove"}
-                              type="button"
-                              phx-click="remove_bookmark"
-                              phx-value-id={bookmark.id}
-                              aria-label={"Remove bookmark: #{bookmark.title}"}
-                              class="daisy-btn daisy-btn-ghost daisy-btn-xs shrink-0 text-muted-content hover:text-error"
-                            >Remove</button>
+                              <.icon
+                                name={
+                                  if(grid.is_public, do: "hero-globe-alt", else: "hero-lock-closed")
+                                }
+                                class="size-3.5"
+                              />
+                              <span>{if(grid.is_public, do: "Public", else: "Private")}</span>
+                            </span>
                           </div>
-                        </section>
-                        <section
-                          :if={@saved_kind != "bookmarks" && grid.highlights != []}
-                          aria-label="Highlights"
-                          class="space-y-3"
-                        >
                           <div
-                            :for={highlight <- grid.highlights}
-                            id={"learning-highlight-#{highlight.id}"}
-                            class="rounded-e-field border-s-2 border-warning/70 bg-warning/10 px-3 py-2"
+                            :if={grid.collections != [] || grid.tags not in [nil, []]}
+                            id={id <> "-metadata"}
+                            class="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-muted-content"
                           >
                             <.link
-                              id={"learning-highlight-#{highlight.id}-open"}
-                              aria-label={"Open highlight: #{String.slice(highlight.selected_text_snapshot || "", 0, 120)}"}
-                              href={
-                                learning_grid_path(grid, @learning_return_path, highlight.node_id,
-                                  highlight: highlight.id
+                              :for={collection <- grid.collections}
+                              id={id <> "-topic-#{collection.id}"}
+                              patch={filter_path(collection, @saved_kind)}
+                              class={[
+                                "inline-flex min-h-6 max-w-full items-center gap-1 rounded-md px-1.5 py-0.5 font-medium wrap-anywhere hover:underline",
+                                if(collection.origin == :manual,
+                                  do: "bg-primary/10 text-primary",
+                                  else: "bg-base-200"
                                 )
+                              ]}
+                            ><.icon
+                              name={
+                                if collection.origin == :manual, do: "hero-folder", else: "hero-tag"
                               }
-                              class="block text-sm leading-relaxed wrap-anywhere hover:text-primary"
+                              class="size-3.5 shrink-0"
+                            />{collection.path}</.link>
+                            <span
+                              :for={tag <- remaining_grid_tags(grid)}
+                              data-grid-tag
+                              class="daisy-badge daisy-badge-ghost daisy-badge-sm h-auto min-h-6 max-w-full py-0.5 wrap-anywhere whitespace-normal"
+                            >{tag_label(tag)}</span>
+                          </div>
+                          <.link
+                            :if={grid.last_node_id && !@adding? && @saved_kind in ["all", "unfiled"]}
+                            id={id <> "-continue"}
+                            href={learning_grid_path(grid, @learning_return_path, grid.last_node_id)}
+                            class="mt-1 inline-flex min-h-7 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                          >
+                            <.icon name="hero-book-open" class="size-4" /> Continue reading
+                          </.link>
+                        </div>
+                        <button
+                          :if={!@adding?}
+                          id={id <> "-drag"}
+                          type="button"
+                          draggable="true"
+                          data-learning-drag
+                          data-grid-title={grid.title}
+                          phx-click="organise_grid"
+                          phx-value-title={grid.title}
+                          aria-label={"Organise #{grid.title}"}
+                          title="Drag to a topic or collection, or click to organise"
+                          class="daisy-btn daisy-btn-ghost daisy-btn-sm min-h-9 min-w-9 shrink-0 px-2 cursor-grab text-muted-content hover:text-primary active:cursor-grabbing"
+                        >
+                          <.icon name="hero-folder-plus" class="size-4" />
+                          <span class="hidden sm:inline">Organise</span>
+                        </button>
+                        <.grid_management
+                          id={id}
+                          grid={grid}
+                          collection={@collection}
+                          adding?={@adding?}
+                          owner?={grid.user_id == @current_user.id}
+                        />
+                      </div>
+                      <button
+                        :if={@adding?}
+                        id={id <> "-add"}
+                        type="button"
+                        phx-click="add_grid"
+                        phx-value-title={grid.title}
+                        class="daisy-btn daisy-btn-soft daisy-btn-primary daisy-btn-sm mt-2 h-auto max-w-full py-1.5 whitespace-normal"
+                      >Add to {@collection.name}</button>
+
+                      <div
+                        :if={grid.search_matches != []}
+                        id={id <> "-matches"}
+                        class="mt-2 space-y-2"
+                      >
+                        <.link
+                          :for={{match, index} <- Enum.with_index(grid.search_matches)}
+                          id={id <> "-match-#{index}"}
+                          href={
+                            learning_grid_path(
+                              grid,
+                              @learning_return_path,
+                              match.node_id,
+                              if(match.highlight_id, do: [highlight: match.highlight_id], else: [])
+                            )
+                          }
+                          class="block rounded-field border-s-2 border-primary/40 bg-base-200 px-3 py-2 text-sm wrap-anywhere hover:border-primary"
+                        >
+                          <span class="font-semibold text-primary">{match.label}</span>
+                          <p class="mt-1">{match.preview}</p>
+                        </.link>
+                      </div>
+
+                      <details
+                        :if={
+                          (@saved_kind != "highlights" && grid.bookmarks != []) ||
+                            (@saved_kind != "bookmarks" && grid.highlights != [])
+                        }
+                        id={id <> "-saved"}
+                        open={@saved_kind in ["bookmarks", "highlights"]}
+                        class="daisy-collapse group mt-2 rounded-field border border-line bg-base-200"
+                      >
+                        <summary class="daisy-collapse-title flex min-h-9 list-none items-center justify-between gap-2 px-3 py-1.5 text-sm font-semibold">
+                          <span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span
+                              :if={@saved_kind != "highlights" && grid.bookmarks != []}
+                              class="inline-flex items-center gap-1.5"
                             >
-                              <blockquote>{highlight.selected_text_snapshot}</blockquote>
+                              <.icon name="hero-bookmark" class="size-3.5 text-primary" />
+                              {length(grid.bookmarks)} {if(length(grid.bookmarks) == 1,
+                                do: "bookmark",
+                                else: "bookmarks"
+                              )}
+                            </span>
+                            <span
+                              :if={@saved_kind != "bookmarks" && grid.highlights != []}
+                              class="inline-flex items-center gap-1.5"
+                            >
+                              <.icon name="hero-pencil-square" class="size-3.5 text-warning" />
+                              {length(grid.highlights)} {if(length(grid.highlights) == 1,
+                                do: "highlight",
+                                else: "highlights"
+                              )}
+                            </span>
+                          </span>
+                          <.icon
+                            name="hero-chevron-down"
+                            class="size-3.5 shrink-0 text-muted-content group-open:rotate-180"
+                          />
+                        </summary>
+                        <div class="daisy-collapse-content space-y-3 border-t border-line px-3 pt-3">
+                          <section
+                            :if={@saved_kind != "highlights" && grid.bookmarks != []}
+                            aria-label="Bookmarks"
+                            class="space-y-3"
+                          >
+                            <div
+                              :for={bookmark <- grid.bookmarks}
+                              id={"learning-bookmark-#{bookmark.id}"}
+                              class="flex items-start justify-between gap-3"
+                            >
+                              <.link
+                                id={"learning-bookmark-#{bookmark.id}-open"}
+                                href={
+                                  learning_grid_path(grid, @learning_return_path, bookmark.node_id)
+                                }
+                                class="inline-flex items-start gap-2 text-sm font-semibold text-primary"
+                              >
+                                <.icon name="hero-bookmark" class="mt-0.5 h-4 w-4 shrink-0" /> {bookmark.title}
+                              </.link>
+                              <button
+                                id={"learning-bookmark-#{bookmark.id}-remove"}
+                                type="button"
+                                phx-click="remove_bookmark"
+                                phx-value-id={bookmark.id}
+                                aria-label={"Remove bookmark: #{bookmark.title}"}
+                                class="daisy-btn daisy-btn-ghost daisy-btn-xs min-h-9 shrink-0 text-muted-content hover:text-error"
+                              >Remove</button>
+                            </div>
+                          </section>
+                          <section
+                            :if={@saved_kind != "bookmarks" && grid.highlights != []}
+                            aria-label="Highlights"
+                            class="space-y-3"
+                          >
+                            <div
+                              :for={highlight <- grid.highlights}
+                              id={"learning-highlight-#{highlight.id}"}
+                              class="rounded-e-field border-s-2 border-warning/70 bg-warning/10 px-3 py-2"
+                            >
+                              <.link
+                                id={"learning-highlight-#{highlight.id}-open"}
+                                aria-label={"Open highlight: #{String.slice(highlight.selected_text_snapshot || "", 0, 120)}"}
+                                href={
+                                  learning_grid_path(grid, @learning_return_path, highlight.node_id,
+                                    highlight: highlight.id
+                                  )
+                                }
+                                class="block text-sm leading-relaxed wrap-anywhere hover:text-primary"
+                              >
+                                <blockquote>{highlight.selected_text_snapshot}</blockquote>
+                              </.link>
                               <p
                                 :if={highlight.note && highlight.note != ""}
-                                class="mt-1 text-xs text-muted-content"
+                                id={"learning-highlight-#{highlight.id}-note"}
+                                class="mt-2 text-sm whitespace-pre-wrap wrap-anywhere"
                               >
-                                {highlight.note}
+                                <span class="me-1.5 font-semibold text-primary">Your note</span>{highlight.note}
                               </p>
-                            </.link>
-                            <button
-                              id={"learning-highlight-#{highlight.id}-remove"}
-                              type="button"
-                              phx-click="remove_highlight"
-                              phx-value-id={highlight.id}
-                              data-confirm="Remove this saved highlight?"
-                              class="daisy-btn daisy-btn-ghost daisy-btn-xs mt-1 text-muted-content hover:text-error"
-                            >Remove highlight</button>
-                          </div>
-                        </section>
-                      </div>
-                    </details>
-                  </article>
-                </div>
+                              <button
+                                type="button"
+                                id={"learning-highlight-#{highlight.id}-edit"}
+                                phx-click="edit_highlight"
+                                phx-value-id={highlight.id}
+                                class="daisy-btn daisy-btn-ghost daisy-btn-xs mt-1 min-h-9 text-primary"
+                              >
+                                <.icon name="hero-pencil" class="size-3.5" /> {if highlight.note in [
+                                                                                    nil,
+                                                                                    ""
+                                                                                  ],
+                                                                                  do: "Add note",
+                                                                                  else: "Edit note"}
+                              </button>
+                              <button
+                                id={"learning-highlight-#{highlight.id}-remove"}
+                                type="button"
+                                phx-click="remove_highlight"
+                                phx-value-id={highlight.id}
+                                data-confirm="Remove this saved highlight?"
+                                class="daisy-btn daisy-btn-ghost daisy-btn-xs mt-1 min-h-9 text-muted-content hover:text-error"
+                              >Remove highlight</button>
+                            </div>
+                          </section>
+                        </div>
+                      </details>
+                    </article>
+                  </div>
+                </.form>
                 <button
                   :if={@more?}
                   id="learning-load-more"

@@ -328,25 +328,90 @@ defmodule Dialectic.Learning do
   end
 
   def list_grids(%User{} = user, opts \\ []) do
-    query = library_grids(user)
+    term = search_term(opts)
+    query = scope(user, opts)
 
     query =
       case Keyword.get(opts, :saved_kind) do
-        "bookmarks" ->
-          titles =
-            from n in Note,
-              where: n.user_id == ^user.id and n.is_noted == true,
-              select: n.graph_title
-
-          from g in query, where: g.title in subquery(titles)
-
-        "highlights" ->
-          titles = from h in Highlight, where: h.created_by_user_id == ^user.id, select: h.mudg_id
-          from g in query, where: g.title in subquery(titles)
-
-        _ ->
-          query
+        "bookmarks" -> where(query, [bookmarks: b], not is_nil(b.title))
+        "highlights" -> where(query, [highlights: h], not is_nil(h.title))
+        "unfiled" -> where(query, [filed: f], is_nil(f.title))
+        _ -> query
       end
+
+    query =
+      case {Keyword.get(opts, :sort), Keyword.get(opts, :saved_kind)} do
+        {"title", _} -> order_by(query, [g], asc: fragment("lower(?)", g.title))
+        {"opened", _} -> order_by(query, [position: p], desc_nulls_last: p.read_at)
+        {_, "bookmarks"} -> order_by(query, [bookmarks: b], desc: b.latest)
+        {_, "highlights"} -> order_by(query, [highlights: h], desc: h.latest)
+        _ -> query
+      end
+
+    limit = opts |> Keyword.get(:limit, 25) |> max(1) |> min(100)
+    offset = opts |> Keyword.get(:offset, 0) |> max(0)
+
+    Repo.all(
+      from g in query,
+        order_by: [desc: g.inserted_at, asc: g.title],
+        limit: ^limit,
+        offset: ^offset,
+        select: map(g, [:title, :slug, :tags, :is_public, :user_id]),
+        select_merge: %{last_node_id: as(:position).node_id}
+    )
+    |> with_saved_items(user)
+    |> Dialectic.Learning.Search.add_matches(term)
+  end
+
+  def counts(user, opts) do
+    Repo.one(
+      from [g, bookmarks: b, highlights: h, filed: f] in scope(user, opts),
+        select: %{
+          "all" => count(g.title),
+          "bookmarks" => type(coalesce(sum(b.total), 0), :integer),
+          "highlights" => type(coalesce(sum(h.total), 0), :integer),
+          "unfiled" => filter(count(g.title), is_nil(f.title))
+        }
+    )
+  end
+
+  defp search_term(opts), do: String.trim(Keyword.get(opts, :search, "")) |> String.slice(0, 200)
+
+  defp scope(user, opts) do
+    bookmarks =
+      from n in Note,
+        where: n.user_id == ^user.id and n.is_noted,
+        group_by: n.graph_title,
+        select: %{title: n.graph_title, latest: max(n.updated_at), total: count(n.id)}
+
+    highlights =
+      from h in Highlight,
+        where: h.created_by_user_id == ^user.id,
+        group_by: h.mudg_id,
+        select: %{title: h.mudg_id, latest: max(h.updated_at), total: count(h.id)}
+
+    filed =
+      from m in CollectionGrid,
+        join: c in Collection,
+        on: c.id == m.collection_id,
+        where: c.user_id == ^user.id and c.origin == :manual,
+        distinct: true,
+        select: %{title: m.graph_title}
+
+    query =
+      from g in library_grids(user),
+        left_join: b in subquery(bookmarks),
+        as: :bookmarks,
+        on: b.title == g.title,
+        left_join: h in subquery(highlights),
+        as: :highlights,
+        on: h.title == g.title,
+        left_join: f in subquery(filed),
+        as: :filed,
+        on: f.title == g.title,
+        left_join: p in "reading_positions",
+        as: :position,
+        on: p.graph_title == g.title and p.user_id == ^user.id
 
     query =
       case Keyword.get(opts, :collection_id) do
@@ -385,21 +450,119 @@ defmodule Dialectic.Learning do
           from g in query, where: g.title not in subquery(members)
       end
 
-    term = String.trim(Keyword.get(opts, :search, "")) |> String.slice(0, 200)
-    query = Dialectic.Learning.Search.filter(query, user, term)
+    Dialectic.Learning.Search.filter(query, user, search_term(opts))
+  end
 
-    limit = opts |> Keyword.get(:limit, 25) |> max(1) |> min(100)
-    offset = opts |> Keyword.get(:offset, 0) |> max(0)
+  def recent(user) do
+    reading =
+      from g in library_grids(user),
+        join: p in "reading_positions",
+        on: p.graph_title == g.title and p.user_id == ^user.id,
+        order_by: [desc: p.read_at, asc: g.title],
+        limit: 1,
+        select: {map(g, [:title, :slug, :data]), p.node_id}
 
-    Repo.all(
-      from g in query,
-        order_by: [desc: g.inserted_at, asc: g.title],
-        limit: ^limit,
-        offset: ^offset,
-        select: map(g, [:title, :slug, :tags, :is_public, :user_id])
+    bookmarks =
+      from n in Note,
+        where: n.user_id == ^user.id and n.is_noted,
+        select: %{
+          title: n.graph_title,
+          node_id: n.node_id,
+          at: n.updated_at,
+          highlight_id: type(^nil, :integer),
+          excerpt: type(^nil, :string)
+        }
+
+    highlights =
+      from h in Highlight,
+        where: h.created_by_user_id == ^user.id,
+        select: %{
+          title: h.mudg_id,
+          node_id: h.node_id,
+          at: h.updated_at,
+          highlight_id: h.id,
+          excerpt: h.selected_text_snapshot
+        }
+
+    saved =
+      from g in accessible_grids(user),
+        join: item in subquery(union_all(bookmarks, ^highlights)),
+        on: item.title == g.title,
+        order_by: [desc: item.at, asc: g.title, asc: item.node_id],
+        limit: 1,
+        select: {map(g, [:title, :slug, :data]), item.node_id, item.highlight_id, item.excerpt}
+
+    %{reading: recent_link(Repo.one(reading)), saved: recent_link(Repo.one(saved))}
+  end
+
+  defp recent_link(nil), do: nil
+  defp recent_link({grid, id}), do: recent_link({grid, id, nil, nil})
+
+  defp recent_link({grid, id, highlight, excerpt}) do
+    node = Enum.find((grid.data || %{})["nodes"] || [], &(&1["id"] == id))
+
+    if node && node["deleted"] not in [true, "true"] && node["compound"] not in [true, "true"] do
+      %{
+        title: grid.title,
+        slug: grid.slug,
+        node_id: id,
+        highlight: highlight,
+        text:
+          excerpt || DialecticWeb.Utils.NodeTitleHelper.extract_node_title(node, max_length: 100)
+      }
+    end
+  end
+
+  def file_grids(user, collection_id, [title]) when is_binary(title) do
+    add_grid(user, collection_id, title)
+  end
+
+  def file_grids(user, collection_id, [_ | _] = titles) do
+    Repo.transact(fn ->
+      lock_folders(user)
+
+      available =
+        from [g, filed: f] in scope(user, []),
+          where: is_nil(f.title) and g.title in ^titles
+
+      with %{origin: :manual} = collection <- get_collection(user, collection_id),
+           true <- Repo.aggregate(available, :count) == length(titles) do
+        now = DateTime.utc_now(:second)
+
+        rows =
+          Enum.map(
+            titles,
+            &%{graph_title: &1, collection_id: collection.id, inserted_at: now, updated_at: now}
+          )
+
+        Repo.insert_all(CollectionGrid, rows)
+        {:ok, collection}
+      else
+        _ -> {:error, :not_found}
+      end
+    end)
+  end
+
+  def file_grids(_, _, _), do: {:error, :not_found}
+
+  def create_and_file(user, attrs, titles) do
+    Repo.transact(fn ->
+      with {:ok, collection} <- create_collection(user, attrs),
+           {:ok, _} <- file_grids(user, collection.id, titles) do
+        {:ok, collection}
+      end
+    end)
+  end
+
+  def get_highlight(user, id) do
+    id = saved_item_id(id)
+    accessible = from g in accessible_grids(user), select: g.title
+
+    Repo.one(
+      from h in Highlight,
+        where:
+          h.id == ^id and h.created_by_user_id == ^user.id and h.mudg_id in subquery(accessible)
     )
-    |> with_saved_items(user)
-    |> Dialectic.Learning.Search.add_matches(term)
   end
 
   def remove_bookmark(%User{} = user, id) do
@@ -469,7 +632,7 @@ defmodule Dialectic.Learning do
           on: c.id == m.collection_id,
           where: c.user_id == ^user.id and m.graph_title in ^titles,
           order_by: c.name,
-          select: %{graph_title: m.graph_title, id: c.id, name: c.name}
+          select: %{graph_title: m.graph_title, id: c.id, name: c.name, origin: c.origin}
       )
       |> Enum.map(&Map.put(&1, :path, Map.get(paths, &1.id, &1.name)))
       |> Enum.group_by(& &1.graph_title)

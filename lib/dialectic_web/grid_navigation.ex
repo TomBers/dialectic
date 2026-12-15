@@ -24,7 +24,8 @@ defmodule DialecticWeb.GridNavigation do
     case URI.parse(path) do
       %URI{scheme: nil, host: nil, path: "/my/learning", fragment: nil, query: query} ->
         params =
-          URI.decode_query(query || "") |> Map.take(~w(collection saved q include_subfolders add))
+          URI.decode_query(query || "")
+          |> Map.take(~w(collection saved q include_subfolders add sort))
 
         collection = Learning.get_collection(user, params["collection"])
 
