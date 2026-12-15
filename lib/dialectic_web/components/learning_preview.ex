@@ -5,83 +5,118 @@ defmodule DialecticWeb.LearningPreview do
   @answer_title "The Library of Babel"
   @excerpt "every possible book of a fixed length"
 
+  attr :branch, :string, required: true, values: ~w(answer passage)
+
   def grid(assigns) do
-    assigns = assign(assigns, topic: @topic, excerpt: @excerpt)
+    assigns = assign(assigns, excerpt: @excerpt)
 
     ~H"""
     <figure
       id="home-grid-preview"
-      aria-label="Example of two questions branching from the same passage"
-      class="rounded-xl border border-line bg-neutral"
+      class="min-w-0 rounded-2xl border border-strong-line/60 bg-base-100 shadow-xl"
+      aria-labelledby="home-example-title"
     >
-      <div class="rounded-t-xl bg-[radial-gradient(circle,var(--color-line)_1px,transparent_1px)] bg-[length:16px_16px] p-4 sm:p-6">
-        <ol role="list" class="mx-auto max-w-md">
-          <li class="rounded-lg border border-primary/35 bg-primary/19 px-4 py-2.5 text-primary">
-            <p class="text-xs font-semibold">Starting topic</p>
-            <p class="mt-0.5 font-semibold leading-6">{@topic}</p>
-          </li>
-          <li>
-            <div aria-hidden="true" class="mx-auto h-4 w-px bg-strong-line"></div>
-            <div
-              id="home-grid-preview-answer"
-              class="rounded-lg border border-line bg-base-100 px-4 py-3"
-            >
-              <p class="text-xs font-semibold text-muted-content">First answer</p>
-              <p class="mt-1 text-pretty text-sm leading-6 text-base-content">
-                In <cite>The Library of Babel</cite>, Borges imagines a library that holds <mark class="rounded-sm bg-warning/19 px-0.5 text-base-content">{@excerpt}</mark>, all written with the same alphabet.
-              </p>
-            </div>
-          </li>
-          <li>
-            <div aria-hidden="true" class="mx-auto h-4 w-px bg-strong-line"></div>
-            <div class="relative -mx-1.5">
-              <div aria-hidden="true" class="absolute inset-x-1/4 top-0 border-t border-strong-line">
-              </div>
-              <ul
-                role="list"
-                aria-label="Questions from the highlighted passage"
-                class="grid grid-cols-2"
-              >
-                <li class="flex min-w-0 flex-col px-1.5">
-                  <div aria-hidden="true" class="mx-auto h-3 w-px bg-strong-line"></div>
-                  <div
-                    id="home-grid-preview-maths"
-                    class="flex-1 rounded-lg border border-accent/35 bg-accent/12 px-2.5 py-2.5 text-accent sm:px-3"
-                  >
-                    <p class="text-xs font-semibold">Mathematics</p>
-                    <p class="mt-0.5 text-pretty text-sm font-semibold leading-5">
-                      Are some infinities bigger than others?
-                    </p>
-                  </div>
-                </li>
-                <li class="flex min-w-0 flex-col px-1.5">
-                  <div aria-hidden="true" class="mx-auto h-3 w-px bg-strong-line"></div>
-                  <div
-                    id="home-grid-preview-internet"
-                    class="flex-1 rounded-lg border border-info/35 bg-info/12 px-2.5 py-2.5 text-info sm:px-3"
-                  >
-                    <p class="text-xs font-semibold">The internet</p>
-                    <p class="mt-0.5 text-pretty text-sm font-semibold leading-5">
-                      Is the internet like the Library of Babel?
-                    </p>
-                  </div>
-                </li>
-              </ul>
-            </div>
-          </li>
-        </ol>
-      </div>
-      <figcaption class="rounded-b-xl border-t border-line bg-base-100 px-4 py-1 sm:px-6">
-        <.link
-          id="home-example-grid-link"
-          navigate={~p"/community"}
-          data-analytics-event="community_clicked"
-          data-analytics-location="home_grid_story"
-          class="inline-flex min-h-11 items-center gap-1.5 rounded text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      <figcaption class="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3 text-sm sm:px-5">
+        <span
+          id="home-example-title"
+          class="inline-flex items-center gap-2 font-semibold text-primary"
         >
-          Browse community grids <.icon name="hero-arrow-right" class="h-3.5 w-3.5" />
-        </.link>
+          <.icon name="hero-squares-2x2" class="size-4" /> Interactive example
+        </span>
+        <span class="text-muted-content">Borges and infinity</span>
       </figcaption>
+      <div class="rounded-b-2xl bg-[radial-gradient(circle,color-mix(in_oklab,var(--color-line)_52%,transparent)_1px,transparent_1px)] bg-[length:17px_17px] p-4 sm:p-5">
+        <div class="rounded-xl border border-line bg-base-200 p-4">
+          <p class="flex items-start gap-2 font-serif text-xl font-semibold leading-snug">
+            <.icon name="hero-question-mark-circle" class="mt-1 size-5 shrink-0 text-primary" />
+            Could a library contain every possible book?
+          </p>
+          <p id="home-grid-preview-answer" class="mt-2 text-[0.9375rem] leading-6">
+            <span class="sr-only">Example AI answer</span>
+            In <cite>The Library of Babel</cite>, Borges imagines a library containing <mark class={[
+              "rounded-sm px-0.5 text-base-content",
+              if(@branch == "passage",
+                do: "bg-warning/25 underline decoration-warning/70 underline-offset-2",
+                else: "bg-transparent"
+              )
+            ]}>{@excerpt}</mark>. It holds your life story, along with every possible mistake in it.
+          </p>
+        </div>
+        <div aria-hidden="true" class="mx-auto h-3 w-px bg-strong-line"></div>
+        <p
+          id="home-branch-label"
+          class="mx-auto w-fit rounded-full border border-line bg-base-100 px-3 py-1 text-xs font-semibold text-muted-content"
+        >
+          Choose a follow-up
+        </p>
+        <div aria-hidden="true" class="mx-auto h-2 w-px bg-strong-line max-sm:hidden"></div>
+        <div
+          aria-hidden="true"
+          class="mx-auto h-3 w-1/2 border-x border-t border-strong-line max-sm:hidden"
+        >
+        </div>
+        <div
+          role="group"
+          aria-labelledby="home-branch-label"
+          class="grid gap-2 max-sm:mt-3 sm:grid-cols-2 sm:gap-3"
+        >
+          <button
+            :for={
+              {branch, icon, label, prompt} <- [
+                {"answer", "hero-document-text", "Whole answer",
+                 "How could I tell which story is true?"},
+                {"passage", "hero-pencil-square", "Selected passage",
+                 "Why does a fixed length matter?"}
+              ]
+            }
+            id={"home-branch-#{branch}"}
+            type="button"
+            phx-click="choose_branch"
+            phx-value-branch={branch}
+            aria-pressed={to_string(@branch == branch)}
+            aria-controls="home-example-reply"
+            class="flex flex-col gap-1.5 rounded-xl border border-strong-line bg-base-100 p-3 text-start hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-pressed:border-primary aria-pressed:bg-base-200 aria-pressed:ring-1 aria-pressed:ring-primary"
+          >
+            <span class={[
+              "flex w-full items-center gap-1.5 text-xs font-semibold",
+              if(@branch == branch, do: "text-primary", else: "text-muted-content")
+            ]}>
+              <.icon name={icon} class="size-4 shrink-0" /> {label}
+              <.icon
+                :if={@branch == branch}
+                name="hero-check-circle-solid"
+                class="ms-auto size-4 shrink-0"
+              />
+            </span>
+            <span class="text-pretty text-sm font-medium leading-5">{prompt}</span>
+          </button>
+        </div>
+        <div
+          aria-hidden="true"
+          class={[
+            "h-4 w-px bg-primary max-sm:mx-auto",
+            if(@branch == "answer", do: "sm:ms-[25%]", else: "sm:ms-[75%]")
+          ]}
+        >
+        </div>
+        <div
+          id="home-example-reply"
+          role="status"
+          aria-atomic="true"
+          class="rounded-xl border border-primary/40 bg-base-200 px-4 py-3"
+        >
+          <p class="flex items-center gap-1.5 text-xs font-semibold text-primary">
+            <.icon name="hero-sparkles" class="size-4" /> Example AI reply
+          </p>
+          <p class="mt-1 text-pretty text-sm leading-6">
+            <%= if @branch == "passage" do %>
+              With an alphabet of A and B, the only two-letter books are AA, AB, BA and BB. Allow any length and the list never ends.
+            <% else %>
+              You could check the story against a diary. But if the diary came from the same library, you’d still need outside evidence to trust it.
+            <% end %>
+          </p>
+        </div>
+      </div>
     </figure>
     """
   end
@@ -97,6 +132,7 @@ defmodule DialecticWeb.LearningPreview do
     >
       <figcaption class="flex flex-wrap items-center gap-2 rounded-t-xl border-b border-accent/35 bg-accent/12 px-4 py-3 text-sm font-semibold sm:px-5">
         <.icon name="hero-squares-2x2" class="h-4 w-4 text-accent" /> My Learning
+        <span class="ms-auto font-normal text-muted-content">Example</span>
       </figcaption>
       <div class="px-4 py-4 sm:px-5">
         <div
@@ -137,6 +173,12 @@ defmodule DialecticWeb.LearningPreview do
             <span class="sr-only">Matching highlight:</span>
             {@excerpt}
           </blockquote>
+          <p id="home-preview-note" class="mt-3 text-sm leading-6">
+            <span class="flex items-center gap-1.5 font-semibold text-accent">
+              <.icon name="hero-lock-closed" class="size-3.5" /> Your private note
+            </span>
+            A finite library could still be too big to search. How would anyone find a particular book?
+          </p>
         </div>
       </div>
     </figure>

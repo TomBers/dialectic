@@ -4,6 +4,34 @@ defmodule Dialectic.Community do
   alias Dialectic.GridActivity.{Actions, Log}
   alias Dialectic.Repo
 
+  def home_questions do
+    questions =
+      from g in Graph,
+        join: author in User,
+        on: author.id == g.user_id,
+        where: g.is_published and g.is_public and (g.is_deleted == false or is_nil(g.is_deleted)),
+        where:
+          not is_nil(g.slug) and g.slug != "" and like(g.title, "%?") and
+            fragment("length(?) <= 110", g.title),
+        windows: [
+          creator: [partition_by: g.user_id, order_by: [desc: g.inserted_at, asc: g.title]]
+        ],
+        select: %{
+          slug: g.slug,
+          title: g.title,
+          username: author.username,
+          started: g.inserted_at,
+          rank: over(row_number(), :creator)
+        }
+
+    Repo.all(
+      from q in subquery(questions),
+        order_by: [asc: q.rank, desc: q.started, asc: q.title],
+        limit: 3,
+        select: %{slug: q.slug, title: q.title, username: q.username}
+    )
+  end
+
   def summaries do
     from g in Graph,
       where: g.is_published and g.is_public and (g.is_deleted == false or is_nil(g.is_deleted)),

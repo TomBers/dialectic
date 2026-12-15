@@ -3,7 +3,7 @@ defmodule DialecticWeb.HomeLive do
 
   alias DialecticWeb.LearningPreview
 
-  @description "Turn a question into a map of ideas. Clarify terms, check sources and make connections, then save what you learn in My Learning or share it with others."
+  @description "Ask about a whole AI answer or a single passage. Follow connected questions, organise notes in My Learning and share a conversation or a highlighted passage."
 
   @social_channels [
     %{
@@ -46,16 +46,49 @@ defmodule DialecticWeb.HomeLive do
 
   on_mount {DialecticWeb.UserAuth, :mount_current_user}
 
+  defp community_examples(:dev) do
+    [
+      %{
+        slug: "how-can-you-trust-experts-without-surrendering-you-2aa336",
+        title: "How can you trust experts without surrendering your judgment?",
+        username: "TomBers"
+      },
+      %{
+        slug: "what-is-freedom-of-the-press-c97904",
+        title: "What is freedom of the press?",
+        username: "TomBers"
+      },
+      %{
+        slug: "what-would-wittgenstein-make-of-language-models-a79fe8",
+        title: "What would Wittgenstein make of language models?",
+        username: "TomBers"
+      }
+    ]
+  end
+
+  defp community_examples(_env), do: Dialectic.Community.home_questions()
+
   @impl true
   def mount(_params, _session, socket) do
     {:ok,
-     assign(socket,
+     socket
+     |> assign(
        og_image: DialecticWeb.Endpoint.url() <> ~p"/images/rationalgrid-social.png",
        page_title: "RationalGrid",
        json_ld: homepage_json_ld(),
        page_description: @description,
-       social_channels: @social_channels
-     ), layout: false}
+       social_channels: @social_channels,
+       example_branch: "passage"
+     )
+     |> stream_configure(:questions, dom_id: &"home-question-#{&1.slug}")
+     |> stream(:questions, community_examples(Application.fetch_env!(:dialectic, :env))),
+     layout: false}
+  end
+
+  @impl true
+  def handle_event("choose_branch", %{"branch" => branch}, socket)
+      when branch in ["answer", "passage"] do
+    {:noreply, assign(socket, :example_branch, branch)}
   end
 
   @impl true
@@ -77,7 +110,7 @@ defmodule DialecticWeb.HomeLive do
       <div id="home" class="min-h-screen bg-base-300 text-base-content antialiased">
         <section
           id="home-hero"
-          class="relative isolate min-h-[72svh] overflow-hidden border-b border-line bg-neutral text-base-content sm:min-h-[78svh]"
+          class="relative isolate overflow-hidden border-b border-line bg-neutral text-base-content"
           aria-labelledby="home-hero-title"
         >
           <img
@@ -108,7 +141,7 @@ defmodule DialecticWeb.HomeLive do
           >
           </div>
 
-          <div class="mx-auto grid min-h-[72svh] w-full max-w-7xl items-center gap-12 px-5 py-16 sm:min-h-[78svh] sm:px-8 lg:grid-cols-2 lg:items-center lg:px-10">
+          <div class="mx-auto grid w-full max-w-7xl items-center gap-9 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-12 lg:px-10 lg:py-16">
             <div class="max-w-4xl">
               <p class="flex items-center gap-3 text-xl font-semibold text-base-content">
                 <img
@@ -120,20 +153,23 @@ defmodule DialecticWeb.HomeLive do
                   class="h-9 w-9 shrink-0"
                 />
                 <span id="home-hero-brand">RationalGrid</span>
-                <span id="home-hero-descriptor" class="text-sm font-normal text-primary">
-                  Your AI workshop
-                </span>
               </p>
               <h1
                 id="home-hero-title"
-                class="mt-7 text-4xl font-semibold leading-[1.08] tracking-[-0.035em] text-base-content sm:text-5xl xl:text-6xl"
+                class="mt-5 text-balance font-serif text-4xl font-semibold leading-[1.06] tracking-tight text-base-content sm:text-5xl xl:text-6xl"
               >
-                Learn today. <span class="text-primary">Remember tomorrow.</span>
+                AI conversations <span class="text-primary">you can build on.</span>
               </h1>
-              <p id="home-hero-subheading" class="mt-6 max-w-xl text-lg leading-8 text-base-content">
-                Go beyond easy answers and arguments that hide behind jargon. Explore ideas in depth, remember what you learn, and share your thinking with others.
+              <p
+                id="home-hero-subheading"
+                class="mt-5 max-w-lg text-pretty text-base leading-7 text-base-content sm:text-lg sm:leading-8"
+              >
+                Ask about a whole answer or select a passage. Your follow-ups form a grid that maps the conversation. Return to any branch, take it further or share it with someone else.
               </p>
-              <div id="start-here" class="mt-7 scroll-mt-24">
+              <div
+                id="start-here"
+                class="mt-7 flex scroll-mt-24 flex-wrap items-center gap-x-5 gap-y-2"
+              >
                 <.link
                   id={
                     if(@current_user, do: "home-hero-start-grid-link", else: "home-hero-sign-up-link")
@@ -146,15 +182,61 @@ defmodule DialecticWeb.HomeLive do
                   data-analytics-location="home_hero"
                   class="daisy-btn daisy-btn-accent daisy-btn-lg px-5 text-base focus-visible:outline-primary"
                 >
-                  {if @current_user, do: "Create a grid", else: "Create a free account"}
+                  {if @current_user, do: "New private grid", else: "Create a free account"}
                   <.icon name="hero-arrow-right" class="h-4 w-4" />
                 </.link>
+                <.link
+                  :if={!@current_user}
+                  id="home-hero-community"
+                  navigate={~p"/community"}
+                  data-analytics-event="community_clicked"
+                  data-analytics-location="home_hero"
+                  class="inline-flex min-h-11 items-center gap-2 rounded text-base font-semibold text-primary hover:underline focus-visible:outline-primary"
+                >
+                  Explore Community <.icon name="hero-arrow-right" class="size-4" />
+                </.link>
+                <.link
+                  :if={@current_user}
+                  id="home-hero-learning"
+                  href={~p"/my/learning"}
+                  class="inline-flex min-h-11 items-center gap-2 rounded text-base font-semibold text-primary hover:underline focus-visible:outline-primary"
+                >
+                  Open My Learning <.icon name="hero-arrow-right" class="size-4" />
+                </.link>
               </div>
+              <p
+                :if={!@current_user}
+                id="home-privacy"
+                class="mt-3 flex items-center gap-2 text-sm text-muted-content"
+              >
+                <.icon name="hero-lock-closed" class="size-4 shrink-0" />
+                Your first grid starts private. You choose what to share.
+              </p>
             </div>
 
-            <div id="home-hero-tour" class="min-w-0">
-              <p class="mb-3 text-sm font-semibold text-primary">See how RationalGrid works</p>
-              <div class="border border-line bg-neutral p-2 shadow-2xl sm:p-3">
+            <LearningPreview.grid branch={@example_branch} />
+          </div>
+        </section>
+
+        <section id="home-grid-story" aria-labelledby="home-explore-title" class="scroll-mt-16">
+          <div class="mx-auto grid w-full max-w-6xl gap-6 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-y-0 lg:gap-x-16">
+            <div class="md:self-end">
+              <h2
+                id="home-explore-title"
+                class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
+              >
+                What would you ask next?
+              </h2>
+              <p class="mt-4 max-w-prose text-pretty text-base leading-7 text-base-content">
+                Read one path in Document view. Switch to Grid view to see how the ideas connect. Try a thinking tool when you want a different angle.
+              </p>
+            </div>
+            <div
+              id="home-tour"
+              class="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1 md:self-center"
+            >
+              <p class="mb-3 text-sm font-semibold text-primary">Watch a conversation take shape</p>
+              <div class="rounded-xl border border-line bg-neutral p-2 sm:p-3">
                 <div
                   id="home-example-video"
                   class="relative aspect-video w-full overflow-hidden bg-neutral"
@@ -173,7 +255,7 @@ defmodule DialecticWeb.HomeLive do
                     width="768"
                     height="432"
                     class="h-full w-full object-cover"
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                   />
                   <button
@@ -189,31 +271,12 @@ defmodule DialecticWeb.HomeLive do
                 </div>
               </div>
             </div>
-          </div>
-        </section>
-
-        <section id="home-grid-story" aria-labelledby="home-explore-title" class="scroll-mt-16">
-          <div class="mx-auto grid w-full max-w-6xl gap-6 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] md:gap-y-0 lg:gap-x-16">
-            <div class="md:self-end">
-              <h2
-                id="home-explore-title"
-                class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
-              >
-                Explore a question
-              </h2>
-              <p class="mt-4 max-w-prose text-pretty text-base leading-7 text-base-content">
-                Select a phrase in an answer and follow the questions it raises. The grid keeps each branch connected to the passage that sparked it.
-              </p>
-            </div>
-            <div class="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center">
-              <LearningPreview.grid />
-            </div>
             <div class="md:self-start">
               <ul id="home-exploration-tools" role="list" class="space-y-2 md:mt-5">
                 <%= for {key, prompt} <- [
-                  {"clarify", "What does ‘infinite’ mean here?"},
-                  {"what_if", "What if the books had no fixed length?"},
-                  {"related_ideas", "Which other stories explore infinity?"}
+                  {"clarify", "What does “every possible book” mean?"},
+                  {"what_if", "What if the library had a perfect catalogue?"},
+                  {"related_ideas", "How is the internet like Borges’s library?"}
                 ] do %>
                   <% control = ThinkingTools.control(key) %>
                   <li>
@@ -232,6 +295,17 @@ defmodule DialecticWeb.HomeLive do
                   </li>
                 <% end %>
               </ul>
+              <.link
+                id="home-guide-thinking"
+                href={ThinkingTools.href("learning_plan")}
+                class="mt-4 flex items-start gap-3 rounded-lg bg-primary/10 p-3 hover:bg-primary/15 focus-visible:outline-primary"
+              >
+                <.icon name="hero-academic-cap" class="mt-0.5 size-5 shrink-0 text-primary" />
+                <span class="text-sm leading-6">
+                  <span class="block font-semibold text-primary">Guide my thinking</span>
+                  Turn this on when asking a question to get a learning plan with suggested follow-ups.
+                </span>
+              </.link>
               <.link
                 id="home-thinking-tools-link"
                 href={~p"/features/thinking-tools"}
@@ -254,62 +328,32 @@ defmodule DialecticWeb.HomeLive do
                 id="home-learning-title"
                 class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
               >
-                Keep what you learn
+                Pick up where you left off
               </h2>
               <div class="mt-5 space-y-4">
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/12 text-primary">
-                    <.icon name="hero-folder" class="size-4" />
+                <div
+                  :for={
+                    {id, icon, title, description} <- [
+                      {"home-recall", "hero-bookmark", "Save the part that matters",
+                       "Bookmark an answer or highlight a passage. Add a private note about why you saved it or what you still want to ask."},
+                      {"home-learning-organise", "hero-folder", "Collect ideas across conversations",
+                       "Use topics to find related grids. In Unfiled, select several grids and put them in a collection or folder for your project."},
+                      {"home-learning-search", "hero-magnifying-glass", "Find your way back",
+                       "Continue from your last reading position in My Learning, or search your answers, highlights and notes to reopen a passage in context."}
+                    ]
+                  }
+                  class="flex items-start gap-3"
+                >
+                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/12 text-accent">
+                    <.icon name={icon} class="size-4" />
                   </span>
                   <div>
-                    <h3 class="font-semibold leading-6">Organise by topic or project</h3>
+                    <h3 class="font-semibold leading-6">{title}</h3>
                     <p
-                      id="home-learning-organise"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
+                      id={id}
+                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-muted-content"
                     >
-                      Grid tags become Topics in My Learning. Build your own Collections and folders to organise a subject or project your way.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-info/12 text-info">
-                    <.icon name="hero-magnifying-glass" class="size-4" />
-                  </span>
-                  <div>
-                    <h3 class="font-semibold leading-6">Find the passage you remember</h3>
-                    <p
-                      id="home-learning-search"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
-                    >
-                      Search across My Learning or within a collection. Find matches in grid titles, answers, sources and highlights, then open them in context.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/12 text-warning">
-                    <.icon name="hero-bookmark" class="size-4" />
-                  </span>
-                  <div>
-                    <h3 class="font-semibold leading-6">Revisit what you saved</h3>
-                    <p
-                      id="home-recall"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
-                    >
-                      Bookmark an answer or highlight a passage. A few days later, explain an idea from memory and reopen what you saved to check it.
-                    </p>
-                  </div>
-                </div>
-                <div class="flex items-start gap-3">
-                  <span class="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-accent/19 text-accent">
-                    <.icon name="hero-share" class="size-4" />
-                  </span>
-                  <div>
-                    <h3 class="font-semibold leading-6">Share what you found</h3>
-                    <p
-                      id="home-share"
-                      class="mt-1 max-w-prose text-pretty text-sm leading-6 text-base-content"
-                    >
-                      Send someone a link to a grid or a highlighted passage. Make a grid public to let others discover it in Community.
+                      {description}
                     </p>
                   </div>
                 </div>
@@ -338,6 +382,61 @@ defmodule DialecticWeb.HomeLive do
             </div>
 
             <LearningPreview.library />
+          </div>
+        </section>
+
+        <section
+          id="home-community-story"
+          aria-labelledby="home-community-title"
+          class="border-t border-line"
+        >
+          <div class="mx-auto grid w-full max-w-6xl items-center gap-7 px-5 py-10 sm:px-8 sm:py-14 md:grid-cols-2 lg:gap-16">
+            <div>
+              <h2
+                id="home-community-title"
+                class="text-balance font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
+              >
+                Start with someone else’s question
+              </h2>
+              <p class="mt-4 max-w-prose text-pretty leading-7">
+                Explore public conversations in Community. Follow a branch that interests you, save a passage or join an open discussion with your own question.
+              </p>
+              <.link
+                id="home-example-grid-link"
+                navigate={~p"/community"}
+                data-analytics-event="community_clicked"
+                data-analytics-location="home_community"
+                class="mt-4 inline-flex min-h-11 items-center gap-2 rounded text-base font-semibold text-primary hover:underline focus-visible:outline-primary"
+              >
+                Explore Community <.icon name="hero-arrow-right" class="size-4" />
+              </.link>
+            </div>
+            <div class="min-w-0">
+              <div id="home-community-questions" phx-update="stream" class="divide-y divide-line">
+                <.link
+                  :for={{id, question} <- @streams.questions}
+                  id={id}
+                  href={"https://rationalgrid.ai" <> graph_path(question, "1", community: ~p"/community")}
+                  class="group flex min-h-12 items-center justify-between gap-4 rounded-sm py-4 hover:text-primary focus-visible:outline-primary"
+                >
+                  <span class="min-w-0">
+                    <span class="block font-serif text-xl font-medium leading-snug wrap-anywhere">{question.title}</span>
+                    <span
+                      :if={question.username not in [nil, ""]}
+                      class="mt-1 block text-sm text-muted-content wrap-anywhere"
+                    >Started by {question.username}</span>
+                  </span>
+                  <.icon name="hero-arrow-up-right" class="size-4 shrink-0 text-primary" />
+                </.link>
+              </div>
+              <p
+                id="home-share"
+                class="mt-3 flex items-start gap-3 rounded-lg bg-base-100 p-4 text-sm leading-6"
+              >
+                <.icon name="hero-share" class="mt-1 size-4 shrink-0 text-primary" />
+                <span><strong class="block font-semibold">Share your own thinking</strong>Send a link to a grid or a highlighted passage. You can also make a grid public so others can discover it in Community. Your notes stay private.</span>
+              </p>
+            </div>
           </div>
         </section>
 
