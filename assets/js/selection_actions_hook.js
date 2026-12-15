@@ -25,6 +25,15 @@ const SelectionActionsHook = {
     this.handleEvent("selection:result", (result) => this.handleResult(result));
     syncInquiryShortcutLabels(this.el);
 
+    this.toolbar = this.componentEl?.querySelector("[data-passage-toolbar]");
+    if (this.toolbar) {
+      this.dismissToolbar = (event) => {
+        if (!(event.target instanceof Node) || !this.toolbar.contains(event.target)) this.toolbar.hidden = true;
+      };
+      document.addEventListener("pointerdown", this.dismissToolbar);
+      document.addEventListener("scroll", this.dismissToolbar, true);
+      window.addEventListener("resize", this.dismissToolbar);
+    }
     this.showEventName = this.answerContext() ? "answer:show" : "selection:show";
     window.addEventListener(this.showEventName, this.handleSelectionShow);
     window.addEventListener("keydown", this.handleKeydown);
@@ -42,6 +51,11 @@ const SelectionActionsHook = {
 
   destroyed() {
     document.removeEventListener("selectionchange", this.handleNativeSelectionChange);
+    if (this.toolbar) {
+      document.removeEventListener("pointerdown", this.dismissToolbar);
+      document.removeEventListener("scroll", this.dismissToolbar, true);
+      window.removeEventListener("resize", this.dismissToolbar);
+    }
     this.saveDraft();
     this.toolsMenu?.destroy();
     this.el.removeEventListener("input", this.onDraftInput);
@@ -105,6 +119,17 @@ const SelectionActionsHook = {
     this.resetClientControls();
     this.syncCanEditState();
     this.syncExistingHighlightState();
+    const { anchor, source } = event.detail;
+    if (this.toolbar && anchor) {
+      this.selectionSource = source;
+      this.toolbar.hidden = false;
+      const { offsetWidth: width, offsetHeight: height } = this.toolbar;
+      const left = Math.min(window.innerWidth - width - 8, anchor.left + (anchor.width - width) / 2);
+      const top = anchor.top > height + 64 ? anchor.top - height - 8 : anchor.bottom + 8;
+      this.toolbar.style.left = `${Math.max(8, left)}px`;
+      this.toolbar.style.top = `${Math.max(8, Math.min(top, window.innerHeight - height - 8))}px`;
+      return;
+    }
     this.showModal();
   },
 
@@ -195,7 +220,10 @@ const SelectionActionsHook = {
     const draft = this.drafts[this.draftKey()];
     if (input) input.value = typeof draft === "string" ? draft : draft?.input || "";
     const learning = this.modalEl?.querySelector('input[type="checkbox"][name="guided_learning"]');
-    if (learning) learning.checked = draft?.guidedLearning === true;
+    if (learning) {
+      learning.checked = draft?.guidedLearning === true;
+      learning.dispatchEvent(new Event("input", { bubbles: true }));
+    }
     input?.dispatchEvent(new Event("input", { bubbles: true }));
     this.setStatus("");
     this.resetCopyFeedback();
@@ -274,6 +302,20 @@ const SelectionActionsHook = {
   },
 
   handleClick(event) {
+    const quick = event.target.closest("[data-passage-action]");
+    if (quick && this.toolbar?.contains(quick)) {
+      this.toolbar.hidden = true;
+      const action = quick.dataset.passageAction;
+      if (action === "copy") {
+        this.copySelectedText();
+      } else {
+        this.showModal();
+        this.previousFocus = this.selectionSource?.closest("article[tabindex], #side-drawer-scroll") || this.previousFocus;
+        if (action === "ask") this.modalEl.querySelector("[data-selection-input]:not(:disabled)")?.focus();
+        else this.submitAction(action);
+      }
+      return;
+    }
     const copyEl = event.target.closest("[data-selection-copy]");
     if (copyEl && this.el.contains(copyEl)) {
       event.preventDefault();
@@ -315,7 +357,7 @@ const SelectionActionsHook = {
     copyToClipboard(copiedSelection.selectedText).then(() => {
       showToast("Selected text copied.", { id: "selection-copy-toast" });
 
-      if (this.selectionData !== copiedSelection) return;
+      if (!copyEl || this.selectionData !== copiedSelection) return;
 
       const label = copyEl.querySelector("[data-selection-copy-label]");
       const icon = copyEl.querySelector("[data-selection-copy-icon]");
@@ -363,7 +405,10 @@ const SelectionActionsHook = {
     const requestId = crypto.randomUUID();
     this.pendingRequest = { id: requestId, action, draftKey: this.draftKey() };
     this.setPending(true);
-    this.setStatus(action === "comment" ? "Posting…" : ["highlight_only", "bookmark"].includes(action) ? "Saving…" : "Starting AI response…");
+    const message = action === "comment" ? "Posting…"
+      : ["highlight_only", "share_quote", "bookmark"].includes(action) ? "Saving…"
+      : extra.guided_learning ? "Creating your learning plan…" : "Starting AI response…";
+    this.setStatus(message);
     this.pushEventTo(this.componentEl, "action", {
       ...this.selectionData,
       action,
@@ -387,11 +432,15 @@ const SelectionActionsHook = {
         const input = this.modalEl?.querySelector("[data-selection-input]");
         if (input) input.value = "";
         const learning = this.modalEl?.querySelector('input[type="checkbox"][name="guided_learning"]');
-        if (learning) learning.checked = false;
+        if (learning) {
+          learning.checked = false;
+          learning.dispatchEvent(new Event("input", { bubbles: true }));
+        }
         delete this.drafts[request.draftKey];
         this.persistDrafts();
       }
       this.closeModal();
+      if (request.action === "highlight_only") showToast("Highlight saved in My Learning");
     } else {
       this.setStatus(result.message || "Could not save. Your draft is still here.");
     }
@@ -488,6 +537,17 @@ const SelectionActionsHook = {
   },
 
   handleKeydown(event) {
+    if (this.toolbar && !this.toolbar.hidden) {
+      if (event.key === "Escape") this.toolbar.hidden = true;
+      if (event.key === "Tab" && !event.shiftKey && !this.toolbar.contains(event.target)) {
+        event.preventDefault();
+        this.toolbar.querySelector("button")?.focus({ preventScroll: true });
+      } else if (event.key === "Tab" && this.toolbar.contains(event.target)) {
+        const buttons = this.toolbar.querySelectorAll("button");
+        if (event.target === (event.shiftKey ? buttons[0] : buttons[buttons.length - 1])) this.toolbar.hidden = true;
+      }
+      return;
+    }
     if (!(event.target instanceof Element) || !this.modalOpen() || event.isComposing || event.repeat) return;
     if (!this.modalEl.contains(event.target)) return;
     if (event.defaultPrevented) return;

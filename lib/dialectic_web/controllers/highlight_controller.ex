@@ -16,24 +16,15 @@ defmodule DialecticWeb.HighlightController do
         {:error, :not_found}
 
       Dialectic.DbActions.Sharing.can_access?(current_user, graph, token_param) ->
-        criteria = [mudg_id: mudg_id]
+        highlights =
+          case params["node_id"] do
+            nil ->
+              Highlights.for_reader(mudg_id, current_user)
 
-        criteria =
-          if node_id = params["node_id"] do
-            criteria ++ [node_id: node_id]
-          else
-            criteria
+            node_id ->
+              Enum.filter(Highlights.for_reader(mudg_id, current_user), &(&1.node_id == node_id))
           end
 
-        # Optional: filter by creator if "created_by_user_id" is present
-        criteria =
-          if user_id = params["created_by_user_id"] do
-            criteria ++ [created_by_user_id: user_id]
-          else
-            criteria
-          end
-
-        highlights = Highlights.list_highlights_with_links(criteria)
         render(conn, :index, highlights: highlights)
 
       is_nil(current_user) ->

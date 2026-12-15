@@ -92,13 +92,14 @@ defmodule DialecticWeb.OutlineGraphLive do
         )
       )
 
+    branch_root = current_selected_node(socket.assigns.graph_id, params["branch"])
     path_endpoint = current_selected_node(socket.assigns.graph_id, params["path"])
 
     selected_node =
       if params["node"] do
         resolve_target_node(socket.assigns.graph_id, params)
       else
-        path_endpoint || resolve_target_node(socket.assigns.graph_id, params)
+        branch_root || path_endpoint || resolve_target_node(socket.assigns.graph_id, params)
       end
 
     previous_node_id = socket.assigns.selected_node_id
@@ -116,13 +117,24 @@ defmodule DialecticWeb.OutlineGraphLive do
     share_highlight =
       HighlightShare.highlight_for_graph(socket.assigns.graph_struct, highlight_id)
 
+    highlight_id = if share_highlight, do: highlight_id
+
+    selected_node =
+      if share_highlight,
+        do:
+          current_selected_node(socket.assigns.graph_id, share_highlight.node_id) || selected_node,
+        else: selected_node
+
     requested_path_ids =
-      if path_endpoint do
-        socket.assigns.graph_id
-        |> build_selected_path(path_endpoint)
-        |> Enum.map(& &1.id)
-      else
-        []
+      cond do
+        branch_root ->
+          DialecticWeb.GridJourney.branch_ids(socket.assigns.graph_id, branch_root.id)
+
+        path_endpoint ->
+          socket.assigns.graph_id |> build_selected_path(path_endpoint) |> Enum.map(& &1.id)
+
+        true ->
+          []
       end
 
     path_focus_ids =
@@ -132,6 +144,8 @@ defmodule DialecticWeb.OutlineGraphLive do
 
     socket =
       socket
+      |> assign(:linked_quote, share_highlight)
+      |> assign(:reader_branch_root, if(branch_root && path_focus_ids != [], do: branch_root.id))
       |> assign(:path_focus_ids, path_focus_ids)
       |> assign_selected_node(selected_node)
       |> maybe_scroll_to_reader_node(previous_node_id, selected_node, highlight_id)
@@ -143,6 +157,14 @@ defmodule DialecticWeb.OutlineGraphLive do
       if params["tools"] == "reading-style",
         do: push_event(socket, "open_reader_tools", %{}),
         else: socket
+
+    if connected?(socket) && selected_node && previous_node_id != selected_node.id do
+      Dialectic.ReadingPositions.remember(
+        socket.assigns.current_user,
+        socket.assigns.graph_id,
+        selected_node.id
+      )
+    end
 
     if params["ask"] == "true" do
       handle_event("open_follow_up", %{}, socket)
@@ -355,7 +377,12 @@ defmodule DialecticWeb.OutlineGraphLive do
 
     if socket.assigns.can_edit && node && contribution_target?(node) do
       open_node_id = if socket.assigns.answer_drawer_node_id == node_id, do: nil, else: node_id
-      {:noreply, assign(socket, :answer_drawer_node_id, open_node_id)}
+
+      if open_node_id do
+        handle_event("open_follow_up", %{"id" => open_node_id}, socket)
+      else
+        {:noreply, assign(socket, :answer_drawer_node_id, nil)}
+      end
     else
       {:noreply, socket}
     end
@@ -384,12 +411,30 @@ defmodule DialecticWeb.OutlineGraphLive do
   end
 
   def handle_event("open_follow_up", params, socket) do
+    chain = socket.assigns.visible_reading_chain
+    target = params["id"] || socket.assigns.selected_node_id
+
     node =
-      Enum.find(
-        socket.assigns.visible_reading_chain,
-        &(&1.id == params["id"] && contribution_target?(&1))
-      ) ||
-        Enum.find(Enum.reverse(socket.assigns.visible_reading_chain), &contribution_target?/1)
+      case Enum.drop_while(chain, &(&1.id != target)) do
+        [current | rest] ->
+          cond do
+            params["id"] && contribution_target?(current) ->
+              current
+
+            current.class in ["question", "origin"] || current.id == "1" ->
+              Enum.find(rest, &contribution_target?/1) ||
+                if(contribution_target?(current), do: current)
+
+            contribution_target?(current) ->
+              current
+
+            true ->
+              nil
+          end
+
+        [] ->
+          nil
+      end
 
     if socket.assigns.can_edit && node do
       {:noreply,
@@ -410,6 +455,15 @@ defmodule DialecticWeb.OutlineGraphLive do
   end
 
   @impl true
+  def handle_event("private_copy", _, socket) do
+    GraphHelpers.private_copy(socket, socket.assigns.selected_node_id)
+  end
+
+  def handle_event("open_existing_question", %{"id" => id}, socket) do
+    target = GraphHelpers.follow_up_target(socket.assigns.graph_id, id)
+    handle_event("navigate_to_node", %{"node_id" => target}, socket)
+  end
+
   def handle_event("navigate_to_node", %{"node_id" => node_id}, socket) do
     {:noreply, navigate_to_node(socket, node_id)}
   end
@@ -422,7 +476,7 @@ defmodule DialecticWeb.OutlineGraphLive do
       node_id ->
         {:noreply,
          socket
-         |> assign(new_thought_ids: [], path_focus_ids: [])
+         |> assign(new_thought_ids: [], path_focus_ids: [], reader_branch_root: nil)
          |> navigate_to_node(node_id)}
     end
   end
@@ -438,6 +492,12 @@ defmodule DialecticWeb.OutlineGraphLive do
       Enum.find(socket.assigns.visible_reading_chain, fn node -> node.id == node_id end)
 
     if reading_node do
+      Dialectic.ReadingPositions.remember(
+        socket.assigns.current_user,
+        socket.assigns.graph_id,
+        reading_node.id
+      )
+
       selected_path = build_selected_path(socket.assigns.graph_id, reading_node)
       selected_path_ids = MapSet.new(Enum.map(selected_path, & &1.id))
 
@@ -642,7 +702,7 @@ defmodule DialecticWeb.OutlineGraphLive do
       |> assign(:search_highlight, highlight)
       |> then(fn current_socket ->
         if current_socket.assigns.selected_node_id == node_id,
-          do: current_socket,
+          do: push_event(current_socket, "scroll_to_reader_node", %{id: node_id}),
           else: navigate_to_node(current_socket, node_id)
       end)
 
@@ -698,7 +758,7 @@ defmodule DialecticWeb.OutlineGraphLive do
     {_graph_struct, graph} = GraphManager.get_graph(graph_db.title)
 
     graph_topic = "graph_update:#{graph_db.title}"
-    highlights = Highlights.list_highlights_with_links(mudg_id: graph_db.title)
+    highlights = Highlights.for_reader(graph_db.title, socket.assigns.current_user)
     base_url = DialecticWeb.Endpoint.url()
     canonical = canonical_graph_url(graph_db)
     description = reader_description(graph_db, graph)
@@ -727,12 +787,20 @@ defmodule DialecticWeb.OutlineGraphLive do
 
     if connected?(socket) do
       PubSub.subscribe(Dialectic.PubSub, graph_topic)
-      Highlights.subscribe(graph_db.title)
+      Highlights.subscribe(graph_db.title, socket.assigns.current_user)
     end
 
     outline_nodes = build_outline_nodes(graph_db.title, graph)
 
+    resume =
+      with %{id: id} = position <-
+             Dialectic.ReadingPositions.previous(socket.assigns.current_user, graph_db.title),
+           %{} = row <- Enum.find(outline_nodes, &(&1.id == id)) do
+        Map.put(position, :title, row.title)
+      end
+
     assign(socket,
+      resume: resume,
       graph_id: graph_db.title,
       graph_struct: graph_db,
       graph_creator: if(graph_db.user_id, do: Dialectic.Repo.get(User, graph_db.user_id)),
@@ -755,6 +823,7 @@ defmodule DialecticWeb.OutlineGraphLive do
       reader_appearance_status: nil,
       token: token_param,
       nav_params: token_params(token_param),
+      reader_branch_root: nil,
       can_edit:
         Dialectic.DbActions.Sharing.can_edit?(
           socket.assigns[:current_user],
@@ -825,7 +894,13 @@ defmodule DialecticWeb.OutlineGraphLive do
             :unnote -> MapSet.delete(socket.assigns.bookmarked_node_ids, node_id)
           end
 
-        {:noreply, assign(socket, :bookmarked_node_ids, bookmarked_node_ids)}
+        socket = assign(socket, :bookmarked_node_ids, bookmarked_node_ids)
+
+        {:noreply,
+         if(action == :note,
+           do: put_flash(socket, :info, "Answer bookmarked in My Learning."),
+           else: socket
+         )}
     end
   end
 
@@ -1088,13 +1163,7 @@ defmodule DialecticWeb.OutlineGraphLive do
     focused_path? =
       Enum.map(focused_outline_nodes, & &1.id) != Enum.map(outline_nodes, & &1.id)
 
-    terminal_node? =
-      case List.last(outline_nodes) do
-        nil -> false
-        node -> node.id == selected_node_id
-      end
-
-    focused_path? or terminal_node?
+    focused_path? && selected_node_id != "1" && length(focused_outline_nodes) > 1
   end
 
   defp maybe_scroll_to_reader_node(socket, _previous_node_id, _selected_node, highlight_id)
@@ -1127,9 +1196,13 @@ defmodule DialecticWeb.OutlineGraphLive do
   end
 
   defp push_highlights(socket) do
+    personal = socket.assigns.visible_highlights || []
+
+    highlights = Highlights.with_linked_quote(personal, socket.assigns[:linked_quote])
+
     push_event(socket, "highlights_loaded", %{
       graph_id: socket.assigns.graph_id,
-      highlights: serialize_highlights(socket.assigns.visible_highlights || [])
+      highlights: serialize_highlights(highlights)
     })
   end
 
@@ -1540,6 +1613,9 @@ defmodule DialecticWeb.OutlineGraphLive do
     end)
   end
 
+  defp finish_selection_action(socket, %{kind: :share_quote, highlight: highlight}),
+    do: {:noreply, assign(socket, show_share_modal: true, selected_share_highlight: highlight)}
+
   defp finish_selection_action(socket, %{kind: :highlight}), do: {:noreply, socket}
 
   defp finish_selection_action(socket, %{kind: :comment, node: node}) do
@@ -1595,7 +1671,11 @@ defmodule DialecticWeb.OutlineGraphLive do
             graph_path(
               socket.assigns.graph_struct,
               node.id,
-              reader_nav_params(socket.assigns.nav_params, socket.assigns.path_focus_ids)
+              reader_nav_params(
+                socket.assigns.nav_params,
+                socket.assigns.path_focus_ids,
+                socket.assigns.reader_branch_root
+              )
             )
         )
     end
@@ -1606,7 +1686,7 @@ defmodule DialecticWeb.OutlineGraphLive do
       socket.assigns.graph_struct,
       node_id,
       socket.assigns.nav_params
-      |> reader_nav_params(socket.assigns.path_focus_ids)
+      |> reader_nav_params(socket.assigns.path_focus_ids, socket.assigns.reader_branch_root)
       |> Keyword.put(:highlight, highlight_id)
     )
   end
@@ -1640,9 +1720,12 @@ defmodule DialecticWeb.OutlineGraphLive do
     "Respond to this #{label}"
   end
 
-  defp reader_nav_params(nav_params, []), do: nav_params
+  defp reader_nav_params(nav_params, [], _), do: nav_params
 
-  defp reader_nav_params(nav_params, path_focus_ids) do
+  defp reader_nav_params(nav_params, _, root) when is_binary(root),
+    do: Keyword.put(nav_params, :branch, root)
+
+  defp reader_nav_params(nav_params, path_focus_ids, _) do
     Keyword.put(nav_params, :path, List.last(path_focus_ids))
   end
 

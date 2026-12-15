@@ -76,7 +76,13 @@ initDelayedAnalytics();
 initAnalyticsEventTracking();
 initProductAnalytics();
 
+import GridDivider from "./grid_divider.js";
+import { GridActions, GridOutline } from "./grid_controls.js";
+
 let hooks = {};
+hooks.GridDivider = GridDivider;
+hooks.GridActions = GridActions;
+hooks.GridOutline = GridOutline;
 hooks.NewGridDraft = NewGridDraft;
 
 // Hook - handles all positioning logic
@@ -482,14 +488,6 @@ hooks.GraphLayout = {
       if (this.el.id === "graph-layout" && !desktopGrid.matches) {
         this._applySideDrawerState(!this.sideDrawerOpen);
       }
-    });
-
-    this.handleEvent("focus_reader_composer", ({id}) => {
-      requestAnimationFrame(() => {
-        const composer = document.getElementById(`reader-answer-drawer-${id}`);
-        composer?.scrollIntoView({block: "center", behavior: "instant"});
-        composer?.querySelector("textarea, input:not([type=hidden])")?.focus({preventScroll: true});
-      });
     });
 
     this.el.addEventListener("toggle-mobile-outline", () => {

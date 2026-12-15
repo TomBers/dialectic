@@ -8,6 +8,20 @@ afterEach(() => {
 });
 
 describe("ReaderScrollHook", () => {
+  it("prioritises a linked question form over the answer scroll on mount", () => {
+    document.body.innerHTML = '<main data-selected-reader-node-id="2" data-composer-id="2"><div id="reader-answer-drawer-2"><textarea></textarea></div></main>';
+    const input = document.querySelector("textarea");
+    input.scrollIntoView = vi.fn();
+    const frames = [];
+    vi.stubGlobal("requestAnimationFrame", (callback) => frames.push(callback));
+    const hook = { ...ReaderScrollHook, el: document.querySelector("main") };
+    hook.mounted();
+    while (frames.length) frames.shift()();
+    expect(document.activeElement).toBe(input);
+    expect(input.scrollIntoView).toHaveBeenCalledWith({block: "center", behavior: "instant"});
+    hook.destroyed();
+  });
+
   it("updates the viewed node and URL as document sections scroll", () => {
     document.body.innerHTML = `
       <main id="reader">

@@ -364,7 +364,7 @@ defmodule DialecticWeb.GraphAccessTest do
 
     assert has_element?(
              owner_view,
-             "#node-tools-popover-#{response.id} [id^='node-tool-pros-cons-'][disabled]"
+             "#global-chat-form-tools-toolbar [id^='node-tool-pros-cons-'][disabled]"
            )
 
     render_click(visitor, "answer", %{"vertex" => %{"content" => "A blocked contribution"}})
@@ -381,7 +381,7 @@ defmodule DialecticWeb.GraphAccessTest do
 
     assert has_element?(
              owner_view,
-             "#node-tools-popover-#{response.id} [id^='node-tool-pros-cons-']:not([disabled])"
+             "#global-chat-form-tools-toolbar [id^='node-tool-pros-cons-']:not([disabled])"
            )
 
     render_click(visitor, "answer", %{"vertex" => %{"content" => "An allowed contribution"}})

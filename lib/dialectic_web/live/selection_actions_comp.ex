@@ -25,6 +25,7 @@ defmodule DialecticWeb.SelectionActionsComp do
   @selection_actions Map.merge(@critical_tool_actions, %{
                        "explain" => :explain,
                        "highlight_only" => :highlight_only,
+                       "share_quote" => :share_quote,
                        "pros_cons" => :pros_cons,
                        "related_ideas" => :related_ideas,
                        "ask_question" => :ask_question,
@@ -39,6 +40,7 @@ defmodule DialecticWeb.SelectionActionsComp do
     {:ok,
      socket
      |> assign(assigns)
+     |> assign_new(:public?, fn -> false end)
      |> assign_new(:highlight_only, fn -> false end)
      |> assign_new(:context, fn -> :selection end)
      |> assign_new(:simple_response?, fn -> false end)
@@ -83,7 +85,8 @@ defmodule DialecticWeb.SelectionActionsComp do
           socket.assigns.graph_id,
           node_id,
           start_offset,
-          end_offset
+          end_offset,
+          socket.assigns.current_user.id
         )
 
       selection_params = %{
@@ -153,6 +156,51 @@ defmodule DialecticWeb.SelectionActionsComp do
       data-draft-key={"#{@context}-drafts:#{@graph_id}:#{if(@current_user, do: @current_user.id, else: "guest")}"}
       data-guest-draft-key={if(@current_user, do: "#{@context}-drafts:#{@graph_id}:guest")}
     >
+      <div
+        :if={@context == :selection}
+        id={"passage-toolbar-#{@id}"}
+        data-passage-toolbar
+        phx-update="ignore"
+        hidden
+        role="group"
+        aria-label="Passage actions"
+        class="fixed z-[10010] max-w-[calc(100vw-1rem)] rounded-xl border border-strong-line bg-base-100 p-1 shadow-lg"
+      >
+        <div class="flex flex-wrap items-center gap-1">
+          <button
+            type="button"
+            id={"passage-ask-#{@id}"}
+            data-passage-action="ask"
+            class="daisy-btn daisy-btn-primary min-h-10 h-auto px-3 text-sm"
+          >
+            <.icon name="hero-chat-bubble-left-right" class="size-4" /> Ask about this
+          </button>
+          <button
+            :if={@current_user && @can_edit}
+            type="button"
+            id={"passage-highlight-#{@id}"}
+            data-passage-action="highlight_only"
+            class="daisy-btn daisy-btn-ghost min-h-10 h-auto px-2 text-sm"
+          >Highlight</button>
+          <button
+            type="button"
+            id={"passage-copy-#{@id}"}
+            data-passage-action="copy"
+            class="daisy-btn daisy-btn-ghost min-h-10 h-auto px-2 text-sm"
+          >Copy</button>
+          <button
+            :if={@current_user && @can_edit}
+            type="button"
+            id={"passage-share-#{@id}"}
+            data-passage-action="share_quote"
+            title="Save highlight and share quote"
+            aria-label="Save highlight and share quote"
+            class="daisy-btn daisy-btn-ghost min-h-10 h-auto px-2"
+          >
+            <.icon name="hero-share" class="size-4" />
+          </button>
+        </div>
+      </div>
       <dialog
         :if={@presentation == :modal}
         id={"selection-actions-modal-#{@id}"}
@@ -172,7 +220,7 @@ defmodule DialecticWeb.SelectionActionsComp do
               {cond do
                 @context == :answer -> "Respond to this answer"
                 @highlight_only -> "Save selected passage"
-                true -> "Selected passage actions"
+                true -> "Ask about this passage"
               end}
             </h2>
             <button
@@ -203,7 +251,7 @@ defmodule DialecticWeb.SelectionActionsComp do
         :if={@presentation == :drawer}
         id={"selection-actions-modal-#{@id}"}
         phx-update="ignore"
-        class="hidden rounded-xl border border-primary/35 bg-base-100 transition focus-within:border-accent/35 focus-within:ring-2 focus-within:ring-accent/70"
+        class="hidden rounded-xl border border-line bg-base-100"
         aria-hidden="true"
       >
         <div
@@ -229,6 +277,10 @@ defmodule DialecticWeb.SelectionActionsComp do
         else: "min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5"
       )
     ]}>
+      <div :if={@presentation == :drawer} id={"answer-context-#{@id}"} class="mb-3 px-1 text-sm">
+        <span class="text-muted-content">Responding to</span>
+        <span data-selection-text class="font-semibold wrap-anywhere">{@answer_title}</span>
+      </div>
       <div :if={@presentation == :modal}>
         <blockquote
           id={"selection-actions-passage-#{@id}"}
@@ -311,6 +363,7 @@ defmodule DialecticWeb.SelectionActionsComp do
       >
         <.live_component
           module={DialecticWeb.InquiryActionsComp}
+          public?={@public?}
           id={"selection-inquiry-actions-#{@id}"}
           owner_id={@id}
           context={@context}

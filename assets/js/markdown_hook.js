@@ -706,15 +706,9 @@ function readExistingFollowUpQuestions(root) {
 
   try {
     const questions = JSON.parse(raw);
-    if (!Array.isArray(questions)) return new Set();
-
-    return new Set(
-      questions
-        .map((question) => normalizedQuestionText(question))
-        .filter((question) => question !== ""),
-    );
+    return new Map(questions.map(({ question, id }) => [normalizedQuestionText(question), id]));
   } catch (_error) {
-    return new Set();
+    return new Map();
   }
 }
 
@@ -723,11 +717,29 @@ function buildFollowUpPanel(root, questions, askQuestion, existingQuestions) {
   panel.className = "not-prose follow-up-questions";
   panel.setAttribute("data-follow-up-question-panel", "true");
 
+  const canAsk = root.dataset.enhanceFollowUpQuestions !== "false";
+  if (canAsk && root.dataset.followUpAudience && questions.some(q => !existingQuestions.has(normalizedQuestionText(q)))) {
+    const notice = document.createElement("p");
+    notice.id = `${root.id}-follow-up-audience`;
+    notice.className = "text-xs text-muted-content";
+    notice.textContent = root.dataset.followUpAudience === "public"
+      ? "Ask AI adds the question and answer to this public conversation."
+      : "Ask AI adds the question and answer for everyone with access.";
+    panel.appendChild(notice);
+  }
+
   questions.forEach((question, index) => {
-    const alreadyAsked = existingQuestions.has(
+    const alreadyAsked = existingQuestions.get(
       normalizedQuestionText(question),
     );
+    if (!canAsk && !alreadyAsked) {
+      const item = document.createElement("p");
+      item.textContent = `${index + 1}. ${question}`;
+      panel.appendChild(item);
+      return;
+    }
     const button = document.createElement("button");
+    if (!alreadyAsked && root.dataset.followUpAudience) button.setAttribute("aria-describedby", `${root.id}-follow-up-audience`);
     button.type = "button";
     button.id = `${root.id || "markdown"}-follow-up-${index + 1}`;
     button.className = "daisy-btn daisy-btn-outline h-auto whitespace-normal follow-up-question";
@@ -735,11 +747,10 @@ function buildFollowUpPanel(root, questions, askQuestion, existingQuestions) {
     button.setAttribute(
       "aria-label",
       alreadyAsked
-        ? `Already asked follow-up question: ${question}`
+        ? `Read existing discussion: ${question}`
         : `Ask follow-up question: ${question}`,
     );
     if (alreadyAsked) {
-      button.disabled = true;
       button.setAttribute("data-follow-up-question-asked", "true");
     }
 
@@ -754,11 +765,15 @@ function buildFollowUpPanel(root, questions, askQuestion, existingQuestions) {
 
     const status = document.createElement("span");
     status.className = "follow-up-question-status";
-    status.textContent = alreadyAsked ? "Asked" : "Ask AI";
+    status.textContent = alreadyAsked ? "Read discussion →" : "Ask AI";
     button.append(number, text, status);
 
     button.addEventListener("click", async () => {
       if (typeof askQuestion !== "function") return;
+      if (alreadyAsked) {
+        askQuestion(question, alreadyAsked);
+        return;
+      }
       if (button.disabled) return;
 
       button.disabled = true;
@@ -797,6 +812,9 @@ export function enhanceFollowUpQuestions(root, askQuestion) {
 
     const questions = followUpQuestionsFromList(list);
     if (questions.length !== 3) return;
+
+    if (root.dataset.enhanceFollowUpQuestions === "false" &&
+        !questions.some(q => existingQuestions.has(normalizedQuestionText(q)))) return;
 
     const panel = buildFollowUpPanel(
       root,
@@ -926,7 +944,7 @@ function renderMdInto(el, askQuestion) {
       groundingSource +
       (hasMath && renderToString ? "|MATH_READY|" : "") +
       "|ENHANCE_FOLLOW_UPS|" +
-      enhanceFollowUpQuestionsEnabled,
+      enhanceFollowUpQuestionsEnabled + (el.dataset.followUpAudience || ""),
   );
   const serverFallbackPresent = el.querySelector(
     '[data-role="server-markdown-fallback"]',
@@ -955,7 +973,7 @@ function renderMdInto(el, askQuestion) {
   enhanceBlockquoteAttributions(el);
   renderGroundingReferences(el, readGroundingMetadata(el));
 
-  if (enhanceFollowUpQuestionsEnabled) {
+  if (enhanceFollowUpQuestionsEnabled || existingFollowUpQuestions !== "[]") {
     enhanceFollowUpQuestions(el, askQuestion);
   }
 
@@ -969,7 +987,8 @@ function renderMdInto(el, askQuestion) {
 const Markdown = {
   mounted() {
     this.el.__markdownDestroyed = false;
-    renderMdInto(this.el, (question) => {
+    renderMdInto(this.el, (question, existingId) => {
+      if (existingId) return this.pushEvent("open_existing_question", { id: existingId });
       return new Promise((resolve) => {
         const params = { vertex: { content: question } };
         if (this.el.dataset.followUpNodeId) params.node_id = this.el.dataset.followUpNodeId;
@@ -978,7 +997,8 @@ const Markdown = {
     });
   },
   updated() {
-    renderMdInto(this.el, (question) => {
+    renderMdInto(this.el, (question, existingId) => {
+      if (existingId) return this.pushEvent("open_existing_question", { id: existingId });
       return new Promise((resolve) => {
         const params = { vertex: { content: question } };
         if (this.el.dataset.followUpNodeId) params.node_id = this.el.dataset.followUpNodeId;

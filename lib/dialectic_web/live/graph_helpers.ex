@@ -43,12 +43,41 @@ defmodule DialecticWeb.GraphHelpers do
     |> Enum.filter(fn child ->
       Map.get(child, :class) == "question" and not Map.get(child, :deleted, false)
     end)
-    |> Enum.map(fn child -> child |> Map.get(:content, "") |> to_string() |> String.trim() end)
-    |> Enum.reject(&(&1 == ""))
+    |> Enum.map(fn child -> %{id: child.id, question: String.trim(child.content || "")} end)
+    |> Enum.reject(&(&1.question == ""))
     |> Jason.encode!()
   end
 
   def existing_follow_up_questions_json(_node), do: "[]"
+
+  def private_copy(socket, id) do
+    case Dialectic.DbActions.Graphs.private_copy(
+           socket.assigns.graph_id,
+           socket.assigns.current_user
+         ) do
+      {:ok, copy} ->
+        {:noreply,
+         Phoenix.LiveView.push_navigate(socket,
+           to: DialecticWeb.GraphPathHelper.graph_path(%{slug: copy.slug}, id)
+         )}
+
+      _ ->
+        {:noreply, Phoenix.LiveView.put_flash(socket, :error, "Could not create a private copy.")}
+    end
+  end
+
+  def follow_up_target(graph_id, id) do
+    case GraphActions.find_node(graph_id, id) do
+      %{class: "question", deleted: false} = question ->
+        case Enum.filter(live_children(question), &(&1.class == "answer")) do
+          [answer] -> answer.id
+          _ -> question.id
+        end
+
+      _ ->
+        id
+    end
+  end
 
   defp live_children(%{} = node) do
     node

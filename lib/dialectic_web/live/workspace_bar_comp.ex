@@ -56,7 +56,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
           class="daisy-btn daisy-btn-ghost h-auto workspace-action"
         >
           <.icon name="hero-arrow-left" class="h-4 w-4" />
-          <span class="hidden sm:inline">Back</span>
+          <span class="hidden sm:inline">{if @mode == :graph, do: @return_context.label, else: "Back"}</span>
         </.link>
         <h1
           id={@prefix <> "-title"}
@@ -130,6 +130,8 @@ defmodule DialecticWeb.WorkspaceBarComp do
   attr :layout_target, :string, required: true
   attr :chat_message_count, :integer, required: true
 
+  attr :allow_copy, :boolean, default: false
+
   def more_actions(assigns) do
     ~H"""
     <div class="mb-2 grid gap-0.5 border-b border-line pb-2" role="group" aria-label="Grid tools">
@@ -150,6 +152,17 @@ defmodule DialecticWeb.WorkspaceBarComp do
         class="daisy-btn daisy-btn-ghost h-auto min-h-11 w-full justify-start gap-3 px-3 text-sm"
       >
         <.icon name="hero-clock" class="h-4 w-4 text-muted-content" /> Grid history
+      </button>
+      <button
+        :if={@allow_copy}
+        id={@id <> "-private-copy"}
+        type="button"
+        phx-click="private_copy"
+        phx-disable-with="Creating copy…"
+        class="daisy-btn daisy-btn-ghost h-auto min-h-11 w-full justify-start gap-3 px-3 text-sm"
+      >
+        <.icon name="hero-document-duplicate" class="size-4 text-muted-content" />
+        Continue in a private copy
       </button>
       <GridChatComp.grid_chat_toggle
         message_count={@chat_message_count}

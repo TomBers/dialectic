@@ -88,8 +88,8 @@ it("switches regions with Shift+Tab while preserving forward Tab", () => {
   input.focus();
   input.value = "Keep this draft";
   expect(key("Tab").defaultPrevented).toBe(false);
-  expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(true);
-  expect(document.activeElement).toBe(grid);
+  expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(false);
+  expect(document.activeElement).toBe(input);
   expect(input.value).toBe("Keep this draft");
 });
 
@@ -137,8 +137,8 @@ it("leaves Shift+Tab outside the workspace, F6, and forward Tab untouched", () =
   expect(key("F6").defaultPrevented).toBe(false);
   expect(key("Tab").defaultPrevented).toBe(false);
   input.focus();
-  key("Tab", { shiftKey: true });
-  expect(document.activeElement).toBe(grid);
+  expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(false);
+  expect(document.activeElement).toBe(input);
 });
 
 it("leaves Shift+Tab inside dialogs to their focus cycle", () => {
@@ -172,8 +172,8 @@ it("tracks focus inside the form without taking focus from its controls", () => 
   input.dispatchEvent(new Event("pointerdown", { bubbles: true }));
   expect(document.activeElement).toBe(input);
   expect(hook.el.dataset.activeRegion).toBe("reader");
-  key("Tab", { shiftKey: true });
-  expect(hook.el.dataset.activeRegion).toBe("grid");
+  expect(key("Tab", { shiftKey: true }).defaultPrevented).toBe(false);
+  expect(hook.el.dataset.activeRegion).toBe("reader");
 });
 
 it("starts with the reader focused and supports region switching immediately", () => {

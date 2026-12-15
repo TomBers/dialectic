@@ -22,7 +22,7 @@
       graph_path(
         @graph_struct,
         Map.get(@node || %{}, :id),
-        graph_nav_params(@token, @reader_path_endpoint, @grid_return)
+        graph_nav_params(@token, @reader_path_endpoint, @grid_return, @reader_branch_root)
       )
     }
   >
@@ -31,7 +31,9 @@
       mode={:graph}
       graph_struct={@graph_struct}
       node_id={Map.get(@node || %{}, :id)}
-      nav_params={graph_nav_params(@token, @reader_path_endpoint, @grid_return)}
+      nav_params={
+        graph_nav_params(@token, @reader_path_endpoint, @grid_return, @reader_branch_root)
+      }
       layout_target="#graph-layout"
       current_user={@current_user}
       return_context={@grid_return}
@@ -97,6 +99,9 @@
     <.live_component
       module={DialecticWeb.ShareModalComp}
       id="share-modal"
+      initial_view="grid"
+      reader_path_endpoint={@reader_path_endpoint}
+      reader_branch_root={@reader_branch_root}
       show={@show_share_modal}
       graph_struct={@graph_struct}
       current_user={@current_user}
@@ -193,7 +198,7 @@
           graph_path(
             @graph_struct,
             @node.id,
-            graph_nav_params(@token, @reader_path_endpoint, @grid_return)
+            graph_nav_params(@token, @reader_path_endpoint, @grid_return, @reader_branch_root)
           )
         }
         class="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-base-content focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
@@ -238,6 +243,23 @@
             )
           ]}
         >
+          <div
+            id="grid-reader-divider"
+            role="separator"
+            aria-label="Reading pane width"
+            aria-controls="side-drawer"
+            aria-orientation="vertical"
+            aria-valuemin="320"
+            aria-valuemax="768"
+            aria-valuenow="384"
+            tabindex="0"
+            title="Drag or use arrow keys to resize. Double-click to reset."
+            phx-hook="GridDivider"
+            phx-update="ignore"
+            class="group absolute inset-y-0 -right-2 z-10 hidden w-4 cursor-col-resize touch-none items-center justify-center focus-visible:outline-primary md:flex"
+          >
+            <span class="h-12 w-1 rounded-full bg-base-300 group-hover:bg-primary group-focus-visible:bg-primary"></span>
+          </div>
           <div
             id="side-drawer-scroll"
             tabindex="0"
@@ -365,7 +387,7 @@
 
         <div
           id="cy"
-          class="graph-territory-surface relative min-h-0 w-full flex-1"
+          class="graph-territory-surface relative flex min-h-0 w-full flex-1 flex-col"
           data-graph-id={@graph_id}
           data-graph-view-mode={@appearance_preferences.graph_view_mode}
           data-graph-direction={@appearance_preferences.graph_direction}
@@ -376,6 +398,7 @@
           data-node={if @node, do: @node.id, else: nil}
           data-reader-path-ids={Jason.encode!(@reader_path_ids)}
           data-reader-path-endpoint={@reader_path_endpoint}
+          data-reader-branch-root={@reader_branch_root}
           data-operation={@graph_operation}
           data-presentation-mode={@presentation_mode}
           data-presentation-slide-ids={Jason.encode!(@presentation_slide_ids)}
@@ -385,89 +408,172 @@
           phx-hook="Graph"
         >
           <%= if @presentation_mode != :presenting do %>
-            <div
-              id="graph-zoom-toolbar"
-              role="group"
-              aria-label="Grid zoom"
-              class="absolute right-3 top-3 z-20 inline-flex items-center gap-0.5 rounded-lg border border-line bg-base-100 px-0.5 text-xs text-base-content shadow-sm"
+            <nav
+              aria-label="Grid navigation controls"
+              id="grid-map-toolbar"
+              class="z-20 flex shrink-0 flex-wrap items-center gap-1 border-b border-line bg-base-100 px-2 py-1.5 text-sm"
             >
               <button
-                id="graph-zoom-out"
+                id="grid-overview-toggle"
                 type="button"
-                data-zoom-action="out"
-                class="daisy-btn daisy-btn-ghost h-auto grid-zoom-button"
-                aria-label="Zoom out"
-                title="Zoom out"
+                phx-click="open_grid_overview"
+                aria-haspopup="dialog"
+                aria-controls="grid-overview"
+                aria-expanded={to_string(@overview_open)}
+                aria-label="Open conversation outline"
+                class="daisy-btn daisy-btn-ghost h-auto min-h-10 gap-1.5 rounded-lg px-2 text-xs font-semibold"
               >
-                <.icon name="hero-minus" class="h-4 w-4" />
+                <.icon name="hero-list-bullet" class="size-4" />
+                <span>Outline</span>
               </button>
-              <details
-                id="graph-zoom-options"
-                phx-mounted={JS.ignore_attributes("open")}
-                class="daisy-collapse group relative w-auto shrink-0"
+              <button
+                :for={
+                  {dir, icon, title, disabled} <- [
+                    {"previous", "hero-arrow-left", "Previous idea", @grid_history.past == []},
+                    {"next", "hero-arrow-right", "Next idea", @grid_history.future == []}
+                  ]
+                }
+                id={"grid-#{dir}"}
+                type="button"
+                disabled={disabled}
+                aria-label={title}
+                title={title}
+                phx-click="grid_history_move"
+                phx-value-direction={dir}
+                class="daisy-btn daisy-btn-ghost size-10 p-0 disabled:opacity-40"
               >
-                <summary
-                  class="daisy-collapse-title grid-zoom-button flex cursor-pointer list-none items-center justify-center gap-1.5 px-2 py-0 font-semibold tabular-nums [&::-webkit-details-marker]:hidden"
-                  title="Adjust zoom"
+                <.icon name={icon} class="size-4" />
+              </button>
+              <button
+                id="grid-home"
+                type="button"
+                title="Starting question"
+                aria-label="Starting question"
+                phx-click="grid_home"
+                class="daisy-btn daisy-btn-ghost size-10 p-0"
+              >
+                <.icon name="hero-home" class="size-4" />
+              </button>
+              <button
+                id="grid-locate"
+                type="button"
+                title="Locate selected idea"
+                aria-label="Locate selected idea"
+                data-zoom-action="locate"
+                class="daisy-btn daisy-btn-ghost size-10 p-0"
+              >
+                <.icon name="hero-viewfinder-circle" class="size-5" />
+              </button>
+              <button
+                type="button"
+                id="grid-actions-toggle"
+                popovertarget="grid-action-menu"
+                title="Selected idea actions"
+                aria-label="Selected idea actions"
+                class="daisy-btn daisy-btn-ghost size-10 p-0"
+              >
+                <.icon name="hero-ellipsis-horizontal" class="size-5" />
+              </button>
+              <div
+                id="graph-zoom-toolbar"
+                role="group"
+                aria-label="Grid zoom"
+                class="ms-auto inline-flex items-center gap-0.5 rounded-lg border border-line bg-base-100 px-0.5 text-xs text-base-content"
+              >
+                <button
+                  id="graph-zoom-out"
+                  type="button"
+                  data-zoom-action="out"
+                  class="daisy-btn daisy-btn-ghost h-auto grid-zoom-button"
+                  aria-label="Zoom out"
+                  title="Zoom out"
                 >
-                  <span class="sr-only">Zoom level</span>
-                  <span id="graph-zoom-level" data-zoom-level class="min-w-[4.5ch] text-right">
-                    100%
-                  </span>
-                  <.icon
-                    name="hero-chevron-down"
-                    class="size-3 shrink-0 text-muted-content group-open:rotate-180 motion-safe:transition-transform"
-                  />
-                </summary>
-                <div class="daisy-collapse-content absolute right-0 top-full mt-2 w-48 rounded-xl border border-line bg-base-100 p-3 shadow-sm">
-                  <label for="graph-zoom-slider" class="mb-3 block text-xs font-medium">
-                    Adjust zoom
-                  </label>
-                  <input
-                    id="graph-zoom-slider"
-                    type="range"
-                    min="0"
-                    max="1000"
-                    value="574"
-                    step="1"
-                    data-zoom-slider
-                    class="daisy-range daisy-range-primary h-1.5 w-full cursor-pointer appearance-none rounded-full bg-base-300 accent-base-content"
-                    aria-label="Adjust graph zoom"
-                  />
-                </div>
-              </details>
-              <button
-                id="graph-zoom-in"
-                type="button"
-                data-zoom-action="in"
-                class="daisy-btn daisy-btn-ghost h-auto grid-zoom-button"
-                aria-label="Zoom in"
-                title="Zoom in"
-              >
-                <.icon name="hero-plus" class="h-4 w-4" />
-              </button>
-              <span aria-hidden="true" class="mx-1 h-4 w-px bg-base-300"></span>
-              <button
-                id="graph-zoom-fit"
-                type="button"
-                data-zoom-action="fit"
-                class="daisy-btn daisy-btn-ghost h-auto grid-zoom-button"
-                aria-label="Fit all ideas on screen"
-                title="Fit all ideas on screen"
-              >
-                <span class="font-semibold">Fit</span>
-              </button>
-            </div>
-            <p
-              :if={@node && GraphHelpers.origin_branching_disabled?(@node)}
-              id="graph-interaction-hint"
-              data-graph-hint
-              class="pointer-events-none absolute right-3 top-16 z-10 hidden rounded-md bg-base-100/90 px-2 py-1 text-xs text-muted-content lg:block"
+                  <.icon name="hero-minus" class="h-4 w-4" />
+                </button>
+                <details
+                  id="graph-zoom-options"
+                  phx-mounted={JS.ignore_attributes("open")}
+                  class="daisy-collapse group relative w-auto shrink-0"
+                >
+                  <summary
+                    class="daisy-collapse-title grid-zoom-button flex cursor-pointer list-none items-center justify-center gap-1.5 px-2 py-0 font-semibold tabular-nums [&::-webkit-details-marker]:hidden"
+                    title="Adjust zoom"
+                  >
+                    <span class="sr-only">Zoom level</span>
+                    <span id="graph-zoom-level" data-zoom-level class="min-w-[4.5ch] text-right">
+                      100%
+                    </span>
+                    <.icon
+                      name="hero-chevron-down"
+                      class="size-3 shrink-0 text-muted-content group-open:rotate-180 motion-safe:transition-transform"
+                    />
+                  </summary>
+                  <div class="daisy-collapse-content absolute right-0 top-full mt-2 w-48 rounded-xl border border-line bg-base-100 p-3 shadow-sm">
+                    <label for="graph-zoom-slider" class="mb-3 block text-xs font-medium">
+                      Adjust zoom
+                    </label>
+                    <input
+                      id="graph-zoom-slider"
+                      type="range"
+                      min="0"
+                      max="1000"
+                      value="574"
+                      step="1"
+                      data-zoom-slider
+                      class="daisy-range daisy-range-primary h-1.5 w-full cursor-pointer appearance-none rounded-full bg-base-300 accent-base-content"
+                      aria-label="Adjust graph zoom"
+                    />
+                  </div>
+                </details>
+                <button
+                  id="graph-zoom-in"
+                  type="button"
+                  data-zoom-action="in"
+                  class="daisy-btn daisy-btn-ghost h-auto grid-zoom-button"
+                  aria-label="Zoom in"
+                  title="Zoom in"
+                >
+                  <.icon name="hero-plus" class="h-4 w-4" />
+                </button>
+                <span aria-hidden="true" class="mx-1 h-4 w-px bg-base-300"></span>
+                <button
+                  id="graph-zoom-fit"
+                  type="button"
+                  data-zoom-action="fit"
+                  class="daisy-btn daisy-btn-ghost h-auto grid-zoom-button"
+                  aria-label="Fit all ideas on screen"
+                  title="Fit all ideas on screen"
+                >
+                  <span class="font-semibold">Fit</span>
+                </button>
+              </div>
+            </nav>
+            <div
+              :if={@reader_path_ids != []}
+              id="grid-focus-status"
+              class="flex shrink-0 items-center justify-between gap-2 border-b border-line bg-base-100 px-3 py-1 text-xs"
             >
-              Select an idea in the grid.
-            </p>
+              <span class="truncate font-medium" role="status">{if @reader_branch_root,
+                do: "Exploring branch",
+                else: "Path to here"} · {length(@reader_path_ids)} {if length(@reader_path_ids) ==
+                                                                         1,
+                                                                       do: "idea",
+                                                                       else: "ideas"}</span>
+              <button
+                type="button"
+                phx-click="clear_reader_path"
+                id="grid-show-all"
+                class="min-h-9 shrink-0 font-semibold text-primary hover:underline"
+              >Show entire Grid</button>
+            </div>
+            <GridJourney.actions
+              :if={@node && Map.has_key?(@node, :class)}
+              node={@node}
+              can_edit={@can_edit && !is_nil(@current_user)}
+            />
           <% end %>
-          <div id="cy-render-boundary" class="absolute inset-0" phx-update="ignore">
+          <GridJourney.card_icons />
+          <div id="cy-render-boundary" class="relative min-h-0 flex-1" phx-update="ignore">
             <div
               id="cy-inner"
               tabindex="0"
@@ -479,6 +585,110 @@
             </div>
           </div>
         </div>
+
+        <dialog
+          :if={@overview_open}
+          id="grid-overview"
+          aria-labelledby="grid-outline-title"
+          phx-hook="GridOutline"
+          phx-mounted={JS.ignore_attributes("open")}
+          class="fixed inset-y-0 start-0 m-0 h-dvh max-h-none w-[min(26rem,94vw)] max-w-none border-e border-line bg-base-100 p-0 text-base-content shadow-xl backdrop:bg-black/25"
+        >
+          <div class="flex h-full flex-col">
+            <div class="shrink-0 border-b border-line p-4">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 id="grid-outline-title" class="text-lg font-semibold">
+                  Conversation outline
+                </h2>
+                <button
+                  type="button"
+                  id="grid-outline-close"
+                  aria-label="Close outline"
+                  phx-click="close_grid_overview"
+                  class="daisy-btn daisy-btn-ghost size-10 p-0"
+                ><.icon name="hero-x-mark" class="size-5" /></button>
+              </div>
+              <.input
+                id="grid-outline-search"
+                type="search"
+                name="outline_search"
+                value=""
+                aria-label="Search the outline"
+                placeholder="Search the outline…"
+                class="daisy-input w-full rounded-lg border-line bg-base-200 text-sm"
+              />
+              <div class="mt-2 flex flex-wrap gap-1" role="group" aria-label="Filter ideas">
+                <button
+                  :for={
+                    {value, label} <- [
+                      {"all", "All"},
+                      {"saved", "Saved"},
+                      {"marked", "Highlights"},
+                      {"recent", "Recent"}
+                    ]
+                  }
+                  id={"grid-filter-#{value}"}
+                  type="button"
+                  data-outline-filter={value}
+                  aria-pressed={to_string(value == "all")}
+                  class="min-h-10 rounded-lg px-2 text-xs font-semibold hover:bg-base-200 aria-pressed:bg-primary/10 aria-pressed:text-primary"
+                >{label}</button>
+              </div>
+            </div>
+            <nav
+              id="grid-overview-items"
+              aria-label="Conversation outline"
+              phx-update="stream"
+              class="min-h-0 flex-1 overflow-y-auto overscroll-contain p-3"
+            >
+              <div
+                :for={{dom_id, row} <- @streams.overview}
+                id={dom_id}
+                data-outline-row={row.id}
+                data-parents={Jason.encode!(row.ancestors)}
+                data-saved={to_string(row.saved)}
+                data-marked={to_string(row.marked)}
+                data-recent={row.recent}
+                class={["grid-outline-item", row.paired && "paired-answer"]}
+                style={"--indent: #{min(row.indent,5) * 0.8}rem;"}
+              >
+                <button
+                  :if={row.expandable}
+                  type="button"
+                  id={"grid-outline-collapse-#{row.id}"}
+                  data-outline-collapse={row.id}
+                  aria-expanded="true"
+                  aria-label={"Collapse " <> row.title}
+                  class="group inline-flex min-h-10 w-8 shrink-0 items-center justify-center rounded-md text-muted-content hover:bg-base-200"
+                >
+                  <.icon
+                    name="hero-chevron-down"
+                    class="size-3.5 group-aria-[expanded=false]:-rotate-90"
+                  />
+                </button>
+                <button
+                  id={"grid-overview-node-#{row.id}"}
+                  type="button"
+                  phx-click="navigate_to_node"
+                  phx-value-node_id={row.id}
+                  aria-current={if @node && @node.id == row.id, do: "location"}
+                  class="min-h-11 min-w-0 flex-1 rounded-lg px-2 py-2 text-left text-sm hover:bg-base-200 aria-[current=location]:bg-primary/10 aria-[current=location]:font-semibold"
+                >
+                  <span class="flex items-center gap-1 text-xs font-medium text-muted-content">
+                    <.icon name={row.icon} class="size-4 shrink-0" />
+                    {row.label}
+                    <.icon :if={row.saved} name="hero-bookmark-solid" class="size-3" />
+                    <.icon :if={row.marked} name="hero-pencil" class="size-3" />
+                  </span>
+                  <span data-outline-title class="line-clamp-2 wrap-anywhere">{row.title}</span>
+                </button>
+              </div>
+            </nav>
+            <p id="grid-outline-empty" class="p-4 text-sm text-muted-content" role="status" hidden>
+              No matching ideas in this view.
+            </p>
+          </div>
+        </dialog>
 
         <.modal
           :if={@show_explore_modal}
@@ -600,6 +810,7 @@
 
         <DialecticWeb.WorkspaceBarComp.tools_drawer id="right-panel" layout_target="#graph-layout">
           <DialecticWeb.WorkspaceBarComp.more_actions
+            allow_copy={!is_nil(@current_user) && @graph_struct.is_public}
             id="graph"
             layout_target="#graph-layout"
             chat_message_count={@chat_message_count}
@@ -820,7 +1031,7 @@
             @graph_struct,
             Map.get(@node || %{}, :id),
             Keyword.put(
-              graph_nav_params(@token, @reader_path_endpoint, @grid_return),
+              graph_nav_params(@token, @reader_path_endpoint, @grid_return, @reader_branch_root),
               :ask,
               "true"
             )
@@ -842,6 +1053,7 @@
     <div phx-hook="SelectionActions" id="selection-actions-hook">
       <.live_component
         module={DialecticWeb.SelectionActionsComp}
+        public?={@graph_struct.is_public}
         prompt_mode={@graph_struct.prompt_mode || "university"}
         id="selection-actions"
         current_user={@current_user}

@@ -89,7 +89,7 @@ defmodule DialecticWeb.SharedComposerTest do
 
     assert has_element?(
              view,
-             "#global-chat-form-learning-description a[href='/features/thinking-tools#learning_plan']"
+             "a#global-chat-form-learning-help[href='/features/thinking-tools#learning_plan']"
            )
 
     for action <- ~w(highlight explain) do
@@ -110,7 +110,7 @@ defmodule DialecticWeb.SharedComposerTest do
                "#selection-input-form-selection-actions-tools-toolbar #selection-action-#{action}-selection-actions"
              )
 
-      assert has_element?(
+      refute has_element?(
                view,
                "#selection-tools-popover-selection-actions #selection-action-#{action}-selection-actions"
              )
@@ -146,11 +146,19 @@ defmodule DialecticWeb.SharedComposerTest do
            )
 
     assert has_element?(view, "#global-chat-form-learning-heading", "Guide my thinking")
-    assert has_element?(view, "#global-chat-form-learning-description", "key questions")
+    assert has_element?(view, "#global-chat-form-guided-learning-description", "key questions")
     assert has_element?(view, "#node-tools-popover-2[hidden]")
     assert has_element?(view, "#graph-node-actions-2 #graph-node-2-highlights")
 
+    assert has_element?(
+             view,
+             "#global-chat-form-primary-actions #global-chat-form-guided-learning[aria-describedby='global-chat-form-guided-learning-description']"
+           )
+
     refute has_element?(view, "#global-chat-form details #global-chat-form-guided-learning")
+    refute has_element?(view, "#selection-input-form-selection-actions-guided-learning")
+    refute has_element?(view, "#node-tools-popover-2 #global-chat-form-tools-toolbar")
+    assert has_element?(view, "#node-tools-popover-2 [phx-click='node_clarify']")
   end
 
   test "guest bookmark control describes the login requirement", %{
@@ -392,6 +400,17 @@ defmodule DialecticWeb.SharedComposerTest do
       assert Enum.any?(nodes, &(&1.class == "question" && &1.content == "How would I test this?"))
       answer = Enum.find(nodes, &(&1.class == "answer"))
       assert answer.source_text == "Explain an idea"
+      question = Enum.find(nodes, &(&1.class == "question"))
+
+      if unquote(mode) == :reader do
+        assert has_element?(
+                 view,
+                 "#reader-return-to-source-#{question.id}[phx-value-node_id='2']"
+               )
+      else
+        render_click(view, "navigate_to_node", %{"node_id" => answer.id})
+        assert has_element?(view, "#grid-return-to-source-#{answer.id}[phx-value-node_id='2']")
+      end
 
       assert_enqueued(
         worker: Dialectic.Workers.LocalWorker,
@@ -517,6 +536,22 @@ defmodule DialecticWeb.SharedComposerTest do
       })
 
       assert GraphManager.vertices(graph.title) == before_ids
+    end
+
+    test "saving and sharing a passage previews the exact quote (#{mode})", %{
+      conn: conn,
+      graph: graph,
+      user: user
+    } do
+      {:ok, view, _} = live(log_in_user(conn, user), selection_path(graph, unquote(mode)))
+      submit_selection(view, %{"action" => "share_quote"})
+      assert has_element?(view, "#share-quote-preview", "Explain an idea")
+      assert has_element?(view, "#share-url-input[value*='highlight=']")
+
+      assert [%{created_by_user_id: creator}] =
+               Dialectic.Highlights.list_highlights_with_links(mudg_id: graph.title)
+
+      assert creator == user.id
     end
 
     test "a failed highlight save reports an error instead of confirming success (#{mode})", %{

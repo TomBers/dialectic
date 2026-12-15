@@ -3,6 +3,8 @@ let pendingHistoryFocus = null;
 const ReaderScrollHook = {
   mounted() {
     this.storageKey = this.el.dataset.readerScrollKey;
+    this.navigationVersion = 0;
+    this.handleEvent?.("focus_reader_composer", ({ id }) => this.focusComposer(id));
     const historyFocus = window.history.state?.readerReturnFocus;
     const selectedNodeId = new URL(window.location.href).searchParams.get("node") || this.el.dataset.selectedReaderNodeId;
     if (historyFocus?.key === this.storageKey && historyFocus?.nodeId === selectedNodeId) {
@@ -87,6 +89,10 @@ const ReaderScrollHook = {
     if (pendingHistoryFocus && pendingHistoryFocus.key === this.storageKey) {
       requestAnimationFrame(() => requestAnimationFrame(() => this.restoreKeyboardFocus()));
     }
+    if (this.el.dataset.composerId) {
+      this.focusComposer(this.el.dataset.composerId);
+      return;
+    }
     const restoredPosition = this.restoreReaderPosition();
     const requestedNodeId = this.el.dataset.selectedReaderNodeId;
 
@@ -105,6 +111,21 @@ const ReaderScrollHook = {
     } else if (!restoredPosition && requestedNodeId) {
       this.activeNodeId = requestedNodeId;
     }
+  },
+
+  focusComposer(id) {
+    const version = ++this.navigationVersion;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (!this.el.isConnected || this.navigationVersion !== version) return;
+      const drawer = document.getElementById(`reader-answer-drawer-${id}`);
+      const input = drawer?.querySelector("textarea");
+      if (!input || drawer.hidden) return;
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ block: "center", behavior: "instant" });
+      this.savedScrollTop = this.el.scrollTop;
+      this.setRestoringScroll(false);
+      this.syncViewedSection();
+    }));
   },
 
   destroyed() {
@@ -211,6 +232,7 @@ const ReaderScrollHook = {
   },
 
   updated() {
+    const version = this.navigationVersion;
     const top = this.savedScrollTop;
     const left = this.savedScrollLeft;
     const anchor = this.savedAnchor;
@@ -220,7 +242,7 @@ const ReaderScrollHook = {
     this.el.scrollLeft = left;
 
     requestAnimationFrame(() => {
-      if (!this.el.isConnected) return;
+      if (!this.el.isConnected || version !== this.navigationVersion) return;
 
       if (anchor) {
         const section = document.getElementById(anchor.id);
@@ -270,6 +292,7 @@ const ReaderScrollHook = {
     const sectionTop = section.getBoundingClientRect().top;
     const targetTop = Math.max(0, this.el.scrollTop + sectionTop - containerTop - 24);
 
+    this.navigationVersion++;
     this.activeNodeId = String(nodeId);
     this.setRestoringScroll(true);
     this.el.scrollTop = targetTop;

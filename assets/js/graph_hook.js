@@ -499,6 +499,11 @@ const graphHook = {
 
     const syncZoomIndicators = () => {
       const zoom = this.cy.zoom();
+      const summary = zoom < 0.6 && this.el.dataset.presentationMode !== "presenting";
+      if (this._summary !== summary) {
+        this._summary = summary;
+        this.cy.nodes().toggleClass("map-summary", summary);
+      }
       const zoomText = Math.round(zoom * 100) + "%";
       document.querySelectorAll("[data-zoom-level]").forEach((el) => {
         el.textContent = zoomText;
@@ -518,6 +523,21 @@ const graphHook = {
         x: Math.max(0, (rect.width - rightPanelWidth) / 2),
         y: rect.height / 2,
       };
+    };
+
+    const locate = id => {
+      const node = this.cy.getElementById(String(id));
+      if (!node.length) return;
+      const position = node.position();
+      const center = centerPoint();
+      const zoom = Math.max(this.cy.zoom(), 0.85);
+      this.cy.viewport({ zoom, pan: {
+        x: center.x - position.x * zoom, y: center.y - position.y * zoom,
+      } });
+    };
+    const reveal = id => {
+      if (this.cy.zoom() < 0.65 || String(id) === "1") locate(id);
+      else ensureVisible(this.cy, container, id);
     };
 
     const zoomBy = (factor) => {
@@ -583,6 +603,8 @@ const graphHook = {
             zoomBy(1.2);
           } else if (action === "out") {
             zoomBy(1 / 1.2);
+          } else if (action === "locate") {
+            locate(this.el.dataset.node);
           } else if (action === "fit") {
             fitGraph();
           }
@@ -682,6 +704,10 @@ const graphHook = {
         }
       });
     };
+    if (typeof ResizeObserver !== "undefined") {
+      this._canvasObserver = new ResizeObserver(this._onViewportResize);
+      this._canvasObserver.observe(container);
+    }
     window.addEventListener("resize", this._onViewportResize);
     this._onViewportResize();
 
@@ -774,7 +800,7 @@ const graphHook = {
               try {
                 this.cy.style().update();
               } catch (_e) {}
-              ensureVisible(this.cy, container, id);
+              reveal(id);
             };
 
             if (typeof this.cy.reflowAfterVisibilityChange === "function") {
@@ -792,7 +818,7 @@ const graphHook = {
           }
 
           // Only pan if the node is outside the visible area (preserve existing layout)
-          ensureVisible(this.cy, container, id);
+          reveal(id);
         }
       } catch (_e) {
         // no-op, avoid breaking on transient DOM/cy states
@@ -1771,6 +1797,7 @@ const graphHook = {
 
     if (this.cy && this._syncZoomIndicators) {
       this.cy.on("zoom layoutstop", this._syncZoomIndicators);
+      this._summary = undefined;
       this._syncZoomIndicators();
     }
 
@@ -1942,6 +1969,7 @@ const graphHook = {
 
     if (this.cy && this._syncZoomIndicators) {
       this.cy.on("zoom layoutstop", this._syncZoomIndicators);
+      this._summary = undefined;
       this._syncZoomIndicators();
     }
 
@@ -2116,6 +2144,7 @@ const graphHook = {
     if (this._bindZoomControls) {
       this._bindZoomControls();
     }
+    if (!sameGraph) this._summary = undefined;
     this._syncZoomIndicators?.();
 
     if (this._graphHintDismissed) this._dismissGraphHint();
@@ -2132,6 +2161,7 @@ const graphHook = {
     if (this._debugRedraw) this._debugRedraw();
   },
   destroyed() {
+    this._canvasObserver?.disconnect();
     for (const event of ["pointerdown", "wheel", "keydown"]) {
       this.el.removeEventListener(event, this._dismissGraphHint, true);
     }

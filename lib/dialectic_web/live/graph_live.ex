@@ -53,6 +53,7 @@ defmodule DialecticWeb.GraphLive do
   alias DialecticWeb.GridChat
   alias DialecticWeb.NodeComp
   alias DialecticWeb.GraphHelpers
+  alias DialecticWeb.GridJourney
   alias DialecticWeb.HighlightShare
   alias DialecticWeb.NodeSearch
 
@@ -141,11 +142,33 @@ defmodule DialecticWeb.GraphLive do
         socket
       end
 
-    {:noreply,
-     socket
-     |> DialecticWeb.GridNavigation.assign_return(params)
-     |> assign(:mobile_inquiry?, params["focus"] == "ask")
-     |> assign_reader_path(params["path"])}
+    socket =
+      socket
+      |> DialecticWeb.GridNavigation.assign_return(params)
+      |> assign(:mobile_inquiry?, params["focus"] == "ask")
+      |> assign_grid_scope(params)
+
+    target = params["node"] || params["branch"] || params["path"] || "1"
+
+    socket =
+      if socket.assigns.grid_loaded && socket.assigns.node.id != target do
+        node = GraphActions.find_node(socket.assigns.graph_id, target)
+
+        if GridJourney.visible?(node) do
+          {:noreply, updated} =
+            update_graph(assign(socket, :restoring_location, true), {nil, node}, "node_clicked")
+
+          updated
+          |> assign(:restoring_location, false)
+          |> push_event("center_node", %{id: node.id})
+        else
+          socket
+        end
+      else
+        socket
+      end
+
+    {:noreply, assign(socket, :grid_loaded, true)}
   end
 
   @impl true
@@ -165,7 +188,7 @@ defmodule DialecticWeb.GraphLive do
             graph_db.prompt_mode || "university"
           )
 
-        {node_id, initial_highlight_id} = resolve_target_node(graph_title, params)
+        {node_id, initial_highlight} = resolve_target_node(graph_db, params)
 
         node =
           case GraphManager.best_node(graph_title, node_id) do
@@ -173,14 +196,18 @@ defmodule DialecticWeb.GraphLive do
             v -> v
           end
 
+        if connected?(socket) && node && params["present"] != "true" do
+          Dialectic.ReadingPositions.remember(socket.assigns.current_user, graph_title, node.id)
+        end
+
         socket =
           socket
           |> assign_defaults()
           |> assign(token: params["token"])
-          |> subscribe_to_topics(graph_title)
+          |> subscribe_to_topics(graph_title, initial_highlight)
           |> assign_graph_data(graph_db, graph_struct, node, graph_title, user)
           |> GridChat.mount(graph_title)
-          |> handle_initial_highlight(initial_highlight_id)
+          |> handle_initial_highlight(initial_highlight)
 
         {:ok, assign(socket, mobile_inquiry?: params["focus"] == "ask"), layout: false}
 
@@ -259,11 +286,45 @@ defmodule DialecticWeb.GraphLive do
   end
 
   def handle_event("set_reader_path", %{"id" => path_endpoint}, socket) do
-    {:noreply, assign_reader_path(socket, path_endpoint)}
+    {:noreply, socket |> assign_reader_path(path_endpoint) |> patch_grid()}
   end
 
   def handle_event("clear_reader_path", _params, socket) do
-    {:noreply, assign(socket, reader_path_endpoint: nil, reader_path_ids: [])}
+    {:noreply, socket |> assign_reader_path(nil) |> patch_grid()}
+  end
+
+  def handle_event("explore_branch", %{"id" => id}, socket) do
+    if id == socket.assigns.node.id do
+      {:noreply, socket |> assign_grid_scope(%{"branch" => id}) |> patch_grid()}
+    else
+      {:noreply, socket}
+    end
+  end
+
+  def handle_event("grid_home", _, socket) do
+    socket = assign_reader_path(socket, nil)
+
+    if socket.assigns.node.id == "1",
+      do: {:noreply, socket |> patch_grid() |> push_event("center_node", %{id: "1"})},
+      else: handle_event("navigate_to_node", %{"node_id" => "1"}, socket)
+  end
+
+  def handle_event("grid_history_move", %{"direction" => direction}, socket)
+      when direction in ["previous", "next"] do
+    history = socket.assigns.grid_history
+    stack = if direction == "previous", do: history.past, else: history.future
+
+    case stack do
+      [id | _] ->
+        handle_event(
+          "navigate_to_node",
+          %{"node_id" => id},
+          assign(socket, :grid_step, direction)
+        )
+
+      _ ->
+        {:noreply, socket}
+    end
   end
 
   def handle_event("node:join_group", %{"node" => nid, "parent" => gid}, socket) do
@@ -485,8 +546,15 @@ defmodule DialecticWeb.GraphLive do
 
   def handle_event("note", %{"node" => node_id}, socket) do
     case GraphHelpers.handle_note(socket, node_id, :note) do
-      {:noreply, socket} -> {:noreply, socket}
-      {:ok, graph_result, operation} -> update_graph(socket, graph_result, operation)
+      {:noreply, socket} ->
+        {:noreply, socket}
+
+      {:ok, graph_result, operation} ->
+        update_graph(
+          put_flash(socket, :info, "Answer bookmarked in My Learning."),
+          graph_result,
+          operation
+        )
     end
   end
 
@@ -955,12 +1023,33 @@ defmodule DialecticWeb.GraphLive do
     end
   end
 
+  def handle_event("open_grid_overview", _, socket) do
+    a = socket.assigns
+    recent = [a.node.id | a.grid_recent] |> Enum.uniq() |> Enum.take(12)
+    rows = GridJourney.outline(a.graph_id, a.current_user, a.highlights, recent)
+
+    {:noreply, socket |> assign(:overview_open, true) |> stream(:overview, rows, reset: true)}
+  end
+
+  def handle_event("close_grid_overview", _, socket) do
+    {:noreply, assign(socket, :overview_open, false)}
+  end
+
+  def handle_event("private_copy", _, socket) do
+    GraphHelpers.private_copy(socket, socket.assigns.node && socket.assigns.node.id)
+  end
+
+  def handle_event("open_existing_question", %{"id" => id}, socket) do
+    target = GraphHelpers.follow_up_target(socket.assigns.graph_id, id)
+    handle_event("navigate_to_node", %{"node_id" => target}, socket)
+  end
+
   def handle_event("navigate_to_node", %{"node_id" => node_id} = _params, socket) do
     # Navigate to a node (e.g., from clicking a highlight link)
     node = GraphActions.find_node(socket.assigns.graph_id, node_id)
 
     if node do
-      socket = clear_background_generation(socket, node_id)
+      socket = socket |> assign(:overview_open, false) |> clear_background_generation(node_id)
 
       {:noreply, updated_socket} =
         update_graph(
@@ -1759,6 +1848,10 @@ defmodule DialecticWeb.GraphLive do
 
         :ok ->
           case DialecticWeb.SelectionActions.perform(socket, params) do
+            {:ok, %{kind: :share_quote, highlight: highlight}} ->
+              {:noreply,
+               assign(socket, show_share_modal: true, selected_share_highlight: highlight)}
+
             {:ok, %{kind: :highlight}} ->
               {:noreply, socket}
 
@@ -2606,7 +2699,8 @@ defmodule DialecticWeb.GraphLive do
               graph_nav_params(
                 socket.assigns.token,
                 socket.assigns.reader_path_endpoint,
-                socket.assigns.grid_return
+                socket.assigns.grid_return,
+                socket.assigns.reader_branch_root
               )
             )
         )
@@ -2640,6 +2734,14 @@ defmodule DialecticWeb.GraphLive do
 
     {nav_up, nav_down, nav_left, nav_right} = compute_nav_flags(socket.assigns.graph_id, node)
     maybe_record_activity(socket, operation, node)
+
+    if operation == "node_clicked" && node && socket.assigns.presentation_mode != :presenting do
+      Dialectic.ReadingPositions.remember(
+        socket.assigns.current_user,
+        socket.assigns.graph_id,
+        node.id
+      )
+    end
 
     # Skip f_graph regeneration for content-only updates to prevent stuttering
     # Structural operations (new nodes/edges) must regenerate so Cytoscape stays in sync
@@ -2701,6 +2803,19 @@ defmodule DialecticWeb.GraphLive do
           s
         end
       end)
+
+    new_socket =
+      cond do
+        operation == "node_clicked" && node && socket.assigns.node &&
+          socket.assigns.presentation_mode == :off && socket.assigns.combine_mode == :off ->
+          record_grid_visit(new_socket, socket.assigns.node.id)
+
+        operation in @structural_graph_operations && socket.assigns.reader_branch_root ->
+          assign_grid_scope(new_socket, %{"branch" => socket.assigns.reader_branch_root})
+
+        true ->
+          new_socket
+      end
 
     # Broadcast structural changes to other users (new nodes created, etc.)
     # Skip for operations that don't change graph structure
@@ -2807,20 +2922,72 @@ defmodule DialecticWeb.GraphLive do
     end
   end
 
-  defp resolve_target_node(graph_id, params) do
-    highlight_param = Map.get(params, "highlight")
-
-    if highlight_param do
-      case Highlights.get_highlight(highlight_param) do
-        %{mudg_id: ^graph_id, node_id: h_node_id, id: h_id} ->
-          {h_node_id, h_id}
-
-        _ ->
-          {Map.get(params, "node", "1"), nil}
-      end
-    else
-      {Map.get(params, "node", "1"), nil}
+  defp resolve_target_node(graph, params) do
+    case HighlightShare.highlight_for_graph(graph, params["highlight"]) do
+      nil -> {params["node"] || params["branch"] || params["path"] || "1", nil}
+      quote -> {quote.node_id, quote}
     end
+  end
+
+  defp assign_grid_scope(socket, %{"branch" => root}) when is_binary(root) and root != "" do
+    ids = GridJourney.branch_ids(socket.assigns.graph_id, root)
+
+    assign(socket,
+      reader_branch_root: if(ids != [], do: root),
+      reader_path_endpoint: nil,
+      reader_path_ids: ids
+    )
+  end
+
+  defp assign_grid_scope(socket, params), do: assign_reader_path(socket, params["path"])
+
+  defp patch_grid(socket) do
+    a = socket.assigns
+
+    params =
+      graph_nav_params(a.token, a.reader_path_endpoint, a.grid_return, a.reader_branch_root)
+
+    params = if a.mobile_inquiry?, do: Keyword.put(params, :focus, "ask"), else: params
+    push_patch(socket, to: graph_editor_path(%{slug: a.graph_struct.slug}, a.node.id, params))
+  end
+
+  defp record_grid_visit(socket, old_id) do
+    a = socket.assigns
+    %{past: past, future: future} = a.grid_history
+
+    history =
+      cond do
+        a.node.id == old_id ->
+          a.grid_history
+
+        a.grid_step == "previous" || (a.restoring_location && List.first(past) == a.node.id) ->
+          %{past: Enum.drop(past, 1), future: [old_id | future]}
+
+        a.grid_step == "next" || (a.restoring_location && List.first(future) == a.node.id) ->
+          %{past: [old_id | past], future: Enum.drop(future, 1)}
+
+        true ->
+          %{past: Enum.take([old_id | past], 80), future: []}
+      end
+
+    recent = [a.node.id, old_id | a.grid_recent] |> Enum.uniq() |> Enum.take(12)
+
+    socket =
+      assign(socket,
+        grid_history: history,
+        grid_recent: recent,
+        grid_step: nil,
+        overview_open: false
+      )
+
+    socket =
+      if a.reader_path_ids != [] && a.node.id not in a.reader_path_ids do
+        assign_reader_path(socket, nil)
+      else
+        socket
+      end
+
+    if !a.restoring_location && old_id != a.node.id, do: patch_grid(socket), else: socket
   end
 
   defp assign_reader_path(socket, path_endpoint) do
@@ -2828,6 +2995,7 @@ defmodule DialecticWeb.GraphLive do
     path_ids = reader_path_ids(socket.assigns.graph_id, path_endpoint)
 
     assign(socket,
+      reader_branch_root: nil,
       reader_path_endpoint: if(path_ids == [], do: nil, else: path_endpoint),
       reader_path_ids: path_ids
     )
@@ -2860,14 +3028,16 @@ defmodule DialecticWeb.GraphLive do
     end
   end
 
-  defp graph_nav_params(token, path_endpoint, grid_return) do
+  defp graph_nav_params(token, path_endpoint, grid_return, branch_root) do
     []
     |> DialecticWeb.GridNavigation.with_return(grid_return)
     |> then(fn params -> if token, do: Keyword.put(params, :token, token), else: params end)
     |> then(fn params ->
-      if path_endpoint,
-        do: Keyword.put(params, :path, path_endpoint),
-        else: params
+      cond do
+        branch_root -> Keyword.put(params, :branch, branch_root)
+        path_endpoint -> Keyword.put(params, :path, path_endpoint)
+        true -> params
+      end
     end)
   end
 
@@ -2902,6 +3072,13 @@ defmodule DialecticWeb.GraphLive do
       show_start_stream_modal: false,
       show_help_modal: false,
       show_share_modal: false,
+      overview_open: false,
+      grid_loaded: false,
+      restoring_location: false,
+      reader_branch_root: nil,
+      grid_step: nil,
+      grid_recent: [],
+      grid_history: %{past: [], future: []},
       selected_share_highlight: nil,
       work_streams: [],
       show_login_modal: false,
@@ -2915,29 +3092,23 @@ defmodule DialecticWeb.GraphLive do
     )
   end
 
-  defp subscribe_to_topics(socket, graph_id) do
+  defp subscribe_to_topics(socket, graph_id, quote) do
     if connected?(socket) do
-      live_view_topic = "graph_update:#{socket.id}"
-      graph_topic = "graph_update:#{graph_id}"
+      Phoenix.PubSub.subscribe(Dialectic.PubSub, "graph_update:#{socket.id}")
+      Phoenix.PubSub.subscribe(Dialectic.PubSub, "graph_update:#{graph_id}")
+      Highlights.subscribe(graph_id, socket.assigns.current_user)
+    end
 
-      Phoenix.PubSub.subscribe(Dialectic.PubSub, live_view_topic)
-      Phoenix.PubSub.subscribe(Dialectic.PubSub, graph_topic)
-      Highlights.subscribe(graph_id)
+    personal = Highlights.for_reader(graph_id, socket.assigns.current_user)
+    socket = assign(socket, highlights: personal)
 
-      # Load highlights asynchronously after connection - doesn't block initial render
-      highlights = Highlights.list_highlights_with_links(mudg_id: graph_id)
-
-      socket
-      |> assign(highlights: highlights)
-      |> push_event("highlights_loaded", %{
+    if connected?(socket) do
+      push_event(socket, "highlights_loaded", %{
         graph_id: graph_id,
-        highlights: serialize_highlights(highlights)
+        highlights: serialize_highlights(Highlights.with_linked_quote(personal, quote))
       })
     else
-      # Load highlights even when not connected (e.g., during tests or initial render)
-      highlights = Highlights.list_highlights_with_links(mudg_id: graph_id)
-
-      assign(socket, highlights: highlights)
+      socket
     end
   end
 
@@ -3037,9 +3208,9 @@ defmodule DialecticWeb.GraphLive do
 
   defp following_graph?(_user, _graph), do: false
 
-  defp handle_initial_highlight(socket, highlight_id) do
-    if connected?(socket) && highlight_id do
-      push_event(socket, "scroll_to_highlight", %{id: highlight_id})
+  defp handle_initial_highlight(socket, quote) do
+    if connected?(socket) && quote do
+      push_event(socket, "scroll_to_highlight", %{id: quote.id})
     else
       socket
     end

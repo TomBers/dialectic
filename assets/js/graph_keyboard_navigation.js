@@ -28,7 +28,7 @@ const GraphKeyboardNavigation = {
       if (target.closest("[data-right-drawer]")) return;
       if (target.closest('dialog, [role="dialog"], [aria-modal="true"]')) return;
       if (target.closest("[data-answer-level-dropdown]")) return;
-      if (!event.metaKey && !event.ctrlKey && !event.altKey && event.key === "Tab" && event.shiftKey && this.reader() && this.grid()) {
+      if (!event.metaKey && !event.ctrlKey && !event.altKey && event.key === "Tab" && event.shiftKey && (target === this.reader() || target === this.grid()) && this.reader() && this.grid()) {
         event.preventDefault();
         event.stopPropagation();
         this.toggle();

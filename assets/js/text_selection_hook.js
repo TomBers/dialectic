@@ -31,6 +31,12 @@ const textSelectionHook = {
     );
 
     if (!this.highlightsOnly) {
+      this.onSelectionKeyUp = (event) => {
+        if (!event.shiftKey || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) return;
+        this.selectionStartedHere = true;
+        this.handleSelection(event);
+      };
+      document.addEventListener("keyup", this.onSelectionKeyUp);
       this.el.addEventListener("mousedown", this.handleSelectionStart);
       this.el.addEventListener("touchstart", this.handleSelectionStart);
       document.addEventListener("mouseup", this.handleSelection);
@@ -74,6 +80,7 @@ const textSelectionHook = {
     );
 
     if (!this.highlightsOnly) {
+      document.removeEventListener("keyup", this.onSelectionKeyUp);
       this.el.removeEventListener("mousedown", this.handleSelectionStart);
       this.el.removeEventListener("touchstart", this.handleSelectionStart);
       document.removeEventListener("mouseup", this.handleSelection);
@@ -291,6 +298,8 @@ const textSelectionHook = {
           nodeId: this.nodeId,
           offsets: capturedOffsets,
           touchSelection: event.type === "touchend",
+          anchor: selection.getRangeAt(0).getBoundingClientRect?.(),
+          source: this.el,
         },
       }),
     );

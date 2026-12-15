@@ -23,9 +23,9 @@ export const layoutConfig = {
     name: "dagre",
     rankDir: "TB",
     // Spacing adjustments for better proportions
-    nodeSep: 64, // Keep sibling branches distinct across the canvas
+    nodeSep: 76, // Keep sibling branches distinct across the canvas
     edgeSep: 46, // Leave room to distinguish parallel relationship tracks
-    rankSep: 104, // Give each level more vertical breathing room
+    rankSep: 84, // Keep each question close to its answer
     // Visual enhancement settings
     spacingFactor: 1.04, // Slight vertical bias without spreading the whole graph
     padding: 30, // Minimum padding around the graph

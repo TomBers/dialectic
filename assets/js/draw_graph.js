@@ -1,6 +1,7 @@
+import { extractTitle } from "./title_utils.js";
 import cytoscape from "cytoscape";
 import dagre from "cytoscape-dagre";
-import { graphStyle } from "./graph_style";
+import { graphStyle, readCardIcons } from "./graph_style";
 import { layoutConfig } from "./layout_config.js";
 import { createGraphRenderer } from "./graph_renderer.js";
 
@@ -190,6 +191,9 @@ export const frameReadingGraph = (
   const focus = cy.getElementById(String(focusNodeId)).filter(VISIBLE_GRAPH_NODE_FILTER).first();
   const node = focus.length ? focus : nodes.first();
   const bounds = nodes.boundingBox();
+  if (nodes.length <= 6 && Math.min(width / bounds.w, height / bounds.h) >= 0.65) {
+    return fitVisibleGraph(cy, container, padding);
+  }
   const nodeBounds = node.boundingBox();
   const minReadingZoom = viewMode === "compact"
     ? layoutConfig.readabilitySettings.compactMinInitialZoom
@@ -263,11 +267,12 @@ export function draw_graph(
           padding: initialFitPadding,
         };
 
+  const icons = readCardIcons(graph.ownerDocument);
   const cy = createGraphRenderer(
     {
       container: graph,
       elements,
-      styleForRenderer: (webgl) => graphStyle(viewMode, { highContrast, webgl }),
+      styleForRenderer: (webgl) => graphStyle(viewMode, { highContrast, webgl, icons }),
       layout: { name: "preset", fit: false },
       boxSelectionEnabled: false,
       autounselectify: false,
@@ -428,7 +433,9 @@ export function draw_graph(
         );
       });
 
-      contextualEdges.addClass("selected-edge");
+      const outgoing = contextualEdges.filter(edge => edge.source().id() === selected.id());
+      (outgoing.length > 2 ? contextualEdges.difference(outgoing) : contextualEdges)
+        .addClass("selected-edge");
 
       contextualEdges
         .connectedNodes()
@@ -457,9 +464,12 @@ export function draw_graph(
   cy.on("mouseover", "node", (evt) => {
     const n = evt.target;
     if (n.isParent && n.isParent()) return;
+    const type = n.classes().find(name => icons.has(name));
+    if (type) container.title = icons.get(type).label;
     cy.batch(() => {
       n.addClass("node-hover");
-      n.connectedEdges().addClass("edge-hover");
+      const edges = n.outgoers("edge").length > 2 ? n.incomers("edge") : n.connectedEdges();
+      edges.addClass("edge-hover");
     });
     if (!isSpaceDown && !isMouseDown) {
       container.style.cursor = "pointer";
@@ -467,6 +477,7 @@ export function draw_graph(
   });
   cy.on("mouseout", "node", (evt) => {
     const n = evt.target;
+    container.removeAttribute("title");
     cy.batch(() => {
       n.removeClass("node-hover");
       n.connectedEdges().removeClass("edge-hover");
@@ -475,6 +486,9 @@ export function draw_graph(
       container.style.cursor = isSpaceDown ? "grab" : "";
     }
   });
+
+  cy.on("mouseover", "edge", e => e.target.addClass("edge-hover"));
+  cy.on("mouseout", "edge", e => e.target.removeClass("edge-hover"));
 
   // Smooth, cursor-centered zoom
   const wheelHandler = (e) => {
@@ -1223,6 +1237,11 @@ function clearBranchFocusState(cy) {
   const changed = Boolean(cy._focusedBranchId) || cy.$(".focus-hidden").length > 0;
   cy.elements().removeClass("focus-hidden");
   cy._focusedBranchId = null;
+  if (changed) {
+    recomputeDepthVisibility(cy);
+    const selected = cy.$("node.selected").first();
+    if (selected.length && selected.hasClass("depth-hidden")) ensureDepthVisible(cy, selected.id());
+  }
   return changed;
 }
 
@@ -1238,6 +1257,8 @@ function applyPathFocusState(cy, ids) {
   if (pathIds.length === 0) return [];
 
   cy.elements().removeClass("focus-hidden");
+  // Focus temporarily reveals collapsed descendants without discarding the saved folds.
+  cy.elements().removeClass("depth-hidden");
   const keptNodes = pathNodes.union(pathNodes.ancestors());
   cy.nodes().difference(keptNodes).addClass("focus-hidden");
   cy.edges().forEach((edge) => {
@@ -1302,7 +1323,9 @@ export function focusPath(
     const selected = cy.$("node.selected").filter((node) => !node.isParent());
     if (selected.length > 0) cy.applySelectionContext?.(selected[0]);
     if (container && !preserveViewport) {
-      fitVisibleGraph(cy, container);
+      frameReadingGraph(cy, container, selected.first().id() || pathIds[0],
+        localStorage.getItem("graph_view_mode") || "spaced",
+        localStorage.getItem("graph_direction") || "TB");
     }
     onDone?.();
   }, { immediate, viewportAnchor });
@@ -1346,6 +1369,7 @@ function clearReaderPathState(cy) {
 
   const url = new URL(window.location.href);
   url.searchParams.delete("path");
+  url.searchParams.delete("branch");
   window.history.replaceState(window.history.state, "", url);
   return true;
 }
@@ -1682,65 +1706,20 @@ function _injectDepthToggleStyles() {
   border-color: color-mix(in oklab, var(--color-primary) 84%, var(--color-base-100));
   box-shadow: 0 2px 6px color-mix(in oklab, var(--color-neutral) 65%, transparent);
 }
-.graph-focus-controls button.branch-focused-btn {
-  border-color: var(--color-info);
-  background: var(--color-info);
-  color: var(--color-info-content);
-  box-shadow: 0 1px 3px color-mix(in oklab, var(--color-neutral) 55%, transparent);
-}
-.graph-focus-controls button.branch-focused-btn:hover {
-  border-color: color-mix(in oklab, var(--color-info) 84%, var(--color-base-100));
-  background: color-mix(in oklab, var(--color-info) 84%, var(--color-base-100));
-}
-.graph-focus-controls.graph-clear-focus-controls {
-  top: 12px;
-  left: 50%;
-  z-index: 12;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  transform: translateX(-50%);
-  pointer-events: auto;
-  border: 1px solid var(--color-line);
-  border-radius: 9999px;
-  background: color-mix(in oklab, var(--color-base-100) 96%, transparent);
-  padding: 5px 8px 5px 10px;
-  color: var(--color-base-content);
-  box-shadow: 0 2px 8px color-mix(in oklab, var(--color-neutral) 50%, transparent);
-  font: 600 11px/1 ui-sans-serif, system-ui, -apple-system, sans-serif;
-}
-.graph-focus-controls.graph-clear-focus-controls button {
-  width: auto;
-  height: auto;
-  border: 0;
-  border-radius: 9999px;
-  padding: 5px 9px;
-  background: var(--color-info);
-  color: var(--color-info-content);
-  box-shadow: none;
-  font: inherit;
-}
-.graph-focus-controls.graph-clear-focus-controls button:hover {
-  background: color-mix(in oklab, var(--color-info) 84%, var(--color-base-100));
-}
-.branch-focus-icon {
-  position: relative;
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-.branch-focus-icon::after {
+.graph-focus-controls button { font-size: 20px; line-height: 1; }
+.depth-toggle-btn .depth-count {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: currentColor;
-  content: "";
-  transform: translate(-50%, -50%);
-}`;
+  left: 80%;
+  top: -35%;
+  min-width: 1.3rem;
+  padding: 0 4px;
+  border-radius: 1rem;
+  background: var(--color-base-content);
+  color: var(--color-base-100);
+  font-size: 12px;
+  line-height: 1.3rem;
+}
+`;
   document.head.appendChild(s);
 }
 
@@ -1791,63 +1770,29 @@ function _rebuildFocusControls(cy, container) {
         !node.hasClass("focus-hidden"),
     );
 
-  if (!focused && selected.length === 0) {
+  if (selected.length === 0) {
     controls.style.display = "none";
     return;
   }
 
   controls.style.display = "flex";
 
-  if (focused) {
-    controls.classList.add("graph-clear-focus-controls");
-
-    const status = document.createElement("span");
-    status.textContent = "Focused branch";
-    controls.appendChild(status);
-
-    const clearButton = document.createElement("button");
-    clearButton.type = "button";
-    clearButton.className = "daisy-btn daisy-btn-info daisy-btn-xs";
-    clearButton.textContent = "Show all paths";
-    clearButton.setAttribute("aria-label", "Show all graph paths");
-    clearButton.addEventListener("mousedown", (event) => event.stopPropagation());
-    clearButton.addEventListener("pointerdown", (event) => event.stopPropagation());
-    clearButton.addEventListener("click", (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      clearBranchFocus(cy, container);
-    });
-    controls.appendChild(clearButton);
-    return;
-  }
-
   const button = document.createElement("button");
   button.type = "button";
-  button.className = "daisy-btn daisy-btn-primary daisy-btn-square daisy-btn-xs";
-  button.title = "Focus this path and hide the others";
-  button.setAttribute("aria-label", "Focus the selected graph branch");
-
-  const icon = document.createElement("span");
-  icon.className = "branch-focus-icon";
-  icon.setAttribute("aria-hidden", "true");
-  button.appendChild(icon);
-  button.addEventListener("mousedown", (event) => event.stopPropagation());
-  button.addEventListener("pointerdown", (event) => event.stopPropagation());
-  button.addEventListener("click", (event) => {
-    event.preventDefault();
-    event.stopPropagation();
-
-    focusBranch(cy, selected[0], container);
-  });
+  button.id = "grid-node-actions";
+  button.setAttribute("popovertarget", "grid-action-menu");
+  button.title = "Selected idea actions";
+  button.setAttribute("aria-label", button.title);
+  button.textContent = "+";
+  for (const type of ["mousedown", "pointerdown", "click"]) {
+    button.addEventListener(type, event => event.stopPropagation());
+  }
   controls.appendChild(button);
-  const controlNode =
-    selected.length > 0
-      ? selected[0]
-      : cy.getElementById(cy._focusedBranchId || "");
+  const controlNode = selected[0];
   controls.dataset.nodeId = controlNode.id();
   controls.classList.toggle(
     "visibility-control-stack",
-    controlNode.outgoers("node").filter((node) => !node.isParent()).length > 0,
+    !focused && controlNode.outgoers("node").filter((node) => !node.isParent()).length > 0,
   );
   _updateDepthTogglePositions(cy);
 }
@@ -1919,16 +1864,22 @@ function _rebuildDepthToggleOverlays(cy, container) {
     btn.dataset.nodeId = n.id();
 
     const collapsed = isDepthCollapsed(n);
-    const hiddenCount = n.data("_hiddenChildCount") || children.length;
+
 
     if (collapsed) {
       btn.classList.add("depth-collapsed-btn");
-      btn.title = `Show downstream branch (${hiddenCount} direct child${hiddenCount === 1 ? "" : "ren"}) (E)`;
-      btn.setAttribute("aria-label", `Show downstream branch from node ${n.id()}`);
+      const hiddenCount = n.successors("node").filter(child =>
+        !child.isParent() && child.hasClass("depth-hidden")).length;
+      const badge = document.createElement("span");
+      badge.className = "depth-count";
+      badge.textContent = String(hiddenCount);
+      btn.appendChild(badge);
+      btn.title = `Show ${hiddenCount} hidden ${hiddenCount === 1 ? "idea" : "ideas"} (E)`;
+      btn.setAttribute("aria-label", btn.title);
     } else {
       btn.classList.add("depth-expanded-btn");
       btn.title = `Hide downstream branch (${children.length} direct child${children.length === 1 ? "" : "ren"}) (C)`;
-      btn.setAttribute("aria-label", `Hide downstream branch from node ${n.id()}`);
+      btn.setAttribute("aria-label", `Hide branch from ${extractTitle(n.data("content"), { truncate: 80, addEllipsis: true }) || n.id()}`);
     }
 
     const icon = document.createElement("span");
@@ -2067,11 +2018,6 @@ function _updateDepthTogglePositions(cy) {
       btn.style.top = `${y}px`;
     }
   });
-
-  if (focusControls?.classList.contains("graph-clear-focus-controls")) {
-    focusControls.style.display = "flex";
-    return;
-  }
 
   const focusNode = focusNodeId ? cy.getElementById(focusNodeId) : null;
 

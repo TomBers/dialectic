@@ -113,7 +113,7 @@ defmodule Dialectic.DbActions.Graphs do
       %Graph{user_id: user && user.id}
       |> Graph.changeset(%{
         title: title,
-        data: data,
+        data: Keyword.get(opts, :initial_data, data),
         is_public: Keyword.get(opts, :is_public, true),
         is_locked: false,
         is_deleted: false,
@@ -137,6 +137,50 @@ defmodule Dialectic.DbActions.Graphs do
         error
     end
   end
+
+  def private_copy(title, %Dialectic.Accounts.User{} = user) do
+    with %Graph{is_public: true, is_deleted: false, data: %{"nodes" => nodes, "edges" => edges}} =
+           source <- get_graph_by_title(title),
+         true <- is_list(nodes) and is_list(edges) do
+      visible =
+        for node <- nodes, node["deleted"] != true and node["compound"] != true do
+          node
+          |> Map.take(
+            ~w(id content class source_text prompt_kind response_level grounding_metadata)
+          )
+          |> Map.merge(%{
+            "noted_by" => [],
+            "user" => "",
+            "deleted" => false,
+            "compound" => false,
+            "parent" => nil
+          })
+        end
+
+      ids = MapSet.new(visible, & &1["id"])
+
+      connections =
+        for %{"data" => %{"source" => from, "target" => to}} <- edges,
+            MapSet.member?(ids, from),
+            MapSet.member?(ids, to),
+            do: %{"data" => %{"id" => "#{from}_#{to}", "source" => from, "target" => to}}
+
+      data = %{"nodes" => visible, "edges" => connections}
+
+      if MapSet.member?(ids, "1") do
+        create_unique_graph(sanitize_title("Copy of " <> title), user, source.prompt_mode,
+          is_public: false,
+          initial_data: data
+        )
+      else
+        {:error, :unavailable}
+      end
+    else
+      _ -> {:error, :unavailable}
+    end
+  end
+
+  def private_copy(_, _), do: {:error, :unavailable}
 
   defp require_private_owner(changeset) do
     if Ecto.Changeset.get_field(changeset, :is_public) == false do

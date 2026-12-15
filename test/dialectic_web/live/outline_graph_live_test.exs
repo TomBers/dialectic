@@ -656,7 +656,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
              "#outline-layout[data-reading-density='comfortable'][data-reading-font='serif'][data-graph-view-mode='spaced'][data-graph-direction='TB']"
            )
 
-    assert has_element?(view, "#outline-scroll-shell[phx-hook='ReaderScroll']")
+    refute has_element?(view, "#outline-scroll-shell[phx-hook='ReaderScroll']")
     assert has_element?(view, "#outline-detail[phx-hook='ReaderScroll']")
     assert has_element?(view, "#outline-tree[phx-hook='OutlineNav']")
     assert has_element?(view, "#outline-mobile-nav")
@@ -896,13 +896,13 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     assert has_element?(
              view,
              "#outline-row-3 #outline-choose-path",
-             "Focus on this thread"
+             "Show path to here"
            )
 
     assert has_element?(
              view,
              "#outline-mobile-row-3 #outline-mobile-choose-path",
-             "Focus on this thread"
+             "Show path to here"
            )
 
     assert has_element?(view, "#outline-node-4")
@@ -922,7 +922,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     refute has_element?(view, "#outline-node-4")
     refute has_element?(view, "#outline-node-5")
     refute has_element?(view, "#outline-mobile-node-4")
-    assert has_element?(view, "#outline-show-all-paths", "Show all threads")
+    assert has_element?(view, "#outline-show-all-paths", "Show full conversation")
     assert has_element?(view, "#outline-mobile-show-all-paths", "Clear filter")
 
     view |> element("#outline-node-2") |> render_click()
@@ -943,13 +943,13 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     refute has_element?(view, "#outline-show-all-paths")
   end
 
-  test "offers path selection for the final outline node", %{conn: conn} do
+  test "hides redundant path filtering for a linear conversation", %{conn: conn} do
     graph = create_graph(long_title_graph_data())
 
     {:ok, view, _html} = live(conn, ~p"/g/#{graph.slug}?node=2")
 
-    assert has_element?(view, "#outline-row-2 #outline-choose-path")
-    assert has_element?(view, "#outline-mobile-row-2 #outline-mobile-choose-path")
+    refute has_element?(view, "#outline-row-2 #outline-choose-path")
+    refute has_element?(view, "#outline-mobile-row-2 #outline-mobile-choose-path")
   end
 
   test "restores a shared reader path from the URL", %{conn: conn} do
@@ -1091,6 +1091,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
   test "highlight share button opens the share modal for the selected quote", %{conn: conn} do
     graph = create_graph(highlight_graph_data())
     user = user_fixture()
+    conn = log_in_user(conn, user)
 
     {:ok, highlight} =
       Highlights.create_highlight(%{
@@ -1380,6 +1381,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
   test "reader renders a highlights drawer toggle with the current count", %{conn: conn} do
     graph = create_graph(highlight_graph_data())
     user = user_fixture()
+    conn = log_in_user(conn, user)
 
     {:ok, _highlight} =
       Highlights.create_highlight(%{
@@ -1403,6 +1405,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
   test "reader toggles highlights for a non-root node", %{conn: conn} do
     graph = create_graph(highlight_graph_data())
     user = user_fixture()
+    conn = log_in_user(conn, user)
 
     full_quote =
       "A complete highlighted passage should remain visible in the node-level list even when it is longer than the previous one-hundred-and-twenty-character preview limit."
@@ -1443,6 +1446,7 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
   test "reader filters highlights to the selected path", %{conn: conn} do
     graph = create_graph(highlight_graph_data())
     user = user_fixture()
+    conn = log_in_user(conn, user)
 
     {:ok, visible_highlight} =
       Highlights.create_highlight(%{
