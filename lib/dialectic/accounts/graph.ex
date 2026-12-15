@@ -15,6 +15,7 @@ defmodule Dialectic.Accounts.Graph do
     field :share_token, :string
     field :slug, :string
     field :tags, {:array, :string}, default: []
+    field :profile_pinned_at, :utc_datetime_usec
     field :prompt_mode, :string, default: "university"
 
     belongs_to :user, Dialectic.Accounts.User

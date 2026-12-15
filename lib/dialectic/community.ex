@@ -233,7 +233,9 @@ defmodule Dialectic.Community do
     human = node.kind in ["question", "user"]
     latest = category == "active" && node.id == graph.activity_id && human
 
-    {latest, human, node.kind == "answer", String.length(text) >= 28,
+    owner = category == :profile and node.user_id == graph.author_id
+
+    {latest, owner, human, node.kind == "answer", String.length(text) >= 28,
      !String.starts_with?(text, "Please explain:"), other, String.ends_with?(text, "?"),
      node.kind == "user", !String.ends_with?(text, "…"), -abs(String.length(text) - 98), node.id}
   end

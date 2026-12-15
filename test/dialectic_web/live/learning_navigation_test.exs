@@ -160,6 +160,23 @@ defmodule DialecticWeb.LearningNavigationTest do
     assert href(grid, "#graph-workspace-bar-reader") =~ "node=1"
   end
 
+  test "a public profile search survives switching between Document and Grid", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, owner} = Dialectic.Accounts.update_user_profile(user, %{username: "Navigator"})
+    grid = learning_grid_fixture(owner, %{tags: ["science"]})
+    origin = "/u/Navigator?q=learning&topic=science"
+    {:ok, profile, _} = live(conn, origin)
+    {:ok, reader, _} = live(conn, href(profile, "#profile-public-grid-row-#{grid.slug}-open"))
+    assert has_element?(reader, "#reader-header-close-link[aria-label='Back to Navigator']")
+    assert href(reader, "#reader-header-close-link") == origin
+    {:ok, editor, _} = live(conn, href(reader, "#reader-workspace-bar-graph"))
+    assert href(editor, "#graph-header-close-link") == origin
+    {:ok, unsafe, _} = live(conn, ~p"/g/#{grid.slug}?#{%{profile: "//example.org/u/Navigator"}}")
+    assert href(unsafe, "#reader-header-close-link") == "/community"
+  end
+
   defp href(view, selector) do
     view
     |> element(selector)
