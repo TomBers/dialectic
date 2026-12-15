@@ -128,8 +128,7 @@ defmodule DialecticWeb.Live.ModalComp do
                   id={"markdown-child-title-" <> @id}
                   data-md={@nav_child_title}
                   data-title-only="true"
-                ></span>
-                ↓
+                ></span> ↓
               <% else %>
                 Child ↓
               <% end %>

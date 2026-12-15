@@ -149,6 +149,32 @@ defmodule DialecticWeb.ReaderAnswerActionsTest do
     refute has_element?(grid, "#share-url-input[value*='branch=']")
   end
 
+  test "a passage follow-up links back to the original answer in both views", %{
+    conn: conn,
+    graph: graph
+  } do
+    [root, original, last] = graph.data["nodes"]
+    passage = "Explain it in your own words."
+    question = %{last | "class" => "question", "content" => "How does that help?"}
+    reply = Map.merge(last, %{"id" => "4", "source_text" => passage})
+    edge = %{"data" => %{"id" => "3_4", "source" => "3", "target" => "4"}}
+
+    data = %{
+      "nodes" => [root, original, question, reply],
+      "edges" => graph.data["edges"] ++ [edge]
+    }
+
+    graph |> Ecto.Changeset.change(data: data) |> Dialectic.Repo.update!()
+
+    {:ok, reader, _} = live(conn, ~p"/g/#{graph.slug}?node=4")
+    assert has_element?(reader, "#reader-source-passage-4 blockquote", passage)
+    reader |> element("#reader-return-to-source-4") |> render_click()
+    assert_patch(reader, ~p"/g/#{graph.slug}?node=2")
+
+    {:ok, grid, _} = live(conn, ~p"/g/#{graph.slug}/graph?node=4")
+    assert has_element?(grid, "#grid-return-to-source-4[phx-value-node_id='2']")
+  end
+
   test "a private copy preserves the selected idea and excludes personal state", %{
     conn: conn,
     graph: graph,

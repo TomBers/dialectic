@@ -341,6 +341,7 @@
                     <header id={"reader-node-header-#{reading_node.id}"}>
                       <DialecticWeb.NodeReadingTools.source_passage
                         node={reading_node}
+                        graph_id={@graph_id}
                         prefix="reader"
                       />
                       <%= if question? do %>

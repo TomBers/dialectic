@@ -394,8 +394,7 @@ defmodule DialecticWeb.McpOAuthHTML do
               <h3 class="mt-4 text-lg font-semibold">Follow what matters</h3>
               <p class="mt-2 text-sm leading-7 text-muted-content">
                 Focus on a passage. <.tool_link tool="clarify">Clarify a term</.tool_link>,
-                <.tool_link tool="says_who">examine evidence</.tool_link>
-                or follow a new question.
+                <.tool_link tool="says_who">examine evidence</.tool_link> or follow a new question.
               </p>
             </li>
             <li class="mcp-panel">
@@ -677,8 +676,7 @@ defmodule DialecticWeb.McpOAuthHTML do
                       </li>
                       <li>
                         Name it <strong>RationalGrid</strong>. In the connection settings, paste
-                        <code>{@mcp_setup_resource}</code>
-                        as the server URL.
+                        <code>{@mcp_setup_resource}</code> as the server URL.
                       </li>
                       <li>
                         Choose <strong>OAuth</strong>. If registration options appear, use dynamic client registration (DCR); leave manually supplied client credentials empty.
@@ -860,8 +858,7 @@ defmodule DialecticWeb.McpOAuthHTML do
                       </li>
                       <li>
                         Set the server ID to <strong>rationalgrid</strong>. For a personal connection, choose
-                        <strong>Global → Copilot Global</strong>
-                        where offered.
+                        <strong>Global → Copilot Global</strong> where offered.
                       </li>
                       <li>
                         Review the server trust request and complete the offered OAuth browser sign-in to RationalGrid.
@@ -900,8 +897,7 @@ defmodule DialecticWeb.McpOAuthHTML do
                       <li>
                         Add the following entry. If the file already contains servers, merge the
                         <code>rationalgrid</code>
-                        entry into its existing <code>mcpServers</code>
-                        object.
+                        entry into its existing <code>mcpServers</code> object.
                       </li>
                     </ol>
                     <pre

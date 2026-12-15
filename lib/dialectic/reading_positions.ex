@@ -43,7 +43,10 @@ defmodule Dialectic.ReadingPositions do
           node_id: id,
           read_at: NaiveDateTime.utc_now(:second)
         }
-      ], conflict_target: [:user_id, :graph_title], on_conflict: {:replace, [:node_id, :read_at]})
+      ],
+      conflict_target: [:user_id, :graph_title],
+      on_conflict: {:replace, [:node_id, :read_at]}
+    )
 
     :ok
   end

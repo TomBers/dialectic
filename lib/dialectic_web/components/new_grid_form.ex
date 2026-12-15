@@ -128,8 +128,7 @@ defmodule DialecticWeb.NewGridForm do
         <span
           class="daisy-loading daisy-loading-spinner daisy-loading-sm motion-reduce:hidden"
           aria-hidden="true"
-        ></span>
-        Creating your grid…
+        ></span> Creating your grid…
       </p>
     </div>
     """

@@ -139,11 +139,13 @@ defmodule Dialectic.DbActions.Graphs do
   end
 
   def private_copy(title, %Dialectic.Accounts.User{} = user) do
-    with %Graph{is_public: true, is_deleted: false, data: %{"nodes" => nodes, "edges" => edges}} =
+    with %Graph{is_public: true, is_deleted: deleted, data: %{"nodes" => nodes, "edges" => edges}} =
            source <- get_graph_by_title(title),
-         true <- is_list(nodes) and is_list(edges) do
+         true <- deleted in [false, nil] and is_list(nodes) and is_list(edges) do
       visible =
-        for node <- nodes, node["deleted"] != true and node["compound"] != true do
+        for node <- nodes,
+            node["deleted"] not in [true, "true"],
+            node["compound"] not in [true, "true"] do
           node
           |> Map.take(
             ~w(id content class source_text prompt_kind response_level grounding_metadata)

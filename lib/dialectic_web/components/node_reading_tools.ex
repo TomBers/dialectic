@@ -46,8 +46,7 @@ defmodule DialecticWeb.NodeReadingTools do
 
   attr :node, :map, required: true
   attr :prefix, :string, required: true
-
-  attr :graph_id, :string, default: nil
+  attr :graph_id, :string, required: true
 
   def source_passage(assigns) do
     parent = List.first(Map.get(assigns.node, :parents) || [])
@@ -55,11 +54,9 @@ defmodule DialecticWeb.NodeReadingTools do
 
     parent =
       if assigns.node.class == "answer" && source && parent && parent.class == "question" do
-        if assigns.graph_id do
-          case Dialectic.Graph.GraphActions.find_node(assigns.graph_id, parent.id) do
-            %{parents: [original | _]} -> original
-            _ -> nil
-          end
+        case Dialectic.Graph.GraphActions.find_node(assigns.graph_id, parent.id) do
+          %{parents: [original | _]} -> original
+          _ -> nil
         end
       else
         parent
