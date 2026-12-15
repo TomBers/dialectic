@@ -23,6 +23,7 @@ defmodule Dialectic.Application do
 
     children = [
       Dialectic.Repo,
+      Dialectic.Community.FrontPage,
       Dialectic.RateLimit,
       {DNSCluster, query: Application.get_env(:dialectic, :dns_cluster_query) || :ignore},
       {Oban, Application.fetch_env!(:dialectic, Oban)},

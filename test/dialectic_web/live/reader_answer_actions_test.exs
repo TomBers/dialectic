@@ -402,6 +402,56 @@ defmodule DialecticWeb.ReaderAnswerActionsTest do
     end
   end
 
+  test "legacy flags preserve visible branches and resolve only the live follow-up answer", %{
+    conn: conn,
+    graph: graph
+  } do
+    [root, original, last] = graph.data["nodes"]
+
+    question = %{
+      last
+      | "class" => "question",
+        "content" => "Why?",
+        "deleted" => "false",
+        "compound" => "false"
+    }
+
+    answer = %{last | "id" => "4", "deleted" => nil, "compound" => "false"}
+    deleted = %{last | "id" => "5", "deleted" => "true"}
+    group = %{last | "id" => "6", "compound" => "true"}
+
+    edges =
+      for id <- ~w(4 5 6), do: %{"data" => %{"id" => "3_#{id}", "source" => "3", "target" => id}}
+
+    data = %{
+      "nodes" => [root, original, question, answer, deleted, group],
+      "edges" => graph.data["edges"] ++ edges
+    }
+
+    graph |> Ecto.Changeset.change(data: data) |> Dialectic.Repo.update!()
+
+    {:ok, grid, _} = live(conn, ~p"/g/#{graph.slug}/graph?node=2")
+    assert has_element?(grid, "#grid-child-3")
+    assert DialecticWeb.GridJourney.branch_ids(graph.title, "3") == ["3", "4"]
+    grid |> element("#grid-overview-toggle") |> render_click()
+    assert has_element?(grid, "#grid-overview-node-3")
+    assert has_element?(grid, "#grid-overview-node-4")
+    refute has_element?(grid, "#grid-overview-node-5")
+    refute has_element?(grid, "#grid-overview-node-6")
+    render_click(grid, "open_existing_question", %{"id" => "3"})
+    assert has_element?(grid, "#cy[data-node='4']")
+
+    {:ok, reader, _} = live(conn, ~p"/g/#{graph.slug}?node=2")
+
+    assert has_element?(
+             reader,
+             ~s(#outline-markdown-body-2[data-existing-follow-up-questions*='"id":"3"'])
+           )
+
+    render_click(reader, "open_existing_question", %{"id" => "3"})
+    assert_patch(reader, ~p"/g/#{graph.slug}?node=4")
+  end
+
   test "suggested questions use their own answer context and open progress inline", %{
     conn: conn,
     graph: graph

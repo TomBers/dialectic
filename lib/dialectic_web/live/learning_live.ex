@@ -1,6 +1,8 @@
 defmodule DialecticWeb.LearningLive do
   use DialecticWeb, :live_view
 
+  on_mount {DialecticWeb.UserAuth, :ensure_authenticated}
+
   alias Dialectic.Learning
   alias Dialectic.DbActions.Graphs
   alias Dialectic.Graph.Creator
@@ -89,6 +91,7 @@ defmodule DialecticWeb.LearningLive do
          browse_params: browse_params,
          learning_return_path: ~p"/my/learning?#{browse_params}",
          new_grid_requested?: params["new"] == "true",
+         page_title: if(params["new"] == "true", do: "Create a grid", else: "My Learning"),
          include_subfolders?:
            params["include_subfolders"] == "true" and not is_nil(collection) and
              collection.origin == :manual,
@@ -634,7 +637,9 @@ defmodule DialecticWeb.LearningLive do
         {:noreply,
          socket
          |> file_new_grid(collection_id, graph)
-         |> redirect(to: learning_grid_path(graph, filter_path(socket.assigns.collection, "all")))}
+         |> push_navigate(
+           to: learning_grid_path(graph, filter_path(socket.assigns.collection, "all"))
+         )}
     end
   end
 
@@ -673,6 +678,12 @@ defmodule DialecticWeb.LearningLive do
     |> Ecto.Changeset.validate_inclusion(:mode, ["high_school", "university", "expert"])
   end
 
+  defp load_grids(%{assigns: %{new_grid_requested?: true}} = socket, _reset?) do
+    socket
+    |> assign(show_new_grid?: true, recent: nil, more?: false, offset: 0)
+    |> stream(:grids, [], reset: true)
+  end
+
   defp load_grids(socket, reset?) do
     offset = if reset?, do: 0, else: socket.assigns.offset
 
@@ -694,7 +705,7 @@ defmodule DialecticWeb.LearningLive do
       if reset? do
         home? =
           is_nil(socket.assigns.collection) and socket.assigns.saved_kind == "all" and
-            socket.assigns.search == "" and not socket.assigns.new_grid_requested? and
+            socket.assigns.search == "" and
             socket.assigns.sort == "default"
 
         assign(socket,
@@ -712,10 +723,9 @@ defmodule DialecticWeb.LearningLive do
       more?: length(results) > @page_size,
       offset: offset + @page_size,
       show_new_grid?:
-        socket.assigns.new_grid_requested? or
-          (reset? and results == [] and socket.assigns.saved_kind == "all" and
-             String.trim(socket.assigns.search) == "" and not socket.assigns.adding? and
-             socket.assigns.folder_count == 0)
+        reset? and results == [] and socket.assigns.saved_kind == "all" and
+          String.trim(socket.assigns.search) == "" and not socket.assigns.adding? and
+          socket.assigns.folder_count == 0
     )
     |> stream(:grids, Enum.take(results, @page_size), reset: reset?)
   end
@@ -822,7 +832,7 @@ defmodule DialecticWeb.LearningLive do
           ><.icon name="hero-folder-open" class="size-4" /> Organise</button>
         </li>
         <li :if={@owner?}>
-          <.link id={@id <> "-edit"} href={graph_editor_path(@grid)}>
+          <.link id={@id <> "-edit"} navigate={graph_editor_path(@grid)}>
             <.icon name="hero-pencil-square" class="size-4" /> Open grid editor
           </.link>
         </li>
@@ -895,11 +905,6 @@ defmodule DialecticWeb.LearningLive do
   defp result_label(_, 1), do: "1 grid matching"
   defp result_label(_, count), do: "#{count} grids matching"
 
-  defp new_grid_path(collection) do
-    params = if collection, do: %{collection: collection.id, new: true}, else: %{new: true}
-    ~p"/my/learning?#{params}"
-  end
-
   attr :item, :map, required: true
   attr :id, :string, required: true
   attr :label, :string, required: true
@@ -910,7 +915,7 @@ defmodule DialecticWeb.LearningLive do
     ~H"""
     <.link
       id={@id}
-      href={
+      navigate={
         learning_grid_path(
           @item,
           @return_path,
@@ -1173,18 +1178,21 @@ defmodule DialecticWeb.LearningLive do
                 <.icon name="hero-folder" class="size-4" /> Browse
               </button>
               <.link
+                :if={!@show_new_grid?}
                 id="learning-new-grid-tab"
-                patch={new_grid_path(@collection)}
-                aria-current={if(@show_new_grid?, do: "page")}
-                class={[
-                  "daisy-btn daisy-btn-sm min-h-10",
-                  if(@show_new_grid?,
-                    do: "daisy-btn-soft daisy-btn-primary",
-                    else: "daisy-btn-primary"
-                  )
-                ]}
+                patch={browse_path(assigns, %{"new" => "true"})}
+                class="daisy-btn daisy-btn-sm daisy-btn-primary min-h-10"
               >
-                <.icon name="hero-plus" class="size-4" /> New private grid
+                <.icon name="hero-plus" class="size-4" /> Create a grid
+              </.link>
+              <.link
+                :if={@new_grid_requested? && !@creating_grid?}
+                id="learning-cancel-grid"
+                patch={@learning_return_path}
+                class="daisy-btn daisy-btn-sm daisy-btn-ghost min-h-10 text-muted-content hover:text-base-content"
+              >
+                <.icon name="hero-arrow-left" class="size-4" />
+                {if @collection, do: "Back to #{group_kind(@collection)}", else: "Back to library"}
               </.link>
             </div>
           </header>
@@ -1266,12 +1274,12 @@ defmodule DialecticWeb.LearningLive do
               </nav>
               <ul class="daisy-menu w-full gap-0.5 border-t border-line px-0 pt-2 pb-0">
                 <li>
-                  <.link id="learning-activity-link" href={~p"/activity"}>
+                  <.link id="learning-activity-link" navigate={~p"/activity"}>
                     <.icon name="hero-bell" class="size-4" /> Activity
                   </.link>
                 </li>
                 <li>
-                  <.link id="learning-settings-link" href={~p"/users/settings"}>
+                  <.link id="learning-settings-link" navigate={~p"/users/settings"}>
                     <.icon name="hero-cog-6-tooth" class="size-4" /> Settings
                   </.link>
                 </li>
@@ -1303,7 +1311,10 @@ defmodule DialecticWeb.LearningLive do
                   </li>
                 </ol>
               </nav>
-              <div :if={@collection} class="mb-3 flex flex-wrap items-start justify-between gap-3">
+              <div
+                :if={@collection && !@new_grid_requested?}
+                class="mb-3 flex flex-wrap items-start justify-between gap-3"
+              >
                 <div>
                   <h2
                     id="learning-section-title"
@@ -1360,7 +1371,7 @@ defmodule DialecticWeb.LearningLive do
 
               <div class="flex flex-col gap-3">
                 <nav
-                  :if={!@adding?}
+                  :if={!@adding? && !@new_grid_requested?}
                   id="learning-content-filters"
                   aria-label="Learning content"
                   class="learning-filters"
@@ -1542,23 +1553,22 @@ defmodule DialecticWeb.LearningLive do
                 :if={@show_new_grid?}
                 hidden={@creating_folder? || @editing?}
                 id="learning-create-grid"
-                class="daisy-card mt-3 max-w-2xl rounded-box border border-line bg-base-100 p-4 sm:p-5"
+                phx-mounted={
+                  if @new_grid_requested?, do: JS.focus(to: "#learning-new-grid-form-title")
+                }
+                class={[
+                  "w-full max-w-3xl rounded-box border border-line bg-base-100 p-4 sm:p-6",
+                  !@new_grid_requested? && "mt-3"
+                ]}
               >
-                <.link
-                  :if={@new_grid_requested? && @counts["all"] > 0}
-                  id="learning-cancel-grid"
-                  patch={@learning_return_path}
-                  class="mb-3 inline-flex items-center gap-1 text-sm text-primary hover:underline"
-                ><.icon name="hero-arrow-left" class="size-4" /> Back to library</.link>
                 <.live_component
                   module={DialecticWeb.NewGridForm}
                   id="learning-new-grid-form"
                   form={@new_grid_form}
-                  current_user={@current_user}
                   label="Create a grid"
-                  context={@collection && "Added to #{group_kind(@collection)}: #{@collection.name}"}
+                  context={@collection && "Save in #{group_kind(@collection)} “#{@collection.name}”"}
                   busy={@creating_grid?}
-                  placeholder="e.g. Why do cities get hotter at night?"
+                  placeholder="e.g. Why do cities stay warmer at night?"
                   resume_draft={@resume_grid_draft?}
                 />
               </div>
@@ -1744,7 +1754,7 @@ defmodule DialecticWeb.LearningLive do
                             <h3 class="min-w-0 font-serif text-lg leading-snug font-medium wrap-anywhere sm:text-xl">
                               <.link
                                 id={id <> "-open"}
-                                href={learning_grid_path(grid, @learning_return_path)}
+                                navigate={learning_grid_path(grid, @learning_return_path)}
                                 class="hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                               >{grid.title}</.link>
                             </h3>
@@ -1794,7 +1804,9 @@ defmodule DialecticWeb.LearningLive do
                           <.link
                             :if={grid.last_node_id && !@adding? && @saved_kind in ["all", "unfiled"]}
                             id={id <> "-continue"}
-                            href={learning_grid_path(grid, @learning_return_path, grid.last_node_id)}
+                            navigate={
+                              learning_grid_path(grid, @learning_return_path, grid.last_node_id)
+                            }
                             class="mt-1 inline-flex min-h-7 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
                           >
                             <.icon name="hero-book-open" class="size-4" /> Continue reading
@@ -1841,7 +1853,7 @@ defmodule DialecticWeb.LearningLive do
                         <.link
                           :for={{match, index} <- Enum.with_index(grid.search_matches)}
                           id={id <> "-match-#{index}"}
-                          href={
+                          navigate={
                             learning_grid_path(
                               grid,
                               @learning_return_path,
@@ -1906,7 +1918,7 @@ defmodule DialecticWeb.LearningLive do
                             >
                               <.link
                                 id={"learning-bookmark-#{bookmark.id}-open"}
-                                href={
+                                navigate={
                                   learning_grid_path(grid, @learning_return_path, bookmark.node_id)
                                 }
                                 class="inline-flex items-start gap-2 text-sm font-semibold text-primary"
@@ -1936,7 +1948,7 @@ defmodule DialecticWeb.LearningLive do
                               <.link
                                 id={"learning-highlight-#{highlight.id}-open"}
                                 aria-label={"Open highlight: #{String.slice(highlight.selected_text_snapshot || "", 0, 120)}"}
-                                href={
+                                navigate={
                                   learning_grid_path(grid, @learning_return_path, highlight.node_id,
                                     highlight: highlight.id
                                   )

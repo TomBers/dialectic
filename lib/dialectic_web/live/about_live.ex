@@ -137,6 +137,7 @@ defmodule DialecticWeb.AboutLive do
             <.link
               id="about-start-grid-link"
               href={start_grid_path(@current_user)}
+              navigate={if @current_user, do: start_grid_path(@current_user)}
               data-analytics-event="start_grid_clicked"
               data-analytics-location="about"
               class="daisy-btn daisy-btn-primary min-h-11 px-5 mt-6"

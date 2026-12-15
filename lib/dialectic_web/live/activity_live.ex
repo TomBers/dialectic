@@ -1,6 +1,8 @@
 defmodule DialecticWeb.ActivityLive do
   use DialecticWeb, :live_view
 
+  on_mount {DialecticWeb.UserAuth, :ensure_authenticated}
+
   import Ecto.Query
   import DialecticWeb.ActivityComponents, only: [activity_actor: 1]
 
@@ -205,7 +207,7 @@ defmodule DialecticWeb.ActivityLive do
     |> join(:inner, [log], graph in Graph, on: graph.title == log.graph_title)
     |> where([log, graph], graph.user_id == ^user.id and log.action != "graph.created")
     |> where([_log, graph], graph.is_deleted != true)
-    |> preload([_log, graph], graph: graph, actor: [])
+    |> preload([:graph, :actor])
     |> Repo.all()
     |> group_logs("your_grids", :owned_grid_updated, "Your grid got updates", "Open latest")
   end
@@ -227,7 +229,7 @@ defmodule DialecticWeb.ActivityLive do
       |> where([_log, graph, _actor], graph.is_deleted != true)
       |> order_by([log, _graph, _actor], desc: log.inserted_at, desc: log.id)
       |> limit(75)
-      |> preload([_log, graph, actor], graph: graph, actor: actor)
+      |> preload([_log, _graph, actor], graph: [], actor: actor)
       |> Repo.all()
       |> Enum.filter(fn log ->
         followed_after?(log.inserted_at, Map.fetch!(context.followed_users, log.graph.user_id))
@@ -271,7 +273,7 @@ defmodule DialecticWeb.ActivityLive do
       |> where([_log, graph, _actor], graph.is_deleted != true)
       |> order_by([log, _graph, _actor], desc: log.inserted_at, desc: log.id)
       |> limit(200)
-      |> preload([_log, graph, actor], graph: graph, actor: actor)
+      |> preload([_log, _graph, actor], graph: [], actor: actor)
       |> Repo.all()
       |> Enum.filter(fn log ->
         followed_after?(log.inserted_at, Map.fetch!(context.followed_graphs, log.graph_title))
@@ -316,7 +318,7 @@ defmodule DialecticWeb.ActivityLive do
         type: type,
         graph: latest.graph,
         latest_log: latest,
-        logs: sorted_logs,
+        logs: Enum.take(sorted_logs, 3),
         count: count,
         occurred_at: latest.inserted_at,
         icon: digest_icon(type),
@@ -489,7 +491,7 @@ defmodule DialecticWeb.ActivityLive do
 
   defp item_detail(_item), do: nil
 
-  defp item_preview_logs(%{logs: logs}), do: Enum.take(logs, 3)
+  defp item_preview_logs(%{logs: logs}), do: logs
   defp item_preview_logs(_item), do: []
 
   defp empty_state_title("mentions"), do: "No mentions yet"

@@ -601,6 +601,7 @@ defmodule DialecticWeb.CommunityLive do
                 <.link
                   id="community-contribute-create-grid"
                   href={start_grid_path(@current_user)}
+                  navigate={if @current_user, do: start_grid_path(@current_user)}
                   class="daisy-btn daisy-btn-primary min-h-11"
                 >Ask a question<.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
               </div>

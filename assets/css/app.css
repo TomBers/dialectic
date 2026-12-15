@@ -24,6 +24,17 @@
     logs: false;
 }
 
+#site-navigation:has(#account-menu [aria-current="page"]) #account-menu-toggle {
+    color: var(--color-base-content);
+    font-weight: 600;
+}
+
+[data-nav-pending] {
+    cursor: progress;
+    box-shadow: inset 0 -2px currentColor;
+    transition: none;
+}
+
 @theme static {
     --color-muted-content: color-mix(in oklab, var(--color-base-content) 82%, var(--color-base-100));
     --color-line: color-mix(in oklab, var(--color-base-content) 28%, var(--color-base-100));

@@ -404,6 +404,29 @@ defmodule DialecticWeb.WorkspaceBarComp do
     """
   end
 
+  def answer_levels do
+    [
+      %{
+        mode: "high_school",
+        label: "Simple",
+        icon: "hero-light-bulb",
+        description: "Plain language and examples"
+      },
+      %{
+        mode: "university",
+        label: "Expanded",
+        icon: "hero-book-open",
+        description: "Context and evidence"
+      },
+      %{
+        mode: "expert",
+        label: "In-depth",
+        icon: "hero-academic-cap",
+        description: "Detailed analysis"
+      }
+    ]
+  end
+
   attr :id, :string, required: true
   attr :prompt_mode, :string, required: true
   attr :current_user, :any, required: true
@@ -421,30 +444,7 @@ defmodule DialecticWeb.WorkspaceBarComp do
         _ -> "university"
       end
 
-    assigns =
-      assign(assigns,
-        level: level,
-        levels: [
-          %{
-            mode: "high_school",
-            label: "Simple",
-            icon: "hero-light-bulb",
-            description: "Plain language and examples"
-          },
-          %{
-            mode: "university",
-            label: "Expanded",
-            icon: "hero-book-open",
-            description: "Context and evidence"
-          },
-          %{
-            mode: "expert",
-            label: "In-depth",
-            icon: "hero-academic-cap",
-            description: "Detailed analysis"
-          }
-        ]
-      )
+    assigns = assign(assigns, level: level, levels: answer_levels())
 
     ~H"""
     <div

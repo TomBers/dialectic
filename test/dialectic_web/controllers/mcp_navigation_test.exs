@@ -32,7 +32,9 @@ defmodule DialecticWeb.McpNavigationTest do
     assert home |> LazyHTML.query("#mcp-testing-nav-link") |> LazyHTML.attribute("href") ==
              ["/users/connections#mcp-testing"]
 
-    page = conn |> get(~p"/users/connections") |> html_response(200) |> LazyHTML.from_document()
+    response = get(conn, ~p"/users/connections")
+    assert get_resp_header(response, "cache-control") == ["no-store"]
+    page = response |> html_response(200) |> LazyHTML.from_document()
     assert page |> LazyHTML.query("#mcp-testing") |> Enum.count() == 1
 
     inspector = LazyHTML.query(page, "#mcp-testing-open-inspector")

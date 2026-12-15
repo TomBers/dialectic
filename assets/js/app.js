@@ -21,6 +21,7 @@ import { LiveSocket } from "phoenix_live_view";
 import topbar from "../vendor/topbar";
 import { initAuthReturn } from "./auth_return.js";
 import { initThinkingToolsGuide } from "./thinking_tools_guide.js";
+import { initSiteNavigation } from "./site_navigation.js";
 import { initDisclosureNavigation } from "./disclosure_navigation.js";
 import NewGridDraft from "./new_grid_draft_hook.js";
 import textSelectionHook from "./text_selection_hook.js";
@@ -70,8 +71,7 @@ import {
 
 loadGoogleAnalytics();
 initAuthReturn();
-initThinkingToolsGuide();
-initDisclosureNavigation(document.getElementById("ai-assistants-feature"));
+initSiteNavigation();
 initDelayedAnalytics();
 initAnalyticsEventTracking();
 initProductAnalytics();
@@ -80,6 +80,14 @@ import GridDivider from "./grid_divider.js";
 import { GridActions, GridOutline } from "./grid_controls.js";
 
 let hooks = {};
+hooks.ThinkingToolsGuide = {
+  mounted() { this.cleanup = initThinkingToolsGuide(this.el); },
+  destroyed() { this.cleanup?.(); },
+};
+hooks.DisclosureNavigation = {
+  mounted() { this.cleanup = initDisclosureNavigation(this.el); },
+  destroyed() { this.cleanup?.(); },
+};
 hooks.GridDivider = GridDivider;
 hooks.GridActions = GridActions;
 hooks.GridOutline = GridOutline;

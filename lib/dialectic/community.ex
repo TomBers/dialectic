@@ -4,12 +4,18 @@ defmodule Dialectic.Community do
   alias Dialectic.GridActivity.{Actions, Log}
   alias Dialectic.Repo
 
+  defp published_graphs do
+    from g in Graph,
+      where: g.is_published and g.is_public and (g.is_deleted == false or is_nil(g.is_deleted))
+  end
+
+  def public_catalog do
+    from g in published_graphs(), join: author in User, on: author.id == g.user_id
+  end
+
   def home_questions do
     questions =
-      from g in Graph,
-        join: author in User,
-        on: author.id == g.user_id,
-        where: g.is_published and g.is_public and (g.is_deleted == false or is_nil(g.is_deleted)),
+      from [g, author] in public_catalog(),
         where:
           not is_nil(g.slug) and g.slug != "" and like(g.title, "%?") and
             fragment("length(?) <= 110", g.title),
@@ -33,8 +39,7 @@ defmodule Dialectic.Community do
   end
 
   def summaries do
-    from g in Graph,
-      where: g.is_published and g.is_public and (g.is_deleted == false or is_nil(g.is_deleted)),
+    from g in published_graphs(),
       left_join: author in User,
       on: author.id == g.user_id,
       left_join: pick in CuratedGrid,

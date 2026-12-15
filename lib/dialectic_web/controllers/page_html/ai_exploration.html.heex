@@ -12,19 +12,20 @@
           AI can open a topic quickly. It is useful for finding questions and comparing views, but it still cannot tell you which answer deserves your confidence.
         </p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a
+          <.link
             id="ai-exploration-start-link"
             href={start_grid_path(@current_user)}
+            navigate={if @current_user, do: start_grid_path(@current_user)}
             class="daisy-btn daisy-btn-primary min-h-11 px-5"
           >
             Explore a question <.icon name="hero-arrow-right" class="h-4 w-4" />
-          </a>
-          <a
-            href="/intro/how"
+          </.link>
+          <.link
+            navigate={~p"/intro/how"}
             class="inline-flex items-center gap-2 border-b border-strong-line px-1 py-2 text-sm font-semibold text-base-content transition hover:border-primary hover:text-primary"
           >
             Read the guide <.icon name="hero-arrow-up-right" class="h-4 w-4" />
-          </a>
+          </.link>
         </div>
       </div>
 
@@ -39,7 +40,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
+  <div class="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
     <section
       id="faqs"
       aria-labelledby="faqs-heading"
@@ -92,6 +93,7 @@
       <.link
         id="faq-start-grid-link"
         href={start_grid_path(@current_user)}
+        navigate={if @current_user, do: start_grid_path(@current_user)}
         data-analytics-event="start_grid_clicked"
         data-analytics-location="faqs"
         class="daisy-btn daisy-btn-primary min-h-11 px-5 mt-5"
@@ -385,20 +387,21 @@
         Let AI open a few paths. Then choose what to check, keep, and develop yourself.
       </p>
       <div class="mt-5 flex flex-wrap gap-3">
-        <a
+        <.link
           id="ai-exploration-final-start-link"
           href={start_grid_path(@current_user)}
+          navigate={if @current_user, do: start_grid_path(@current_user)}
           class="daisy-btn daisy-btn-primary min-h-11 px-5"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Start a grid
-        </a>
-        <a
-          href="/about"
+        </.link>
+        <.link
+          navigate={~p"/about"}
           class="inline-flex items-center gap-2 rounded-md border border-line bg-base-100 px-5 py-3 text-sm font-semibold text-primary transition hover:border-primary"
         >
           <.icon name="hero-information-circle" class="h-4 w-4" /> About RationalGrid
-        </a>
+        </.link>
       </div>
     </section>
-  </main>
+  </div>
 </div>

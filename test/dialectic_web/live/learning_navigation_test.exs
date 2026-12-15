@@ -107,6 +107,7 @@ defmodule DialecticWeb.LearningNavigationTest do
 
     assert has_element?(view, "#new-idea-input", "An unfinished question")
     assert has_element?(view, "#learning-new-grid-form[data-selected-mode='expert']")
+    assert has_element?(view, "#learning-new-grid-form-answer-level-expert[checked]")
 
     assert has_element?(
              view,
@@ -118,6 +119,76 @@ defmodule DialecticWeb.LearningNavigationTest do
 
     assert {:error, {:redirect, %{to: "/users/log_in"}}} =
              live(build_conn(), ~p"/my/learning?new=true&resume=grid")
+  end
+
+  test "the header and account menu connect the main destinations without a reload", %{
+    conn: conn,
+    user: user
+  } do
+    {:ok, _} = Dialectic.Accounts.update_user_profile(user, %{username: "MainNav"})
+
+    paths = [
+      "/",
+      "/features/ai-assistants",
+      "/community",
+      "/my/learning",
+      "/u/MainNav",
+      "/activity",
+      "/users/settings",
+      "/users/connections",
+      "/intro/how",
+      "/features/thinking-tools",
+      "/intro/ai"
+    ]
+
+    for path <- paths do
+      {:ok, _view, html} = live(conn, path)
+      page = LazyHTML.from_document(html)
+
+      for selector <- ~w(#community-nav-link #ai-assistants-nav-link #my-learning-nav-link
+                         #desktop-new-grid-nav-link #account-profile-link #account-activity-link
+                         #account-settings-link #account-connections-link #account-about-link
+                         #account-guide-link #account-thinking-tools-link) do
+        assert page |> LazyHTML.query(selector) |> LazyHTML.attribute("data-phx-link") == [
+                 "redirect"
+               ],
+               "expected live navigation for #{selector} from #{path}"
+      end
+
+      assert page |> LazyHTML.query("#account-log-out-link") |> LazyHTML.attribute("data-method") ==
+               ["delete"]
+    end
+  end
+
+  test "private page mounts refuse guests even without the HTTP pipeline" do
+    for view <- [
+          DialecticWeb.LearningLive,
+          DialecticWeb.UserSettingsLive,
+          DialecticWeb.ActivityLive,
+          DialecticWeb.ConnectionsLive
+        ] do
+      assert {:error, {:redirect, %{to: "/users/log_in"}}} = live_isolated(build_conn(), view)
+    end
+  end
+
+  test "guest access retains login redirects and the original destination" do
+    for path <- ~w(/my/learning /users/settings /activity /users/connections) do
+      response = get(build_conn(), path)
+      assert redirected_to(response) == "/users/log_in"
+      assert get_session(response, :user_return_to) == path
+    end
+
+    {:ok, _, html} = live(build_conn(), "/intro/how")
+    page = LazyHTML.from_document(html)
+
+    assert page |> LazyHTML.query("#guide-nav-link") |> LazyHTML.attribute("data-phx-link") == [
+             "redirect"
+           ]
+
+    assert page |> LazyHTML.query("#log-in-nav-link") |> LazyHTML.attribute("data-phx-link") == []
+
+    assert page |> LazyHTML.query("#global-sign-up-link") |> LazyHTML.attribute("data-phx-link") ==
+             []
   end
 
   test "community keeps learning and creation available without duplicate header actions", %{

@@ -8,6 +8,17 @@ defmodule Dialectic.Learning do
   alias Dialectic.Repo
 
   def initialize_topics(%User{} = user) do
+    initialized =
+      from w in Workspace, where: w.user_id == ^user.id and not is_nil(w.topics_initialized_at)
+
+    if Repo.exists?(initialized) do
+      {:ok, :already_initialized}
+    else
+      initialize_new_topics(user)
+    end
+  end
+
+  defp initialize_new_topics(user) do
     Repo.transact(fn ->
       lock_folders(user)
       Repo.insert!(%Workspace{user_id: user.id}, on_conflict: :nothing)

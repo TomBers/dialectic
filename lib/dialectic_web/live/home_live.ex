@@ -175,6 +175,7 @@ defmodule DialecticWeb.HomeLive do
                     if(@current_user, do: "home-hero-start-grid-link", else: "home-hero-sign-up-link")
                   }
                   href={start_grid_path(@current_user)}
+                  navigate={if @current_user, do: start_grid_path(@current_user)}
                   data-preserve-auth-return="false"
                   data-analytics-event={
                     if @current_user, do: "start_grid_clicked", else: "sign_up_cta_clicked"
@@ -198,7 +199,7 @@ defmodule DialecticWeb.HomeLive do
                 <.link
                   :if={@current_user}
                   id="home-hero-learning"
-                  href={~p"/my/learning"}
+                  navigate={~p"/my/learning"}
                   class="inline-flex min-h-11 items-center gap-2 rounded text-base font-semibold text-primary hover:underline focus-visible:outline-primary"
                 >
                   Open My Learning <.icon name="hero-arrow-right" class="size-4" />
@@ -308,7 +309,7 @@ defmodule DialecticWeb.HomeLive do
               </.link>
               <.link
                 id="home-thinking-tools-link"
-                href={~p"/features/thinking-tools"}
+                navigate={~p"/features/thinking-tools"}
                 class="mt-3 inline-flex min-h-11 items-center rounded text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
               >
                 See all thinking tools
@@ -362,7 +363,7 @@ defmodule DialecticWeb.HomeLive do
                 <.link
                   :if={@current_user}
                   id="home-my-learning-link"
-                  href={~p"/my/learning"}
+                  navigate={~p"/my/learning"}
                   class="inline-flex min-h-11 items-center gap-2 rounded text-sm font-semibold text-primary underline decoration-primary/50 underline-offset-4 hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
                   Open My Learning <.icon name="hero-arrow-right" class="h-4 w-4" />
@@ -446,7 +447,7 @@ defmodule DialecticWeb.HomeLive do
             <nav aria-label="About and help" class="flex flex-wrap items-center gap-x-4 text-sm">
               <.link
                 id="home-footer-guide-link"
-                href={~p"/intro/how"}
+                navigate={~p"/intro/how"}
                 class="inline-flex min-h-11 items-center hover:underline"
               >Guide</.link>
               <.link
@@ -456,12 +457,12 @@ defmodule DialecticWeb.HomeLive do
               >About</.link>
               <.link
                 id="home-footer-ai-link"
-                href={~p"/intro/ai#faqs"}
+                navigate={~p"/intro/ai#faqs"}
                 class="inline-flex min-h-11 items-center hover:underline"
               >FAQs</.link>
               <.link
                 id="home-ai-assistants-link"
-                href={~p"/features/ai-assistants"}
+                navigate={~p"/features/ai-assistants"}
                 class="inline-flex min-h-11 items-center hover:underline"
               >AI assistants</.link>
               <.link

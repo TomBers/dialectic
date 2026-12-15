@@ -152,31 +152,4 @@ defmodule DialecticWeb.PageController do
   defp has_access?(user, graph_struct, params) do
     Dialectic.DbActions.Sharing.can_access?(user, graph_struct, Map.get(params, "token"))
   end
-
-  def thinking_tools(conn, _params) do
-    render(conn, :thinking_tools,
-      page_title: "Thinking tools — Build your understanding with RationalGrid",
-      page_title_suffix: "",
-      page_description:
-        "Choose tools to understand an idea, test a claim, expand your thinking, compare perspectives and connect what you learn. Practical examples for each tool.",
-      og_image: DialecticWeb.Endpoint.url() <> ~p"/images/rationalgrid-social.png",
-      tool_groups: DialecticWeb.ThinkingTools.groups()
-    )
-  end
-
-  def guide(conn, _params) do
-    render(conn, :how,
-      page_title: "Guide to RationalGrid",
-      page_description:
-        "Get to know your AI workshop. Use tools to question, explain, and challenge ideas, then organise and share your work with RationalGrid."
-    )
-  end
-
-  def ai_exploration(conn, _params) do
-    render(conn, :ai_exploration,
-      page_title: "FAQs and AI for Topic Exploration",
-      page_description:
-        "Find answers about RationalGrid's thinking tools, sources, My Learning, grid privacy and exports, and learn how to use AI to explore a topic."
-    )
-  end
 end

@@ -92,7 +92,16 @@ defmodule Dialectic.Graph.Vertex do
     }
   end
 
-  def deserialize(%Dialectic.Graph.Vertex{} = data), do: data
+  defp flag_set?(value), do: value in [true, "true"]
+
+  def visible?(%{deleted: deleted, compound: compound}),
+    do: not flag_set?(deleted) and not flag_set?(compound)
+
+  def visible?(_), do: false
+
+  def deserialize(%__MODULE__{} = data) do
+    %{data | deleted: flag_set?(data.deleted), compound: flag_set?(data.compound)}
+  end
 
   def deserialize(data) do
     # Handle backward compatibility: prefer source_text, fall back to source_highlight_id
@@ -105,8 +114,8 @@ defmodule Dialectic.Graph.Vertex do
       user: data["user"],
       parent: data["parent"],
       noted_by: data["noted_by"],
-      deleted: data["deleted"],
-      compound: data["compound"],
+      deleted: flag_set?(data["deleted"]),
+      compound: flag_set?(data["compound"]),
       source_text: source_text_value,
       source_reference: data["source_reference"],
       prompt_kind: data["prompt_kind"],

@@ -76,6 +76,44 @@ defmodule DialecticWeb.CommunityDiscoveryTest do
            )
   end
 
+  test "the front page rechecks public visibility, content and counts before reuse" do
+    owner = user_fixture()
+
+    graph =
+      discussion(owner, "A changing question", [node(2, "question", "Original question?", owner)])
+
+    other = discussion(owner, "Another conversation", [])
+    browse = fn -> Graphs.browse_public_graphs(category: "discover") end
+    first = browse.()
+    assert first.total_count == 2
+    assert first == browse.()
+
+    data = put_in(graph.data, ["nodes", Access.at(1), "content"], "Updated question?")
+    graph = graph |> Ecto.Changeset.change(data: data) |> Repo.update!()
+    assert Enum.any?(browse.().entries, &(&1.preview && &1.preview.text == "Updated question?"))
+
+    graph |> Ecto.Changeset.change(is_public: false) |> Repo.update!()
+    assert %{total_count: 1, entries: [entry]} = browse.()
+    assert entry.id == other.title
+
+    other |> Ecto.Changeset.change(is_deleted: true) |> Repo.update!()
+    assert %{total_count: 0, entries: []} = browse.()
+  end
+
+  test "filtered and custom-sized requests never reuse the unfiltered landing page" do
+    owner = user_fixture()
+    for index <- 1..3, do: discussion(owner, "Topic #{index}", [])
+
+    for category <- ["all", "discover"] do
+      assert Graphs.browse_public_graphs(category: category).total_count == 3
+      assert Graphs.browse_public_graphs(category: category, tag: "unrelated").entries == []
+      assert Graphs.browse_public_graphs(category: category, size: "large").total_count == 0
+
+      assert %{page_count: 3, entries: [_]} =
+               Graphs.browse_public_graphs(category: category, page_size: 1)
+    end
+  end
+
   test "Discover interleaves creators across stable pages and Latest stays chronological" do
     owner = user_fixture()
     other = user_fixture()

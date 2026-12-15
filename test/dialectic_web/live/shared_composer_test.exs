@@ -482,14 +482,19 @@ defmodule DialecticWeb.SharedComposerTest do
       assert has_element?(view, "#selection-keep-reading-selection-actions[data-selection-close]")
       assert has_element?(view, "#selection-actions-copy-selection-actions")
       refute has_element?(view, "#selection-inquiry-actions-selection-actions-content")
-      submit_selection(view, %{"action" => "comment", "input" => "My thought"})
 
-      assert_push_event(view, "selection:result", %{
-        status: "error",
-        message: "Sign in to use passage actions. Your draft will stay here."
-      })
+      for action <- ["comment", "ask_question"] do
+        submit_selection(view, %{"action" => action, "input" => "Why does this help?"})
+
+        assert_push_event(view, "selection:result", %{
+          status: "error",
+          message: "Sign in to use passage actions. Your draft will stay here."
+        })
+      end
 
       assert GraphManager.vertices(graph.title) == before_ids
+      assert Dialectic.Highlights.list_highlights_with_links(mudg_id: graph.title) == []
+      refute_enqueued(worker: Dialectic.Workers.LocalWorker, args: %{graph: graph.title})
     end
 
     test "root comments and actions on deleted passages are rejected (#{mode})", %{

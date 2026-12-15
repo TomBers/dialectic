@@ -12,13 +12,14 @@
         organise them in My Learning, and build on them with others.
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
-        <a
+        <.link
           id="guide-start-grid-link"
           href={start_grid_path(@current_user)}
+          navigate={if @current_user, do: start_grid_path(@current_user)}
           class="daisy-btn daisy-btn-primary min-h-11 px-5"
         >
           Create a grid <.icon name="hero-arrow-right" class="h-4 w-4" />
-        </a>
+        </.link>
         <a
           href="#guide-flow"
           class="inline-flex items-center gap-2 border-b border-strong-line px-1 py-2 text-sm font-semibold text-base-content transition hover:border-primary hover:text-primary"
@@ -29,7 +30,7 @@
     </div>
   </section>
 
-  <main class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+  <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
     <section
       id="guide-flow"
       class="relative isolate overflow-hidden border border-line bg-neutral px-5 py-7 text-base-content shadow-[0_24px_60px_-42px_color-mix(in_oklab,_var(--color-info)_29%,_transparent)] sm:px-8 sm:py-9"
@@ -115,8 +116,11 @@
           {"Is it wrong to eat meat?", "Ethics", "Is it wrong to eat meat, and what are the strongest reasons on each side?"},
           {"What should concern us as AI becomes more common?", "Technology", "What should concern us most as AI becomes more common?"}
         ] do %>
-          <a
+          <.link
             href={~p"/my/learning?#{%{new: true, initial_prompt: prompt}}"}
+            navigate={
+              if @current_user, do: ~p"/my/learning?#{%{new: true, initial_prompt: prompt}}"
+            }
             class="group border border-line border-l-4 border-l-primary bg-base-100 p-5 shadow-sm transition hover:border-strong-line"
           >
             <p class="text-xs font-semibold uppercase tracking-wide text-primary">{category}</p>
@@ -126,7 +130,7 @@
             <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-muted-content group-hover:text-primary">
               <.icon name="hero-arrow-right" class="h-3.5 w-3.5" /> Open this question
             </span>
-          </a>
+          </.link>
         <% end %>
       </div>
       <p id="guide-new-grid-privacy" class="mt-4 text-xs leading-5 text-muted-content">
@@ -141,13 +145,14 @@
             Start with it now.
           </p>
         </div>
-        <a
+        <.link
           id="guide-own-question-link"
           href={start_grid_path(@current_user)}
+          navigate={if @current_user, do: start_grid_path(@current_user)}
           class="daisy-btn daisy-btn-neutral h-auto mt-4 inline-flex shrink-0 items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition sm:mt-0"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Ask your own question
-        </a>
+        </.link>
       </div>
       <div
         id="guide-explanation-level"
@@ -619,19 +624,20 @@
         Learn the other tools as you go.
       </p>
       <div class="mt-5 flex flex-wrap gap-3">
-        <a
+        <.link
           href={start_grid_path(@current_user)}
+          navigate={if @current_user, do: start_grid_path(@current_user)}
           class="daisy-btn daisy-btn-primary min-h-11 px-5"
         >
           <.icon name="hero-plus" class="h-4 w-4" /> Create a grid
-        </a>
-        <a
-          href="/about"
+        </.link>
+        <.link
+          navigate={~p"/about"}
           class="inline-flex items-center gap-2 rounded-md border border-line bg-base-100 px-5 py-3 text-sm font-semibold text-primary transition hover:border-primary"
         >
           <.icon name="hero-information-circle" class="h-4 w-4" /> About RationalGrid
-        </a>
+        </.link>
       </div>
     </section>
-  </main>
+  </div>
 </div>

@@ -1,6 +1,8 @@
 defmodule DialecticWeb.UserProfileLive do
   use DialecticWeb, :live_view
 
+  on_mount {DialecticWeb.UserAuth, :mount_current_user}
+
   alias Dialectic.Accounts
   alias Dialectic.Accounts.User
   alias Dialectic.Accounts.ProfileBanner
@@ -630,7 +632,7 @@ defmodule DialecticWeb.UserProfileLive do
                     <%= cond do %>
                       <% @following_profile? -> %>
                         See updates from these public grids in <.link
-                          href={~p"/activity"}
+                          navigate={~p"/activity"}
                           class="text-primary underline"
                         >Activity</.link>.
                       <% @current_user -> %>
@@ -800,7 +802,7 @@ defmodule DialecticWeb.UserProfileLive do
               <p class="mt-2 text-sm text-muted-content">
                 <%= if @is_own_profile? do %>
                   Choose a grid in
-                  <.link href={~p"/my/learning"} class="text-primary underline">My Learning</.link>
+                  <.link navigate={~p"/my/learning"} class="text-primary underline">My Learning</.link>
                   and make it public when you’re ready to share it.
                 <% else %>
                   Browse

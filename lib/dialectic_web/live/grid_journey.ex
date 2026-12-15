@@ -41,8 +41,7 @@ defmodule DialecticWeb.GridJourney do
     """
   end
 
-  def visible?(%{deleted: deleted, compound: compound}), do: !deleted && !compound
-  def visible?(_), do: false
+  defdelegate visible?(node), to: Dialectic.Graph.Vertex
 
   def children(node), do: ordered(node.children || [])
 

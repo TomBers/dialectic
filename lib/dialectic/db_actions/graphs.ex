@@ -418,8 +418,28 @@ defmodule Dialectic.DbActions.Graphs do
         _ -> query
       end
 
-    total_count = Repo.aggregate(query, :count)
     page_size = Keyword.get(opts, :page_size, 12) |> max(1) |> min(50)
+
+    catalog? =
+      category in ["discover", "all"] and search == "" and tag in [nil, ""] and
+        Keyword.get(opts, :size) in [nil, "all"]
+
+    load = fn count -> browse_page(query, opts, category, search, page_size, count) end
+
+    cond do
+      catalog? and page_size == 12 and Keyword.get(opts, :page, 1) == 1 and
+          Keyword.get(opts, :sort, "newest") == "newest" ->
+        Dialectic.Community.FrontPage.fetch(category, load)
+
+      catalog? ->
+        load.(Repo.aggregate(Dialectic.Community.public_catalog(), :count))
+
+      true ->
+        load.(Repo.aggregate(query, :count))
+    end
+  end
+
+  defp browse_page(query, opts, category, search, page_size, total_count) do
     page_count = max(1, div(total_count + page_size - 1, page_size))
     page = Keyword.get(opts, :page, 1) |> max(1) |> min(page_count)
 

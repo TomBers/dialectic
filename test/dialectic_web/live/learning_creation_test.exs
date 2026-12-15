@@ -23,7 +23,21 @@ defmodule DialecticWeb.LearningCreationTest do
     refute has_element?(view, "#new-idea-level-step")
 
     assert has_element?(view, "#new-idea-create-submit", "Create a grid")
-    assert has_element?(view, "#learning-new-grid-form-answer-level-expert[role='option']")
+
+    assert has_element?(
+             view,
+             "#learning-new-grid-form[aria-labelledby='learning-new-grid-form-title']"
+           )
+
+    assert has_element?(view, "#learning-new-grid-form-answer-level-high_school[checked]")
+
+    for mode <- ~w(high_school university expert) do
+      assert has_element?(
+               view,
+               "#learning-new-grid-form-answer-level-#{mode}[type='radio'][name='vertex[mode]'][value='#{mode}']"
+             )
+    end
+
     assert has_element?(view, "#learning-new-grid-form-privacy", "Only you can access it")
 
     view
@@ -87,6 +101,19 @@ defmodule DialecticWeb.LearningCreationTest do
     refute has_element?(view, "#new-idea-level-step")
     refute has_element?(view, "#learning-new-grid-form-progress")
 
+    assert has_element?(
+             view,
+             "#new-idea-input[aria-invalid=true][aria-describedby=learning-new-grid-form-error]"
+           )
+
+    assert has_element?(view, "#learning-new-grid-form-error[role=alert]")
+
+    view
+    |> form("#learning-new-grid-form", vertex: %{content: "A question to keep"})
+    |> render_change()
+
+    refute has_element?(view, "#learning-new-grid-form-error")
+
     view
     |> form("#learning-new-grid-form", vertex: %{content: "A question to keep"})
     |> render_submit(%{"vertex" => %{"mode" => "unsupported"}})
@@ -123,7 +150,7 @@ defmodule DialecticWeb.LearningCreationTest do
   } do
     {:ok, view, _html} = live(conn, ~p"/my/learning")
     assert has_element?(view, "#learning-content #learning-new-grid-form")
-    assert has_element?(view, "#learning-new-grid-tab[aria-current='page']")
+    refute has_element?(view, "#learning-new-grid-tab")
     refute has_element?(view, "#learning-header form")
     refute has_element?(view, "#learning-grid-browser")
     refute has_element?(view, "#learning-search")
@@ -151,12 +178,15 @@ defmodule DialecticWeb.LearningCreationTest do
 
     view |> element("#learning-new-grid-tab") |> render_click()
     assert has_element?(view, "#learning-new-grid-form-context", "Economics")
-    assert has_element?(view, "#learning-new-grid-tab[aria-current='page']")
+    refute has_element?(view, "#learning-new-grid-tab")
     refute has_element?(view, "#learning-grid-browser")
 
     assert view |> assert_patch() |> URI.parse() |> Map.fetch!(:query) |> URI.decode_query() ==
-             %{"collection" => to_string(collection.id), "new" => "true"}
+             %{"collection" => to_string(collection.id), "new" => "true", "saved" => "highlights"}
 
+    refute has_element?(view, "#learning-content-filters")
+    view |> element("#learning-cancel-grid") |> render_click()
+    assert has_element?(view, "#learning-filter-highlights[aria-current='page']")
     view |> element("#learning-filter-all") |> render_click()
     assert has_element?(view, "#learning-grids a[href^='/g/#{grid.slug}?']")
     assert has_element?(view, "#learning-filter-all[aria-current='page']")
