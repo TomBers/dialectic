@@ -8,7 +8,7 @@ defmodule DialecticWeb.CommunityBrowsingTest do
   alias Dialectic.DbActions.Graphs
   alias Dialectic.Repo
 
-  test "defaults to curated grids and presents the collections in browsing order", %{conn: conn} do
+  test "Discover mixes editorial picks with other public conversations", %{conn: conn} do
     curated = graph("A curated question", ["Sociology"])
     partner = graph("A partner question", ["Biology"])
     other = graph("An ordinary question", ["Philosophy"])
@@ -24,15 +24,16 @@ defmodule DialecticWeb.CommunityBrowsingTest do
 
     {:ok, view, _} = live(conn, ~p"/community")
 
-    assert has_element?(view, ~s(#community-format-curated[aria-current="page"]))
+    assert has_element?(view, ~s(#community-format-discover[aria-current="page"]))
     assert has_element?(view, "#community-grid-#{curated.slug}")
-    refute has_element?(view, "#community-grid-#{partner.slug}")
-    refute has_element?(view, "#community-grid-#{other.slug}")
+    assert has_element?(view, "#community-grid-#{partner.slug}")
+    assert has_element?(view, "#community-grid-#{other.slug}")
     refute has_element?(view, "#community-grid-#{private.slug}")
 
     for {category, label, position} <- [
-          {"curated", "Curated grids", 1},
-          {"all", "All grids", 2}
+          {"discover", "Discover", 1},
+          {"all", "Latest", 2},
+          {"active", "Active discussions", 3}
         ] do
       assert has_element?(
                view,
@@ -41,7 +42,7 @@ defmodule DialecticWeb.CommunityBrowsingTest do
              )
     end
 
-    refute has_element?(view, "#community-format-filters > a:nth-child(3)")
+    refute has_element?(view, "#community-format-filters > a:nth-child(4)")
     refute has_element?(view, "#community-size-input")
 
     render_patch(view, ~p"/community?category=curated")
@@ -65,7 +66,7 @@ defmodule DialecticWeb.CommunityBrowsingTest do
   } do
     grid = graph("A question outside the selection", ["Sociology"])
     {:ok, view, _} = live(conn, ~p"/community")
-    refute has_element?(view, "#community-grid-#{grid.slug}")
+    assert has_element?(view, "#community-grid-#{grid.slug}")
 
     view |> form("#community-search-form", %{search: grid.title}) |> render_change()
     assert has_element?(view, ~s(#community-format-all[aria-current="page"]))

@@ -356,36 +356,17 @@ defmodule Dialectic.DbActions.Graphs do
   end
 
   def browse_public_graphs(opts \\ []) do
-    summaries =
-      from g in Graph,
-        where: g.is_published == true and g.is_public == true,
-        where: g.is_deleted == false or is_nil(g.is_deleted),
-        left_join: author in Dialectic.Accounts.User,
-        on: author.id == g.user_id,
-        select: %{
-          title: g.title,
-          slug: g.slug,
-          tags: g.tags,
-          inserted_at: g.inserted_at,
-          updated_at: g.updated_at,
-          author_name: author.username,
-          author_avatar_url: author.avatar_path,
-          node_count:
-            fragment(
-              "(SELECT count(*) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(?->'nodes') = 'array' THEN ?->'nodes' ELSE '[]'::jsonb END) AS node WHERE COALESCE(node->>'compound', 'false') != 'true')",
-              g.data,
-              g.data
-            )
-        }
+    category = Keyword.get(opts, :category)
+    summaries = Dialectic.Community.summaries() |> Dialectic.Community.with_activity()
+    query = from g in subquery(summaries), select: g
 
-    summaries =
-      if Keyword.get(opts, :category) == "all" do
-        from [_g, author] in summaries, where: not is_nil(author.id)
-      else
-        summaries
+    query =
+      case category do
+        mode when mode in ["discover", "all"] -> from g in query, where: not is_nil(g.author_id)
+        "active" -> from g in query, where: not is_nil(g.author_id) and not is_nil(g.activity_at)
+        _ -> query
       end
 
-    query = from(g in subquery(summaries))
     search = opts |> Keyword.get(:search, "") |> String.trim()
     tag = Keyword.get(opts, :tag)
 
@@ -412,15 +393,16 @@ defmodule Dialectic.DbActions.Graphs do
 
     query =
       case Keyword.get(opts, :category) do
-        category when category in ["curated", "partners"] ->
-          section = if category == "curated", do: "curated", else: "featured"
+        "curated" ->
+          from g in query, where: g.curated
 
-          selected_grids =
+        "partners" ->
+          featured =
             from c in Dialectic.Accounts.CuratedGrid,
-              where: c.section == ^section,
+              where: c.section == "featured",
               select: c.graph_title
 
-          from g in query, where: g.title in subquery(selected_grids)
+          from g in query, where: g.title in subquery(featured)
 
         _ ->
           query
@@ -441,6 +423,12 @@ defmodule Dialectic.DbActions.Graphs do
 
     query =
       case Keyword.get(opts, :sort, "newest") do
+        _ when category == "active" ->
+          from g in query, order_by: [desc: g.activity_at, asc: g.title]
+
+        _ when category == "discover" ->
+          Dialectic.Community.discover(query)
+
         "updated" ->
           from g in query, order_by: [desc: g.updated_at, asc: g.title]
 
@@ -464,6 +452,7 @@ defmodule Dialectic.DbActions.Graphs do
           author_avatar_url: row.author_avatar_url
         }
       end)
+      |> Dialectic.Community.enrich(category)
 
     entries =
       if search == "" do

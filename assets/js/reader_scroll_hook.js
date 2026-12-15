@@ -318,13 +318,16 @@ const ReaderScrollHook = {
 
   syncViewedSection() {
     if (pendingHistoryFocus) return;
-    const nodeId = this.viewedNodeId();
+    const composerId = this.el.dataset.composerId;
+    const editing = composerId && document.getElementById(`reader-answer-drawer-${composerId}`)?.contains(document.activeElement);
+    const nodeId = editing ? composerId : this.viewedNodeId();
     if (!nodeId || nodeId === this.activeNodeId) return;
 
     this.activeNodeId = nodeId;
     this.pushEvent?.("reader_node_viewed", { id: nodeId });
 
     const url = new URL(window.location.href);
+    if (url.searchParams.get("node") !== nodeId) url.searchParams.delete("ask");
     url.searchParams.set("node", nodeId);
     window.history.replaceState(window.history.state, "", url);
   },

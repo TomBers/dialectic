@@ -120,25 +120,6 @@ hooks.GenerationStatus = GenerationStatusHook;
 hooks.LearningDrag = LearningDrag;
 hooks.LearningSidebar = LearningSidebar;
 
-hooks.CommunityTopicDisclosure = {
-  mounted() {
-    const panel = document.getElementById("community-topic-panel");
-    if (!panel) return;
-
-    this.desktop = window.matchMedia("(min-width: 1024px)");
-    this.sync = () => {
-      if (!this.desktop.matches && panel.contains(document.activeElement)) {
-        panel.querySelector("summary")?.focus();
-      }
-      panel.open = this.desktop.matches;
-    };
-    this.sync();
-    this.desktop.addEventListener("change", this.sync);
-  },
-  destroyed() {
-    this.desktop?.removeEventListener("change", this.sync);
-  },
-};
 hooks.GlobalModalLayer = {
   mounted() {
     this.opener = document.activeElement;

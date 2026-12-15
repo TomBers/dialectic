@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./ambassadors.css";
+@import "./community.css";
 @import "./learning_sidebar.css";
 @import "./mcp.css";
 

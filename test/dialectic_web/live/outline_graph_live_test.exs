@@ -427,6 +427,14 @@ defmodule DialecticWeb.OutlineGraphLiveTest do
     refute has_element?(other_view, "#reader-source-status-5")
   end
 
+  test "joining a linked question targets the question even when it has an answer", %{conn: conn} do
+    graph = create_graph()
+    {:ok, view, _} = live(log_in_user(conn, user_fixture()), ~p"/g/#{graph.slug}?node=2&ask=true")
+    assert has_element?(view, "#reader-answer-drawer-2 textarea")
+    refute has_element?(view, "#reader-answer-drawer-3 textarea")
+    assert_push_event(view, "focus_reader_composer", %{id: "2"})
+  end
+
   test "follow-up action opens and focuses the existing answer composer", %{conn: conn} do
     data =
       update_in(sample_graph_data(), ["nodes"], fn nodes ->

@@ -14,10 +14,15 @@ describe("ReaderScrollHook", () => {
     input.scrollIntoView = vi.fn();
     const frames = [];
     vi.stubGlobal("requestAnimationFrame", (callback) => frames.push(callback));
-    const hook = { ...ReaderScrollHook, el: document.querySelector("main") };
+    window.history.replaceState({}, "", "/g/example?node=2&ask=true");
+    const hook = { ...ReaderScrollHook, el: document.querySelector("main"), viewedNodeId: () => "1" };
     hook.mounted();
     while (frames.length) frames.shift()();
     expect(document.activeElement).toBe(input);
+    expect(window.location.search).toBe("?node=2&ask=true");
+    input.blur();
+    hook.syncViewedSection();
+    expect(window.location.search).toBe("?node=1");
     expect(input.scrollIntoView).toHaveBeenCalledWith({block: "center", behavior: "instant"});
     hook.destroyed();
   });

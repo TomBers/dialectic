@@ -167,7 +167,7 @@ defmodule DialecticWeb.OutlineGraphLive do
     end
 
     if params["ask"] == "true" do
-      handle_event("open_follow_up", %{}, socket)
+      handle_event("open_follow_up", %{"id" => params["node"]}, socket)
     else
       {:noreply, socket}
     end
