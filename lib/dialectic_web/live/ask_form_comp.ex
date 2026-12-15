@@ -36,6 +36,7 @@ defmodule DialecticWeb.AskFormComp do
       |> assign_new(:graph_id, fn -> nil end)
       |> assign_new(:submit_event, fn -> nil end)
       |> assign_new(:input_id, fn -> "global-chat-input" end)
+      |> assign_new(:public?, fn -> false end)
       |> assign_new(:show_hint, fn -> true end)
       |> assign_new(:prompt_mode, fn -> "structured" end)
       |> assign_new(:node, fn -> nil end)
@@ -81,7 +82,13 @@ defmodule DialecticWeb.AskFormComp do
         data-selection-input-form={@context in [:selection, :answer]}
         data-composer-context={@context}
         id={@id}
-        class="group/shortcuts w-full min-w-0"
+        class="inquiry-form group/shortcuts w-full min-w-0"
+        aria-label={
+          if(@context == :selection,
+            do: "Respond to the selected passage",
+            else: "Ask a question or post a thought"
+          )
+        }
         aria-disabled={@disabled}
         phx-hook="AskFormShortcuts"
       >
@@ -105,12 +112,34 @@ defmodule DialecticWeb.AskFormComp do
           id={"#{@id}-primary-actions"}
           class="min-w-0 rounded-xl border border-strong-line bg-base-100 p-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20"
         >
+          <p
+            :if={@current_user && !@disabled}
+            id={"#{@id}-sharing-hint"}
+            class="mb-2 flex items-start gap-1.5 text-xs leading-5 text-muted-content"
+          >
+            <.icon
+              name={if(@public?, do: "hero-globe-alt", else: "hero-lock-closed")}
+              class="mt-0.5 size-4 shrink-0"
+            />
+            {if(@public?,
+              do: "Questions, AI answers and thoughts are public.",
+              else: "Questions, AI answers and thoughts are visible to everyone with access."
+            )}
+          </p>
+          <p :if={@context == :node} data-thought-hint role="status" class="mb-1 text-sm font-medium">
+            Write your thought, then choose Post thought to add it to this conversation.
+          </p>
           <.input
             field={@form[:content]}
+            phx-mounted={
+              if(@context == :node && @node && @node.class == "question" && @node.id != "1",
+                do: JS.focus()
+              )
+            }
             id={@input_id}
             type="textarea"
             aria-label="Your thought or question"
-            aria-describedby={"#{@id}-sharing-hint"}
+            aria-describedby={if(@current_user && !@disabled, do: "#{@id}-sharing-hint")}
             data-selection-input={@context in [:selection, :answer]}
             rows="2"
             placeholder={@placeholder}
@@ -120,7 +149,7 @@ defmodule DialecticWeb.AskFormComp do
             class={
               Enum.join(
                 [
-                  "daisy-textarea box-border min-h-[4.5rem] w-full resize-none border-0 bg-transparent px-1 py-2 text-base text-base-content placeholder:text-muted-content focus:outline-hidden focus:ring-0 sm:text-sm",
+                  "daisy-textarea box-border min-h-[4.5rem] w-full resize-none border-0 bg-transparent px-1 py-2 text-base text-base-content placeholder:text-muted-content focus:outline-hidden focus:ring-0",
                   if(@disabled, do: "cursor-not-allowed bg-base-300 text-muted-content", else: "")
                 ],
                 " "
@@ -128,9 +157,36 @@ defmodule DialecticWeb.AskFormComp do
             }
           />
           <div
+            :if={@embedded && !@disabled && @guided_learning? && @current_user}
+            id={"#{@id}-learning-options"}
+            class="mt-2 flex items-center gap-1 rounded-lg border border-line bg-base-200/60 px-2 py-1.5 transition-colors has-checked:border-primary/50 has-checked:bg-primary/5"
+          >
+            <div id={"#{@id}-learning-heading"} class="min-w-0 flex-1">
+              <.input
+                type="checkbox"
+                id={"#{@id}-guided-learning"}
+                name="guided_learning"
+                value={Map.get(@form.params, "guided_learning", false)}
+                variant="learning_plan"
+                label="Guide my thinking"
+                description="Get a learning plan with key questions to explore."
+              />
+            </div>
+            <.tool_link
+              id={"#{@id}-learning-help"}
+              tool="learning_plan"
+              new_tab
+              title="How learning plans work"
+              class="inline-flex size-10 shrink-0 items-center justify-center text-muted-content hover:text-primary"
+            >
+              <.icon name="hero-question-mark-circle" class="size-4" />
+              <span class="sr-only">How learning plans work</span>
+            </.tool_link>
+          </div>
+          <div
             id={"#{@id}-response-actions"}
             class={[
-              "mt-2 gap-2 border-t border-line pt-3",
+              "mt-3 gap-2",
               if(@context == :selection,
                 do: "grid grid-cols-1 items-start sm:grid-cols-2",
                 else: "flex flex-wrap items-stretch"
@@ -166,7 +222,7 @@ defmodule DialecticWeb.AskFormComp do
                   )
                 }
               >
-                <span>Ask AI</span><.shortcut_keycap dark />
+                <span data-ask-label>Ask AI</span><.shortcut_keycap dark />
               </button>
               <DialecticWeb.WorkspaceBarComp.answer_level_dropdown
                 :if={@graph_id && !@disabled}
@@ -238,81 +294,64 @@ defmodule DialecticWeb.AskFormComp do
         </p>
 
         <section
-          :if={@embedded && !@disabled && @guided_learning?}
-          id={"#{@id}-learning-options"}
-          aria-labelledby={"#{@id}-learning-heading"}
-          class="mt-4 rounded-xl border border-line border-l-4 border-l-primary bg-base-300 p-3"
-        >
-          <h3
-            id={"#{@id}-learning-heading"}
-            class="flex items-center gap-2 text-sm font-semibold text-base-content"
-          >
-            <.icon name="hero-academic-cap" class="h-4 w-4 text-primary" /> Guide my thinking
-            <span class="text-xs font-normal text-muted-content">Optional</span>
-          </h3>
-          <p id={"#{@id}-learning-description"} class="mt-1 text-xs leading-5 text-muted-content">
-            Get key questions to explore next, helping you examine the idea and develop your understanding. <.tool_link
-              tool="learning_plan"
-              new_tab
-            >How learning plans help</.tool_link>.
-          </p>
-          <%= if @current_user do %>
-            <.input
-              type="checkbox"
-              id={"#{@id}-guided-learning"}
-              name="guided_learning"
-              value={Map.get(@form.params, "guided_learning", false)}
-              variant="learning_plan"
-              label="Add a learning plan"
-              description=""
-              aria-describedby={"#{@id}-learning-description"}
-            />
-          <% else %>
-            <.link
-              :if={@context == :answer}
-              id={"#{@id}-guided-learning-login"}
-              href={~p"/users/log_in"}
-              class="mt-2 inline-flex min-h-11 items-center text-xs font-semibold text-primary underline underline-offset-4"
-            >Sign in for a learning plan</.link>
-            <button
-              :if={@context == :node}
-              id={"#{@id}-guided-learning-signup"}
-              type="button"
-              phx-click="show_login_required"
-              class="daisy-btn daisy-btn-ghost h-auto mt-2 inline-flex min-h-11 items-center gap-2 rounded-lg text-xs font-semibold text-primary"
-            ><.icon name="hero-sparkles" class="h-4 w-4" />Sign in for a learning plan</button>
-          <% end %>
-        </section>
-
-        <section
           :if={@show_tools}
           id={"#{@id}-thinking-tools"}
-          class="mt-4 border-t border-line pt-3"
+          aria-labelledby={"#{@id}-tools-heading"}
+          class="mt-4 min-w-0"
         >
-          <p class="mb-2 text-xs leading-6 text-muted-content">
-            <.tool_link id={"#{@id}-thinking-tools-guide"} new_tab>Choose a thinking tool by what you want to understand</.tool_link>
-          </p>
-          <div id={"#{@id}-more-tools-row"}>
-            <button
-              id={@tools_button_id}
-              type="button"
-              phx-click={if(@context == :node, do: "toggle_advanced_tools")}
-              data-selection-advanced-toggle={@context in [:selection, :answer]}
-              data-reader-shortcut="t"
-              data-reader-shortcut-modifier="none"
-              aria-keyshortcuts="T"
-              phx-target={@tools_target}
-              aria-expanded={to_string(@tools_open)}
-              aria-controls={@tools_menu_id}
-              class="daisy-btn daisy-btn-ghost h-auto whitespace-normal inquiry-disclosure w-full py-2 pl-2 pr-3 text-left"
+          <div class="flex flex-wrap items-center justify-between gap-x-3">
+            <h3
+              id={"#{@id}-tools-heading"}
+              class="flex items-center gap-2 text-sm font-semibold text-base-content"
             >
-              <span class="inquiry-disclosure-icon"><.icon name="hero-light-bulb" class="h-4 w-4" /></span>
-              <span class="min-w-0 flex-1">
-                <span data-tools-closed class={[@tools_open && "hidden"]}>Show thinking tools</span>
-                <span data-tools-open class={[!@tools_open && "hidden"]}>Hide thinking tools</span>
-              </span>
-              <.shortcut_keycap key="T" modifier="none" />
-            </button>
+              <.icon name="hero-light-bulb" class="size-5 text-primary" /> Thinking tools
+            </h3>
+            <.tool_link
+              id={"#{@id}-thinking-tools-guide"}
+              new_tab
+              class="inline-flex min-h-8 items-center gap-1 text-xs text-muted-content hover:text-primary"
+            >
+              How they work <.icon name="hero-arrow-top-right-on-square" class="size-3.5" />
+            </.tool_link>
+          </div>
+          <p id={"#{@id}-tools-hint"} class="mb-2 text-xs leading-5 text-muted-content">
+            {if(@context == :selection, do: "Explore this passage", else: "Explore this idea")} without typing a question. {if(
+              @public?,
+              do: "Results are public.",
+              else: "Everyone with access can see the results."
+            )}
+          </p>
+          <div
+            id={"#{@id}-tools-toolbar"}
+            role="group"
+            aria-labelledby={"#{@id}-tools-heading"}
+            aria-describedby={"#{@id}-tools-hint"}
+            class={["inquiry-quick-tools", @context == :selection && "inquiry-passage-tools"]}
+          >
+            {render_slot(@quick_actions)}
+            <div id={"#{@id}-more-tools-row"} class="flex min-w-0">
+              <button
+                id={@tools_button_id}
+                type="button"
+                phx-click={if(@context == :node, do: "toggle_advanced_tools")}
+                data-selection-advanced-toggle={@context in [:selection, :answer]}
+                data-reader-shortcut="t"
+                data-reader-shortcut-modifier="none"
+                aria-keyshortcuts="T"
+                phx-target={@tools_target}
+                aria-expanded={to_string(@tools_open)}
+                aria-controls={@tools_menu_id}
+                class="daisy-btn daisy-btn-ghost group/more h-auto min-h-12 w-full gap-1.5 whitespace-normal rounded-lg border border-line px-2 py-1.5 text-[13px] font-medium text-primary hover:bg-base-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary aria-expanded:bg-base-200"
+              >
+                <span data-tools-closed class={[@tools_open && "hidden"]}>More tools</span>
+                <span data-tools-open class={[!@tools_open && "hidden"]}>Fewer tools</span>
+                <.shortcut_keycap key="T" modifier="none" quiet />
+                <.icon
+                  name="hero-chevron-down"
+                  class="size-3.5 shrink-0 group-aria-expanded/more:rotate-180"
+                />
+              </button>
+            </div>
           </div>
           <div
             id={@tools_menu_id}
@@ -328,19 +367,13 @@ defmodule DialecticWeb.AskFormComp do
             phx-target={@tools_target}
             class="min-w-0 pt-3"
           >
-            <div
-              id={"#{@id}-tools-toolbar"}
-              class="inquiry-tools-toolbar mb-3 grid min-w-0 max-w-full grid-cols-1 items-stretch gap-1.5 sm:grid-cols-2"
-            >
-              {render_slot(@quick_actions)}
-            </div>
             {render_slot(@inner_block)}
             <button
               id={"#{@tools_menu_id}-done"}
               type="button"
               data-tools-close
               class="daisy-btn daisy-btn-ghost h-auto mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-xs font-semibold text-primary"
-            ><.icon name="hero-chevron-up" class="h-4 w-4" />Hide thinking tools</button>
+            ><.icon name="hero-chevron-up" class="h-4 w-4" />Fewer tools</button>
           </div>
         </section>
       </.form>

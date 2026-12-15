@@ -10,14 +10,27 @@ defmodule Dialectic.Highlights do
 
   @topic_prefix "highlights"
 
-  def subscribe(mudg_id) do
-    Phoenix.PubSub.subscribe(Dialectic.PubSub, "#{@topic_prefix}:#{mudg_id}")
+  def with_linked_quote(personal, nil), do: personal
+
+  def with_linked_quote(personal, quote) do
+    Enum.uniq_by(personal ++ [%{quote | links: [], note: nil}], & &1.id)
+  end
+
+  def for_reader(_graph, nil), do: []
+
+  def for_reader(graph, %{id: id}),
+    do: list_highlights_with_links(mudg_id: graph, created_by_user_id: id)
+
+  def subscribe(_mudg_id, nil), do: :ok
+
+  def subscribe(mudg_id, %{id: user_id}) do
+    Phoenix.PubSub.subscribe(Dialectic.PubSub, "#{@topic_prefix}:#{user_id}:#{mudg_id}")
   end
 
   defp broadcast({:ok, highlight}, event) do
     Phoenix.PubSub.broadcast(
       Dialectic.PubSub,
-      "#{@topic_prefix}:#{highlight.mudg_id}",
+      "#{@topic_prefix}:#{highlight.created_by_user_id}:#{highlight.mudg_id}",
       {event, highlight}
     )
 
@@ -182,6 +195,10 @@ defmodule Dialectic.Highlights do
       link_type: link_type
     })
     |> Repo.insert()
+    |> tap(fn
+      {:ok, _link} -> broadcast({:ok, get_highlight!(highlight_id)}, :updated)
+      _ -> :ok
+    end)
   end
 
   def add_link(%Highlight{id: highlight_id}, node_id, link_type) do
@@ -305,14 +322,15 @@ defmodule Dialectic.Highlights do
       %Highlight{links: [...]}
 
   """
-  def get_highlight_for_selection(mudg_id, node_id, selection_start, selection_end) do
+  def get_highlight_for_selection(mudg_id, node_id, selection_start, selection_end, user_id) do
     query =
       from h in Highlight,
         where:
           h.mudg_id == ^mudg_id and
             h.node_id == ^node_id and
             h.selection_start == ^selection_start and
-            h.selection_end == ^selection_end,
+            h.selection_end == ^selection_end and h.created_by_user_id == ^user_id,
+        limit: 1,
         preload: :links
 
     Repo.one(query)

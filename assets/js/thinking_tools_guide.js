@@ -1,7 +1,6 @@
 import { initDisclosureNavigation } from "./disclosure_navigation.js";
 
-export function initThinkingToolsGuide() {
-  const root = document.getElementById("thinking-tools-guide");
+export function initThinkingToolsGuide(root = document.getElementById("thinking-tools-guide")) {
   if (!root) return;
 
   return initDisclosureNavigation(root, {

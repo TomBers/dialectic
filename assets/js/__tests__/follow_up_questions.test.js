@@ -51,6 +51,26 @@ describe("enhanceFollowUpQuestions", () => {
     );
   });
 
+  it("offers read-only visitors existing discussions without offering to post", () => {
+    const root = rootWith("<h2>Follow-up questions</h2><ol><li>First?</li><li>Next?</li><li>Last?</li></ol>");
+    root.dataset.enhanceFollowUpQuestions = "false";
+    root.dataset.existingFollowUpQuestions = JSON.stringify([{ question: "Next?", id: "5" }]);
+    const open = vi.fn();
+    enhanceFollowUpQuestions(root, open);
+    expect(root.querySelectorAll("button")).toHaveLength(1);
+    root.querySelector("button").click();
+    expect(open).toHaveBeenCalledWith("Next?", "5");
+    expect(root.textContent).toContain("Last?");
+  });
+
+  it("explains who sees a suggested question before it is sent", () => {
+    const root = rootWith("<h2>Follow-up questions</h2><ol><li>First?</li><li>Next?</li><li>Last?</li></ol>");
+    root.dataset.followUpAudience = "public";
+    enhanceFollowUpQuestions(root, vi.fn());
+    const notice = root.querySelector("button").getAttribute("aria-describedby");
+    expect(document.getElementById(notice).textContent).toContain("public conversation");
+  });
+
   it("allows retrying a question rejected by the server", async () => {
     const root = rootWith(`
       <h2>Follow-up questions</h2>
@@ -180,7 +200,7 @@ describe("enhanceFollowUpQuestions", () => {
     ).toBe("What does vacuum decay imply?");
   });
 
-  it("disables a button when that question already exists as a child", () => {
+  it("opens an existing discussion without submitting another question", () => {
     const askQuestion = vi.fn();
     const root = rootWith(`
       <h2>Follow-up questions</h2>
@@ -192,18 +212,18 @@ describe("enhanceFollowUpQuestions", () => {
     `);
     root.setAttribute(
       "data-existing-follow-up-questions",
-      JSON.stringify([" question TWO? "]),
+      JSON.stringify([{question: " question TWO? ", id: "42"}]),
     );
 
     enhanceFollowUpQuestions(root, askQuestion);
 
     const button = root.querySelector("#markdown-body-test-follow-up-2");
-    expect(button.disabled).toBe(true);
+    expect(button.disabled).toBe(false);
     expect(button.dataset.followUpQuestionAsked).toBe("true");
-    expect(button.textContent).toContain("Asked");
+    expect(button.textContent).toContain("Read discussion");
 
     button.click();
-    expect(askQuestion).not.toHaveBeenCalled();
+    expect(askQuestion).toHaveBeenCalledWith("Question two?", "42");
   });
 
   it("can leave follow-up questions as regular markdown in reader mode", () => {

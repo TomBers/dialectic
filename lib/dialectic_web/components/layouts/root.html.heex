@@ -93,7 +93,11 @@
       class="fixed inset-x-0 top-0 z-[9999] h-10 border-b border-line/70 bg-neutral/95 text-base-content backdrop-blur"
       id="userHeader"
     >
-      <DialecticWeb.SiteNavigation.nav current_user={@current_user} active_path={active_path} />
+      <DialecticWeb.SiteNavigation.nav
+        current_user={@current_user}
+        active_path={active_path}
+        live_navigation={match?({_, _, %{name: :default}}, @conn.private[:phoenix_live_view])}
+      />
     </header>
     <div :if={active_path != "/ambassadors"} id="userHeaderSpacer" class="h-10" aria-hidden="true">
     </div>

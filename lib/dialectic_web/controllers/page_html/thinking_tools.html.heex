@@ -1,4 +1,4 @@
-<article id="thinking-tools-guide" class="mcp-page">
+<article id="thinking-tools-guide" phx-hook="ThinkingToolsGuide" class="mcp-page">
   <header class="border-b border-line bg-base-100">
     <div class="mcp-shell py-10 sm:py-12">
       <h1 class="mcp-title max-w-3xl">Thinking tools</h1>
@@ -131,7 +131,7 @@
             </p>
             <.link
               id="thinking-tools-app-guide"
-              href={~p"/intro/how#guide-critical-thinking-tools"}
+              navigate={~p"/intro/how#guide-critical-thinking-tools"}
               class="mcp-text-link mt-2"
             >
               Read the app guide
@@ -144,7 +144,7 @@
             </p>
             <.link
               id="thinking-tools-assistants"
-              href={~p"/features/ai-assistants"}
+              navigate={~p"/features/ai-assistants"}
               class="mcp-text-link mt-2"
             >
               Connect an AI assistant
@@ -171,6 +171,7 @@
       <.link
         id="thinking-tools-get-started-link"
         href={start_grid_path(@current_user)}
+        navigate={if @current_user, do: start_grid_path(@current_user)}
         data-analytics-event="start_grid_clicked"
         data-analytics-location="thinking_tools"
         class="daisy-btn daisy-btn-primary min-h-11 px-5"

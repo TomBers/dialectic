@@ -7,6 +7,7 @@ defmodule DialecticWeb.InquiryActionsComp do
     {:ok,
      socket
      |> assign(assigns)
+     |> assign_new(:public?, fn -> false end)
      |> assign_new(:owner_id, fn -> assigns[:id] end)
      |> assign_new(:advanced_tools_open, fn -> false end)
      |> assign_new(:highlight_only, fn -> false end)
@@ -58,6 +59,7 @@ defmodule DialecticWeb.InquiryActionsComp do
         >
           <.live_component
             module={DialecticWeb.AskFormComp}
+            public?={@public?}
             id={
               if(@context == :node, do: "global-chat-form", else: "selection-input-form-#{@owner_id}")
             }
@@ -73,7 +75,7 @@ defmodule DialecticWeb.InquiryActionsComp do
             graph_id={@graph_id}
             current_user={@current_user}
             node={@node}
-            show_context={false}
+            show_context={@context == :node}
             guided_learning?={!@simple_response? && @context in [:node, :answer]}
             embedded
             show_tools={!@simple_response?}
@@ -121,17 +123,17 @@ defmodule DialecticWeb.InquiryActionsComp do
                   selection_action="explain"
                   disable_if_links="explain"
                   disabled={!@can_edit}
-                  compact
+                  quick
                 />
                 <.tool_button
                   id={action_id(assigns, "pros-cons")}
-                  {@toolbar_actions["pros_cons"]}
+                  {%{@toolbar_actions["pros_cons"] | label: "Pros and cons"}}
                   description="Weigh supporting and opposing arguments."
                   shortcut="a"
                   selection_action="pros_cons"
                   disable_if_links="pro,con"
                   disabled={!@can_edit}
-                  compact
+                  quick
                 />
                 <.tool_button
                   id={action_id(assigns, "related")}
@@ -141,22 +143,22 @@ defmodule DialecticWeb.InquiryActionsComp do
                   selection_action="related_ideas"
                   disable_if_links="related_idea"
                   disabled={!@can_edit}
-                  compact
+                  quick
                 />
               <% else %>
                 <.tool_button
                   id={action_id(assigns, "pros-cons")}
-                  {@toolbar_actions["pros_cons"]}
+                  {%{@toolbar_actions["pros_cons"] | label: "Pros and cons"}}
                   description="Weigh supporting and opposing arguments."
                   shortcut="a"
                   event="node_branch"
                   node_id={@node.id}
                   disabled={!@can_edit}
-                  compact
+                  quick
                 />
                 <.tool_button
                   id={action_id(assigns, "connect")}
-                  {@toolbar_actions["synthesis"]}
+                  {%{@toolbar_actions["synthesis"] | label: "Combine ideas"}}
                   description="Connect ideas to build a new understanding."
                   shortcut="c"
                   event={
@@ -168,7 +170,7 @@ defmodule DialecticWeb.InquiryActionsComp do
                   }
                   node_id={@node.id}
                   disabled={!@can_edit}
-                  compact
+                  quick
                 />
                 <.tool_button
                   id={action_id(assigns, "related")}
@@ -178,7 +180,7 @@ defmodule DialecticWeb.InquiryActionsComp do
                   event="node_related_ideas"
                   node_id={@node.id}
                   disabled={!@can_edit}
-                  compact
+                  quick
                 />
               <% end %>
             </:quick_actions>
@@ -190,6 +192,17 @@ defmodule DialecticWeb.InquiryActionsComp do
               owner_id={@owner_id}
               can_edit={@can_edit}
             />
+            <p class="mt-3 hidden px-1 text-xs leading-5 text-muted-content md:block">
+              <%= if @context in [:selection, :answer] do %>
+                / to write · T for tools · Esc to leave the form, then close · Option/Alt + Shift + A / R / E{if(
+                  @context == :selection,
+                  do: " / H",
+                  else: ""
+                )} to use tools when not typing
+              <% else %>
+                T for tools · Esc to leave the form · Option/Alt + Shift + A / C / R / B to use tools when not typing
+              <% end %>
+            </p>
           </.live_component>
         </div>
         <div :if={@highlight_only}>
@@ -205,20 +218,6 @@ defmodule DialecticWeb.InquiryActionsComp do
             disabled={!@can_edit}
           />
         </div>
-        <p
-          :if={!@highlight_only && !@simple_response?}
-          class="hidden px-1 text-[10px] text-muted-content md:block"
-        >
-          <%= if @context in [:selection, :answer] do %>
-            / to write · T for tools · Esc to leave the form, then close · Option/Alt + Shift + A / R / E{if(
-              @context == :selection,
-              do: " / H",
-              else: ""
-            )} to use tools when not typing
-          <% else %>
-            T for tools · Esc to leave the form · Option/Alt + Shift + A / C / R / B to use tools when not typing
-          <% end %>
-        </p>
       </div>
     </div>
     """
@@ -233,7 +232,7 @@ defmodule DialecticWeb.InquiryActionsComp do
         <h4 class="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-muted-content">
           {section.title}
         </h4>
-        <div class="inquiry-tools-toolbar grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+        <div class="inquiry-tools-toolbar grid min-w-0 gap-2">
           <.tool_button
             :for={tool <- section.tools}
             id={tool_id(assigns, tool.key)}
@@ -266,6 +265,7 @@ defmodule DialecticWeb.InquiryActionsComp do
       |> assign_new(:node_id, fn -> nil end)
       |> assign_new(:description, fn -> nil end)
       |> assign_new(:compact, fn -> false end)
+      |> assign_new(:quick, fn -> false end)
       |> assign_new(:pressed, fn -> nil end)
       |> assign_new(:rest, fn -> %{} end)
       |> assign(:guide_key, ThinkingTools.key(assigns.tone))
@@ -284,20 +284,28 @@ defmodule DialecticWeb.InquiryActionsComp do
         data-disable-if-links={@disable_if_links}
         data-disable-if-highlight={@disable_if_highlight}
         disabled={@disabled}
+        title={if(@quick, do: @description)}
         {@rest}
         class={[
           "daisy-btn daisy-btn-ghost h-auto whitespace-normal",
           "group/tool flex flex-1 min-h-11 min-w-0 rounded-lg border bg-base-100 text-left text-base-content transition duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50",
-          if(@compact,
-            do:
-              "inquiry-tool-compact aria-pressed:border-warning aria-pressed:bg-warning/12 items-center gap-2 border-line py-1.5 pl-1.5 pr-3 hover:border-primary hover:bg-base-200",
-            else: "w-full items-start gap-3 border-line p-2.5 hover:border-primary hover:bg-base-200"
-          )
+          cond do
+            @quick ->
+              "inquiry-quick-action items-center justify-center gap-1.5 border-line px-2 py-1.5 hover:border-primary hover:bg-base-200"
+
+            @compact ->
+              "inquiry-tool-compact aria-pressed:border-warning aria-pressed:bg-warning/12 items-center gap-2 border-line py-1.5 pl-1.5 pr-3 hover:border-primary hover:bg-base-200"
+
+            true ->
+              "w-full items-start gap-3 border-line p-2.5 hover:border-primary hover:bg-base-200"
+          end
         ]}
       >
-        <ThinkingTools.tool_icon name={@icon} tone={@tone} />
+        <.icon :if={@quick} name={@icon} class="size-4 shrink-0 text-primary" />
+        <ThinkingTools.tool_icon :if={!@quick} name={@icon} tone={@tone} />
         <span class={[
-          "min-w-0 flex-1",
+          "min-w-0",
+          !@quick && "flex-1",
           @compact && !@description && "flex items-center justify-between gap-2"
         ]}>
           <span data-tool-label class="block min-w-0 text-[13px] font-medium leading-5">{@label}</span>
@@ -307,12 +315,12 @@ defmodule DialecticWeb.InquiryActionsComp do
             modifier="alt"
             shift
           />
-          <span :if={@description} class="mt-0.5 block text-xs leading-4 text-base-content">{@description}</span>
+          <span :if={@description && !@quick} class="mt-0.5 block text-xs leading-4 text-base-content">{@description}</span>
         </span>
         <.shortcut_keycap :if={!@compact && @shortcut} key={@shortcut} modifier="alt" shift quiet />
       </button>
       <.tool_link
-        :if={@guide_key}
+        :if={@guide_key && !@quick}
         id={"thinking-guide-#{@id}"}
         tool={@guide_key}
         new_tab

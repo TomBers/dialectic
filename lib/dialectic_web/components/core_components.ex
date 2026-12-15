@@ -301,19 +301,26 @@ defmodule DialecticWeb.CoreComponents do
       <label class={[
         @variant == "default" && "flex items-center gap-4 text-sm leading-6 text-muted-content",
         @variant == "learning_plan" &&
-          "flex min-h-11 cursor-pointer items-center justify-between gap-3"
+          "flex min-h-12 cursor-pointer items-center justify-between gap-3"
       ]}>
         <input type="hidden" name={@name} value="false" disabled={@rest[:disabled]} />
         <%= if @variant == "learning_plan" do %>
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span class="text-xs font-semibold text-base-content">{@label}</span>
-              <.icon name="hero-sparkles" class="h-3.5 w-3.5 text-primary" />
-            </div>
-            <p :if={@description} class="mt-0.5 text-[11px] leading-4 text-base-content">
+          <span class="min-w-0 flex-1">
+            <span
+              id={@id <> "-label"}
+              class="flex items-center gap-1.5 text-sm font-semibold text-base-content"
+            >
+              <.icon name="hero-academic-cap" class="size-5 shrink-0 text-primary" />
+              {@label}
+            </span>
+            <span
+              :if={@description}
+              id={@id <> "-description"}
+              class="mt-0.5 block text-xs leading-4 text-muted-content"
+            >
               {@description}
-            </p>
-          </div>
+            </span>
+          </span>
           <div class="flex items-center gap-2">
             <span
               :if={@badge}
@@ -328,7 +335,9 @@ defmodule DialecticWeb.CoreComponents do
               name={@name}
               value="true"
               checked={@checked}
-              class="daisy-toggle daisy-toggle-primary shrink-0"
+              aria-labelledby={@id <> "-label"}
+              aria-describedby={@description && @id <> "-description"}
+              class="daisy-toggle daisy-toggle-primary shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
               {@rest}
             />
           </div>

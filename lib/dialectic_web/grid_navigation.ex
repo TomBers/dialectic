@@ -6,13 +6,14 @@ defmodule DialecticWeb.GridNavigation do
       case params do
         %{"learning" => path} -> learning_context(socket.assigns[:current_user], path)
         %{"community" => path} -> community_context(path)
+        %{"profile" => path} -> profile_context(path)
         _ -> socket.assigns[:grid_return]
       end
 
     Phoenix.Component.assign(socket, :grid_return, context)
   end
 
-  def with_return(params, nil), do: Keyword.drop(params, [:learning, :community])
+  def with_return(params, nil), do: Keyword.drop(params, [:learning, :community, :profile])
 
   def with_return(params, context) do
     params |> with_return(nil) |> Keyword.put(context.kind, context.path)
@@ -24,7 +25,8 @@ defmodule DialecticWeb.GridNavigation do
     case URI.parse(path) do
       %URI{scheme: nil, host: nil, path: "/my/learning", fragment: nil, query: query} ->
         params =
-          URI.decode_query(query || "") |> Map.take(~w(collection saved q include_subfolders add))
+          URI.decode_query(query || "")
+          |> Map.take(~w(collection saved q include_subfolders add sort))
 
         collection = Learning.get_collection(user, params["collection"])
 
@@ -46,6 +48,26 @@ defmodule DialecticWeb.GridNavigation do
   end
 
   defp learning_context(_user, _path), do: nil
+
+  defp profile_context(path) when is_binary(path) and byte_size(path) <= 2048 do
+    with %URI{scheme: nil, host: nil, fragment: nil, path: "/u/" <> user, query: query} <-
+           URI.parse(path),
+         true <- Regex.match?(~r/\A[a-zA-Z0-9_-]{1,64}\z/, user) do
+      filters = URI.decode_query(query || "") |> Map.take(~w(topic q page)) |> URI.encode_query()
+
+      %{
+        kind: :profile,
+        label: user,
+        path: "/u/" <> user <> if(filters == "", do: "", else: "?" <> filters)
+      }
+    else
+      _ -> nil
+    end
+  rescue
+    ArgumentError -> nil
+  end
+
+  defp profile_context(_), do: nil
 
   defp community_context(path) when is_binary(path) and byte_size(path) <= 4096 do
     case URI.parse(path) do

@@ -3,7 +3,7 @@ import { edgeRelationLabel } from "./graph_relations.js";
 
 const nodeTones = {
   question: "info",
-  user: "primary",
+  user: "base-content",
   antithesis: "error",
   synthesis: "accent",
   thesis: "success",
@@ -24,8 +24,40 @@ const nodeTones = {
   default: "primary",
 };
 
-const SPACED_NODE_TITLE_CUTOFF = 120;
-const COMPACT_NODE_TITLE_CUTOFF = 72;
+// Cytoscape paints to canvas. Read each bundled Heroicon once per renderer,
+// then give it an intrinsic size and an explicit stroke for canvas and PNGs.
+export function readCardIcons(root) {
+  const icons = new Map();
+  for (const entry of root.querySelectorAll("#grid-card-icons [data-card-type]")) {
+    const icon = entry.firstElementChild;
+    if (!icon) continue;
+    const name = Array.from(icon.classList).find(c => c.startsWith("hero-"));
+    const token = getComputedStyle(icon).getPropertyValue("--" + name).trim();
+    const url = token.match(/^url\((["']?)data:image\/svg\+xml[^,]*,(.*)\1\)$/);
+    const svg = url && decodeURIComponent(url[2]).replace(/\\"/g, '"');
+    icons.set(entry.dataset.cardType, { label: entry.dataset.cardLabel, svg });
+  }
+  return icons;
+}
+
+function iconStyle(svg, color, compact) {
+  const size = compact ? 16 : 22;
+  const source = svg.replace("<svg ", '<svg width="64" height="64" ')
+    .replaceAll("currentColor", color);
+  return {
+    "background-image": "data:image/svg+xml," + encodeURIComponent(source),
+    "background-width": size,
+    "background-height": size,
+    "background-position-x": "50%",
+    "background-position-y": 0,
+    "background-height-relative-to": "inner",
+    "text-margin-y": (size + (compact ? 4 : 6)) / 2,
+    "text-justification": "center",
+  };
+}
+
+const SPACED_NODE_TITLE_CUTOFF = 60;
+const COMPACT_NODE_TITLE_CUTOFF = 36;
 const SPACED_NODE_WIDTH = 280;
 const SPACED_NODE_TEXT_PADDING = 28;
 const SPACED_NODE_FONT_SIZE = 16;
@@ -65,14 +97,20 @@ const blendColors = (foreground, background, proportion) => {
 
 export function graphStyle(viewMode = "spaced", options = {}) {
   const isCompact = viewMode === "compact";
+  const icons = options.icons || new Map();
   const fontSize = isCompact ? COMPACT_NODE_FONT_SIZE : SPACED_NODE_FONT_SIZE;
   const lineHeight = isCompact ? COMPACT_NODE_LINE_HEIGHT : SPACED_NODE_LINE_HEIGHT;
-  const label = (node) =>
-    processNodeContent(
-      node.data("content") || "",
-      true,
-      isCompact ? COMPACT_NODE_TITLE_CUTOFF : SPACED_NODE_TITLE_CUTOFF,
-    );
+  const label = (node, summary = false) => {
+    if (node.hasClass?.("presentation-slide")) {
+      return processNodeContent(node.data("content") || "", true, isCompact ? 72 : 120);
+    }
+    const type = node.classes?.().find(name => icons.has(name));
+    const icon = icons.get(type);
+    const prefix = icon && !icon.svg ? icon.label + "\n" : "";
+    const cutoff = summary ? 24 : isCompact ? COMPACT_NODE_TITLE_CUTOFF : SPACED_NODE_TITLE_CUTOFF;
+    const title = processNodeContent(node.data("content") || "", true, cutoff);
+    return prefix + (title || "In progress…");
+  };
   const textWidth = (node) =>
     isCompact ? getCompactNodeWidth(node) - 8 : SPACED_NODE_WIDTH - SPACED_NODE_TEXT_PADDING;
   const questionFontSize = isCompact ? fontSize : 14;
@@ -93,17 +131,17 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       labelContext?.measureText(line).width ?? line.replaceAll("\u200b", "").length * size * 0.55,
     );
 
-    if (measure(text) <= maxWidth) return size;
-
-    // Cytoscape wraps at spaces and at the breaks inserted by processNodeContent.
-    let lines = 1;
-    let line = "";
-    for (const [segment] of text.matchAll(/[^\s\u200b]+[\s\u200b]*/g)) {
-      if (line && measure(line + segment) > maxWidth) {
-        lines++;
-        line = "";
+    let lines = 0;
+    for (const paragraph of text.split("\n")) {
+      lines++;
+      let line = "";
+      for (const [segment] of paragraph.matchAll(/[^\s\u200b]+[\s\u200b]*/g)) {
+        if (line && measure(line + segment) > maxWidth) {
+          lines++;
+          line = "";
+        }
+        line += segment;
       }
-      line += segment;
     }
     return size * (1 + (lines - 1) * leading);
   };
@@ -207,11 +245,11 @@ export function graphStyle(viewMode = "spaced", options = {}) {
       },
     },
 
-    // Every connection describes its relationship; selection strengthens the context.
+    // Only reveal relationship text in context.
     {
       selector: "edge",
       style: {
-        ...relationshipLabelStyle,
+        label: "",
         width: highContrast ? (isCompact ? 1.3 : 1.8) : isCompact ? 1 : 1.4,
         "line-color": highContrast ? muted : line,
         "line-fill": "solid",
@@ -289,6 +327,9 @@ export function graphStyle(viewMode = "spaced", options = {}) {
 
   for (const [nodeType, tone] of Object.entries(nodeTones)) {
     const nodeColor = colors[tone];
+    const svg = icons.get(nodeType)?.svg;
+    const badge = svg && iconStyle(svg, highContrast ? content : blendColors(content, nodeColor, 0.42), isCompact);
+    const question = nodeType === "question";
     base_style.push({
       selector: `node.${nodeType}`, // ← has the class
       style: {
@@ -305,7 +346,7 @@ export function graphStyle(viewMode = "spaced", options = {}) {
             : 1.5,
         "border-opacity": 1,
         color: content,
-        ...(nodeType === "question" ? {
+        ...(question ? {
           width: (node) => isCompact ? getCompactNodeWidth(node) : 220,
           height: (node) => labelHeight(node, questionFontSize, questionTextWidth(node)),
           "text-max-width": questionTextWidth,
@@ -316,6 +357,11 @@ export function graphStyle(viewMode = "spaced", options = {}) {
           "border-color": highContrast ? nodeColor : tintedSurface(nodeColor, 0.72),
           "border-style": "dashed",
           color: highContrast ? content : nodeColor,
+        } : {}),
+        ...(badge ? {
+          ...badge,
+          height: node => labelHeight(node, question ? questionFontSize : fontSize,
+            question ? questionTextWidth(node) : textWidth(node)) + 2 * badge["text-margin-y"],
         } : {}),
       },
     });
@@ -407,6 +453,9 @@ export function graphStyle(viewMode = "spaced", options = {}) {
   base_style.push({
     selector: "node.presentation-slide",
     style: {
+      "background-image": "none",
+      "text-margin-y": 0,
+      "text-justification": isCompact ? "center" : "left",
       "underlay-color": colors.accent,
       "underlay-opacity": 0.05,
       "underlay-padding": isCompact ? 6 : 10,
@@ -484,6 +533,13 @@ export function graphStyle(viewMode = "spaced", options = {}) {
     },
   });
 
+  base_style.push({
+    selector: "node.map-summary",
+    style: {
+      label: node => label(node, true),
+      "font-weight": 600,
+    },
+  });
   return base_style;
 }
 
@@ -551,5 +607,5 @@ function getCompactNodeWidth(n) {
   const computed = Math.ceil(maxLineLength * charWidth) + padding;
 
   // Min 50px, max 140px to keep compact
-  return Math.max(50, Math.min(140, computed));
+  return Math.max(104, Math.min(140, computed));
 }

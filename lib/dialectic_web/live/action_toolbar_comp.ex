@@ -39,6 +39,7 @@ defmodule DialecticWeb.ActionToolbarComp do
     {:ok,
      socket
      |> assign(assigns)
+     |> assign_new(:public?, fn -> false end)
      |> assign_new(:focus_reply?, fn -> false end)
      |> assign_new(:question_reply_open?, fn -> false end)}
   end
@@ -91,6 +92,7 @@ defmodule DialecticWeb.ActionToolbarComp do
         <.live_component
           :if={show_reply?}
           module={DialecticWeb.InquiryActionsComp}
+          public?={@public?}
           id={"node-inquiry-actions-#{@node.id}"}
           context={:node}
           node={@node}

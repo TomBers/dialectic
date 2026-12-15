@@ -26,7 +26,7 @@
       mode={:reader}
       graph_struct={@graph_struct}
       node_id={@selected_node_id}
-      nav_params={reader_nav_params(@nav_params, @path_focus_ids)}
+      nav_params={reader_nav_params(@nav_params, @path_focus_ids, @reader_branch_root)}
       layout_target="#outline-layout"
       current_user={@current_user}
       return_context={@grid_return}
@@ -62,8 +62,7 @@
 
     <div
       id="outline-scroll-shell"
-      class="reader-scroll-shell relative flex flex-1 min-h-0 flex-col overflow-x-hidden overflow-y-auto lg:grid lg:overflow-clip"
-      phx-hook="ReaderScroll"
+      class="reader-scroll-shell relative flex flex-1 min-h-0 flex-col overflow-clip lg:grid"
     >
       <aside
         id="outline-tree"
@@ -73,7 +72,7 @@
       >
         <div class="sticky top-0 z-10 flex items-center justify-between gap-2 border-b border-line bg-base-200 px-4 py-3">
           <div>
-            <h2 class="text-sm font-semibold text-base-content">Grid outline</h2>
+            <h2 class="text-sm font-semibold text-base-content">Conversation</h2>
           </div>
         </div>
         <div
@@ -86,7 +85,7 @@
             phx-click="show_all_paths"
             class="daisy-btn daisy-btn-outline h-auto inline-flex shrink-0 items-center gap-1.5 rounded-full border border-info/35 bg-info/12 px-2.5 py-1 text-[11px] font-semibold text-info transition hover:border-info/35 hover:bg-info/12"
           >
-            Show all threads <.icon name="hero-x-mark" class="h-3.5 w-3.5" />
+            Show full conversation <.icon name="hero-x-mark" class="h-3.5 w-3.5" />
           </button>
         </div>
 
@@ -103,7 +102,7 @@
             comment_ids={@expanded_comment_ids}
             path_ids={@selected_path_ids}
             graph={@graph_struct}
-            params={reader_nav_params(@nav_params, @path_focus_ids)}
+            params={reader_nav_params(@nav_params, @path_focus_ids, @reader_branch_root)}
             can_focus={@can_choose_path?}
             focused={@paths_filtered?}
           />
@@ -113,10 +112,11 @@
       <section
         aria-label="Conversation reader"
         id="outline-detail"
-        class="order-1 min-h-0 min-w-0 overflow-visible lg:order-none lg:overflow-y-auto"
+        class="order-1 min-h-0 min-w-0 flex-1 overflow-y-auto lg:order-none"
         phx-hook="ReaderScroll"
         data-reader-scroll-key={"reader-position:#{@graph_struct.slug}"}
         data-selected-reader-node-id={@selected_node_id}
+        data-composer-id={@answer_drawer_node_id}
       >
         <%= if @node do %>
           <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-4 sm:pt-2 lg:px-6">
@@ -135,7 +135,7 @@
                         id="outline-mobile-nav-title"
                         class="mt-1 text-sm font-semibold text-base-content"
                       >
-                        Grid outline
+                        Conversation
                       </h2>
                     </div>
                     <button
@@ -177,7 +177,9 @@
                       comment_ids={@expanded_comment_ids}
                       path_ids={@selected_path_ids}
                       graph={@graph_struct}
-                      params={reader_nav_params(@nav_params, @path_focus_ids)}
+                      params={
+                        reader_nav_params(@nav_params, @path_focus_ids, @reader_branch_root)
+                      }
                       can_focus={@can_choose_path?}
                       focused={@paths_filtered?}
                     />
@@ -185,6 +187,39 @@
                 </div>
               </div>
             </section>
+
+            <div
+              :if={@resume && @selected_node_id == "1" && !@paths_filtered?}
+              id="reader-resume"
+              class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-base-100 px-3 py-2 text-sm"
+            >
+              <.link
+                id="reader-resume-link"
+                patch={graph_path(@graph_struct, @resume.id, @nav_params)}
+                class="flex min-h-10 min-w-0 flex-1 items-center gap-2 font-medium text-primary hover:underline"
+              >
+                <.icon name="hero-arrow-uturn-right" class="size-4 shrink-0" />
+                <span class="truncate">Continue reading · {@resume.title}</span>
+              </.link>
+              <button
+                :if={@resume.updates > 0}
+                id="reader-resume-history"
+                type="button"
+                phx-click={
+                  JS.dispatch("toggle-panel",
+                    to: "#outline-layout",
+                    detail: %{id: "grid-history-panel"}
+                  )
+                  |> JS.push("open_grid_history")
+                }
+                class="daisy-btn daisy-btn-ghost min-h-10 h-auto text-xs"
+              >
+                {@resume.updates} {if(@resume.updates == 1,
+                  do: "idea updated",
+                  else: "ideas updated"
+                )} · View history
+              </button>
+            </div>
 
             <section
               id="outline-reading-flow"
@@ -304,6 +339,11 @@
                     </div>
                   <% else %>
                     <header id={"reader-node-header-#{reading_node.id}"}>
+                      <DialecticWeb.NodeReadingTools.source_passage
+                        node={reading_node}
+                        graph_id={@graph_id}
+                        prefix="reader"
+                      />
                       <%= if question? do %>
                         <DialecticWeb.NodeReadingTools.question_prompt
                           id={"reading-title-#{reading_node.id}"}
@@ -338,6 +378,18 @@
                         >
                           {response_level_label(reading_response_level)} level
                         </span>
+                        <button
+                          :if={@can_edit && !question? && contribution_target?(reading_node)}
+                          id={"reader-ask-#{reading_node.id}"}
+                          type="button"
+                          phx-click="open_follow_up"
+                          phx-value-id={reading_node.id}
+                          aria-controls={"reader-answer-drawer-#{reading_node.id}"}
+                          class="daisy-btn daisy-btn-ghost node-menu-action h-auto rounded-lg font-medium text-muted-content hover:text-primary focus-visible:text-primary"
+                        >
+                          <.icon name="hero-chat-bubble-left-right" class="size-3.5" />
+                          Ask about this answer
+                        </button>
                         <DialecticWeb.NodeReadingTools.node_actions
                           :if={!question?}
                           prefix="reader"
@@ -347,6 +399,17 @@
                           open?={@node_highlights_open == reading_node.id}
                         />
                       </div>
+                      <p
+                        :if={
+                          !question? && @can_edit &&
+                            String.trim(reading_node.body_content || "") != ""
+                        }
+                        id={"reader-passage-hint-#{reading_node.id}"}
+                        class="mt-3 flex items-center gap-1.5 text-xs leading-5 text-muted-content"
+                      >
+                        <.icon name="hero-cursor-arrow-rays" class="size-4 shrink-0" />
+                        Select text to ask about a passage, explain it or save it.
+                      </p>
                       <DialecticWeb.NodeReadingTools.node_highlights
                         :if={!question?}
                         prefix="reader"
@@ -402,6 +465,12 @@
                                   DialecticWeb.MarkdownGrounding.encode(reading_node)
                                 }
                                 data-body-only="true"
+                                data-follow-up-audience={
+                                  if(@graph_struct && @graph_struct.is_public,
+                                    do: "public",
+                                    else: "shared"
+                                  )
+                                }
                                 data-follow-up-node-id={reading_node.id}
                                 data-enhance-follow-up-questions={
                                   to_string(@can_edit && !question?)
@@ -480,6 +549,7 @@
                         >
                           <.live_component
                             module={DialecticWeb.SelectionActionsComp}
+                            public?={@graph_struct.is_public}
                             prompt_mode={@graph_struct.prompt_mode || "university"}
                             id={"answer-actions-#{reading_node.id}"}
                             context={:answer}
@@ -528,7 +598,7 @@
                             graph_path(
                               @graph_struct,
                               choice.id,
-                              reader_nav_params(@nav_params, @path_focus_ids)
+                              reader_nav_params(@nav_params, @path_focus_ids, @reader_branch_root)
                             )
                           }
                           title={choice.title}
@@ -602,7 +672,7 @@
                           graph_path(
                             @graph_struct,
                             branch.id,
-                            reader_nav_params(@nav_params, @path_focus_ids)
+                            reader_nav_params(@nav_params, @path_focus_ids, @reader_branch_root)
                           )
                         }
                         title={branch.lead.full_title}
@@ -663,6 +733,7 @@
         mode={:reader}
       >
         <DialecticWeb.WorkspaceBarComp.more_actions
+          allow_copy={!is_nil(@current_user) && @graph_struct.is_public}
           id="reader"
           layout_target="#outline-layout"
           chat_message_count={@chat_message_count}
@@ -743,6 +814,7 @@
     <div phx-hook="SelectionActions" id="reader-selection-actions-hook">
       <.live_component
         module={DialecticWeb.SelectionActionsComp}
+        public?={@graph_struct.is_public}
         prompt_mode={@graph_struct.prompt_mode || "university"}
         id="selection-actions"
         current_user={@current_user}
@@ -922,7 +994,8 @@
     selected_highlight={@selected_share_highlight}
     share_node={true}
     share_target={:reader}
-    reader_path_endpoint={List.last(@path_focus_ids)}
+    reader_path_endpoint={if(!@reader_branch_root, do: List.last(@path_focus_ids))}
+    reader_branch_root={@reader_branch_root}
     show_preview={false}
   />
 </Layouts.app>

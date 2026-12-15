@@ -3,6 +3,7 @@ defmodule DialecticWeb.NodeComp do
 
   alias Dialectic.Responses.GuidedLearningPlan
   alias DialecticWeb.GraphHelpers
+  alias DialecticWeb.GridJourney
   alias DialecticWeb.Utils.NodeTitleHelper
 
   @impl true
@@ -347,6 +348,7 @@ defmodule DialecticWeb.NodeComp do
                   </div>
                   <% starting_question? = GraphHelpers.origin_node?(@node) %>
                   <% question? = @node.class == "question" && !starting_question? %>
+                  <GridJourney.parents :if={!starting_question?} node={@node} />
                   <header
                     id={"node-title-header-#{@node.id}"}
                     class={[
@@ -421,7 +423,9 @@ defmodule DialecticWeb.NodeComp do
                             max_length: :infinity
                           )
                         }
-                        prominent?={starting_question?}
+                        prominent?={
+                          starting_question? && !GraphHelpers.origin_branching_disabled?(@node)
+                        }
                       />
                     <% else %>
                       <div class="min-w-0">
@@ -435,6 +439,21 @@ defmodule DialecticWeb.NodeComp do
                         </h2>
                       </div>
                     <% end %>
+                    <DialecticWeb.NodeReadingTools.source_passage
+                      node={@node}
+                      graph_id={@graph_id}
+                      prefix="grid"
+                    />
+                    <button
+                      :if={@can_edit && !question? && !starting_question?}
+                      type="button"
+                      id={"grid-ask-#{@node.id}"}
+                      phx-click={JS.focus(to: "#global-chat-input")}
+                      class="daisy-btn daisy-btn-ghost node-menu-action h-auto rounded-lg font-medium text-muted-content hover:text-primary focus-visible:text-primary"
+                    >
+                      <.icon name="hero-chat-bubble-left-right" class="size-3.5" />
+                      Ask about this answer
+                    </button>
                     <DialecticWeb.NodeReadingTools.node_highlights
                       :if={!starting_question? && !question?}
                       prefix="graph"
@@ -541,6 +560,9 @@ defmodule DialecticWeb.NodeComp do
                           data-md={@node.content || ""}
                           data-grounding={DialecticWeb.MarkdownGrounding.encode(@node)}
                           data-body-only="true"
+                          data-follow-up-audience={
+                            if(@graph_struct && @graph_struct.is_public, do: "public", else: "shared")
+                          }
                           data-follow-up-node-id={@node.id}
                           data-enhance-follow-up-questions={to_string(@can_edit && !question?)}
                           data-existing-follow-up-questions={
@@ -553,7 +575,8 @@ defmodule DialecticWeb.NodeComp do
                   </article>
 
                   <%= if GraphHelpers.origin_branching_disabled?(@node) do %>
-                    <% first_branch = Enum.find(@node.children || [], &(&1 && !Map.get(&1, :deleted))) %>
+                    <% entry = GridJourney.entry(@graph_id, @node) %>
+                    <% first_branch = entry.first %>
                     <div
                       id={"origin-intro-#{@node.id}"}
                       class="mt-3 border-t border-line pt-3"
@@ -582,14 +605,20 @@ defmodule DialecticWeb.NodeComp do
                           class="daisy-btn daisy-btn-link h-auto min-h-11 text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary"
                         >How it works</button>
                       </div>
+                      <GridJourney.directions items={entry.directions} entry={entry} />
                       <DialecticWeb.WorkspaceBarComp.contribution_sign_in
                         :if={!@current_user}
                         id={"node-inquiry-actions-#{@node.id}-sign-in"}
                       />
                     </div>
                   <% else %>
+                    <GridJourney.directions
+                      items={GridJourney.children(@node)}
+                      question={@node.class == "question"}
+                    />
                     <.live_component
                       module={DialecticWeb.ActionToolbarComp}
+                      public?={@graph_struct.is_public}
                       id={"action-toolbar-#{@node.id}"}
                       node={@node}
                       user={@user}

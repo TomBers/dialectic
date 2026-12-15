@@ -229,6 +229,24 @@ describe("graph viewport lifecycle", () => {
     expect(hook.cy.zoom()).toBe(0.85);
   });
 
+  it("uses short previews at low zoom and locates the selected idea at reading size", () => {
+    const locate = document.createElement("button");
+    locate.dataset.zoomAction = "locate";
+    hook.el.append(locate);
+    mount();
+    hook.cy.zoom(0.17);
+    flushFrames();
+    const node = hook.cy.getElementById("0");
+    expect(node.hasClass("map-summary")).toBe(true);
+    locate.click();
+    flushFrames();
+    expect(hook.cy.zoom()).toBe(0.85);
+    expect(node.hasClass("map-summary")).toBe(false);
+    expect(node.renderedPosition().x).toBeCloseTo(500);
+    expect(node.renderedPosition().y).toBeCloseTo(350);
+    expect(hook.el.querySelector("#grid-node-actions").getAttribute("popovertarget")).toBe("grid-action-menu");
+  });
+
   it("keeps the disclosure node in place when collapsing and reopening a wide branch", () => {
     const elements = JSON.parse(hook.el.dataset.graph);
     for (let i = 0; i < 5; i++) {
@@ -243,9 +261,13 @@ describe("graph viewport lifecycle", () => {
     const position = { ...node.renderedPosition() };
     const zoom = hook.cy.zoom();
 
+    hook.cy.applySelectionContext(node);
+    expect(node.outgoers("edge.selected-edge")).toHaveLength(0);
+    expect(node.incomers("edge.selected-edge")).toHaveLength(1);
     hook.cy.collapseNodeChildren(node);
     flushFrames();
     expect(hook.cy.getElementById("2").hasClass("depth-hidden")).toBe(true);
+    expect(hook.el.querySelector('[data-node-id="1"] .depth-count').textContent).toBe("15");
     expect(node.renderedPosition().x).toBeCloseTo(position.x);
     expect(node.renderedPosition().y).toBeCloseTo(position.y);
 

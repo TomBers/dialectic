@@ -1,6 +1,8 @@
 defmodule DialecticWeb.UserSettingsLive do
   use DialecticWeb, :live_view
 
+  on_mount {DialecticWeb.UserAuth, :ensure_authenticated}
+
   alias Dialectic.Accounts
   import DialecticWeb.ReadingStyles
   alias Dialectic.Accounts.User
@@ -795,7 +797,7 @@ defmodule DialecticWeb.UserSettingsLive do
             </.link>
 
             <.link
-              href={~p"/users/connections"}
+              navigate={~p"/users/connections"}
               id="user-settings-connections"
               class="text-sm font-semibold text-base-content hover:text-base-content"
             >
@@ -813,7 +815,7 @@ defmodule DialecticWeb.UserSettingsLive do
   end
 
   @impl true
-  def mount(%{"token" => token}, _session, socket) do
+  def mount(%{"token" => token}, _session, %{assigns: %{live_action: :confirm_email}} = socket) do
     socket =
       case Accounts.update_user_email(socket.assigns.current_user, token) do
         :ok ->
@@ -839,6 +841,7 @@ defmodule DialecticWeb.UserSettingsLive do
 
     socket =
       socket
+      |> assign(:page_title, "Settings")
       |> assign(:current_password, nil)
       |> assign(:email_form_current_password, nil)
       |> assign(:current_email, user.email)
@@ -1094,6 +1097,7 @@ defmodule DialecticWeb.UserSettingsLive do
           |> assign(:avatar_preview_url, updated_user.avatar_path)
           |> assign(:current_banner_id, updated_user.profile_banner)
           |> assign(:banner_preview_url, effective_banner_url(updated_user))
+          |> push_event("profile-path", %{path: ~p"/u/#{effective_username}"})
           |> put_flash(:info, "Profile updated successfully.")
 
         {:noreply, socket}

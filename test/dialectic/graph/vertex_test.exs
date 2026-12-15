@@ -7,6 +7,28 @@ defmodule Dialectic.Graph.VertexTest do
     {:ok, graph: :digraph.new()}
   end
 
+  test "deserialization normalizes legacy visibility flags" do
+    assert %Vertex{deleted: false, compound: false} = Vertex.deserialize(%{})
+
+    for flag <- [false, "false", nil] do
+      assert %Vertex{deleted: false, compound: false} =
+               Vertex.deserialize(%{"deleted" => flag, "compound" => flag})
+    end
+
+    for flag <- [true, "true"] do
+      assert %Vertex{deleted: true, compound: false} = Vertex.deserialize(%{"deleted" => flag})
+      assert %Vertex{deleted: false, compound: true} = Vertex.deserialize(%{"compound" => flag})
+    end
+  end
+
+  test "visibility also handles flags on already loaded vertices and outline rows" do
+    assert Vertex.visible?(%Vertex{deleted: "false", compound: nil})
+    assert Vertex.visible?(%{deleted: nil, compound: "false"})
+    refute Vertex.visible?(%Vertex{deleted: "true"})
+    refute Vertex.visible?(%{deleted: "false", compound: "true"})
+    refute Vertex.visible?(nil)
+  end
+
   describe "prompt provenance serialization" do
     test "round-trips prompt provenance and remains compatible with older nodes" do
       vertex = %Vertex{

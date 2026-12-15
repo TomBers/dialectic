@@ -25,7 +25,9 @@ describe("graph accessibility styles", () => {
       expect(styleFor(styles, "node.question")["font-size"]).toBeLessThan(
         styleFor(styles, "node")["font-size"],
       );
-      expect(styleFor(styles, "edge").label).toBeTypeOf("function");
+      expect(styleFor(styles, "edge").label).toBe("");
+      expect(styleFor(styles, "edge.selected-edge").label).toBeTypeOf("function");
+      expect(styleFor(styles, ".edge-hover").label).toBeTypeOf("function");
     }
     expect(styleFor(highContrast, "edge").opacity).toBeGreaterThan(
       styleFor(regular, "edge").opacity,

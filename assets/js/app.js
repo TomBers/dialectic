@@ -21,6 +21,7 @@ import { LiveSocket } from "phoenix_live_view";
 import topbar from "../vendor/topbar";
 import { initAuthReturn } from "./auth_return.js";
 import { initThinkingToolsGuide } from "./thinking_tools_guide.js";
+import { initSiteNavigation } from "./site_navigation.js";
 import { initDisclosureNavigation } from "./disclosure_navigation.js";
 import NewGridDraft from "./new_grid_draft_hook.js";
 import textSelectionHook from "./text_selection_hook.js";
@@ -70,13 +71,26 @@ import {
 
 loadGoogleAnalytics();
 initAuthReturn();
-initThinkingToolsGuide();
-initDisclosureNavigation(document.getElementById("ai-assistants-feature"));
+initSiteNavigation();
 initDelayedAnalytics();
 initAnalyticsEventTracking();
 initProductAnalytics();
 
+import GridDivider from "./grid_divider.js";
+import { GridActions, GridOutline } from "./grid_controls.js";
+
 let hooks = {};
+hooks.ThinkingToolsGuide = {
+  mounted() { this.cleanup = initThinkingToolsGuide(this.el); },
+  destroyed() { this.cleanup?.(); },
+};
+hooks.DisclosureNavigation = {
+  mounted() { this.cleanup = initDisclosureNavigation(this.el); },
+  destroyed() { this.cleanup?.(); },
+};
+hooks.GridDivider = GridDivider;
+hooks.GridActions = GridActions;
+hooks.GridOutline = GridOutline;
 hooks.NewGridDraft = NewGridDraft;
 
 // Hook - handles all positioning logic
@@ -114,25 +128,6 @@ hooks.GenerationStatus = GenerationStatusHook;
 hooks.LearningDrag = LearningDrag;
 hooks.LearningSidebar = LearningSidebar;
 
-hooks.CommunityTopicDisclosure = {
-  mounted() {
-    const panel = document.getElementById("community-topic-panel");
-    if (!panel) return;
-
-    this.desktop = window.matchMedia("(min-width: 1024px)");
-    this.sync = () => {
-      if (!this.desktop.matches && panel.contains(document.activeElement)) {
-        panel.querySelector("summary")?.focus();
-      }
-      panel.open = this.desktop.matches;
-    };
-    this.sync();
-    this.desktop.addEventListener("change", this.sync);
-  },
-  destroyed() {
-    this.desktop?.removeEventListener("change", this.sync);
-  },
-};
 hooks.GlobalModalLayer = {
   mounted() {
     this.opener = document.activeElement;
@@ -482,14 +477,6 @@ hooks.GraphLayout = {
       if (this.el.id === "graph-layout" && !desktopGrid.matches) {
         this._applySideDrawerState(!this.sideDrawerOpen);
       }
-    });
-
-    this.handleEvent("focus_reader_composer", ({id}) => {
-      requestAnimationFrame(() => {
-        const composer = document.getElementById(`reader-answer-drawer-${id}`);
-        composer?.scrollIntoView({block: "center", behavior: "instant"});
-        composer?.querySelector("textarea, input:not([type=hidden])")?.focus({preventScroll: true});
-      });
     });
 
     this.el.addEventListener("toggle-mobile-outline", () => {

@@ -101,7 +101,7 @@ defmodule DialecticWeb.McpOAuthHTML do
     <div class="mcp-page">
       <section id="mcp-connections" class="mcp-shell py-10 sm:py-14">
         <header class="mb-8 border-b border-line pb-7">
-          <.link href={~p"/users/settings"} class="mcp-text-link mb-5"><.icon
+          <.link navigate={~p"/users/settings"} class="mcp-text-link mb-5"><.icon
             name="hero-arrow-left"
             class="h-4 w-4"
           /> Back to settings</.link>
@@ -136,8 +136,11 @@ defmodule DialecticWeb.McpOAuthHTML do
               <.tool_link tool="learning_plan">learning plan</.tool_link>
               and develop useful branches. New grids start private, and you can return to any idea to continue.
             </p>
-            <.link id="mcp-usage-guide" href={~p"/features/ai-assistants"} class="mcp-text-link mt-3">Setup guide and example prompts
-            <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+            <.link
+              id="mcp-usage-guide"
+              navigate={~p"/features/ai-assistants"}
+              class="mcp-text-link mt-3"
+            >Setup guide and example prompts <.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
           </div>
           <div class="min-w-0 border-t border-line pt-5 lg:border-l lg:border-t-0 lg:pl-7 lg:pt-0">
             <p class="mb-4 text-sm leading-7 text-muted-content">
@@ -273,7 +276,7 @@ defmodule DialecticWeb.McpOAuthHTML do
       |> Map.put(:mcp_tools, feature_mcp_tools())
 
     ~H"""
-    <article id="ai-assistants-feature" class="mcp-page">
+    <article id="ai-assistants-feature" class="mcp-page" phx-hook="DisclosureNavigation">
       <header class="border-b border-line bg-base-100">
         <div class="mcp-shell grid gap-10 py-12 sm:py-16 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-center lg:gap-14">
           <div>
@@ -394,8 +397,7 @@ defmodule DialecticWeb.McpOAuthHTML do
               <h3 class="mt-4 text-lg font-semibold">Follow what matters</h3>
               <p class="mt-2 text-sm leading-7 text-muted-content">
                 Focus on a passage. <.tool_link tool="clarify">Clarify a term</.tool_link>,
-                <.tool_link tool="says_who">examine evidence</.tool_link>
-                or follow a new question.
+                <.tool_link tool="says_who">examine evidence</.tool_link> or follow a new question.
               </p>
             </li>
             <li class="mcp-panel">
@@ -581,6 +583,7 @@ defmodule DialecticWeb.McpOAuthHTML do
               </p>
               <.link
                 id="ai-assistants-connect"
+                navigate={if @current_user, do: ~p"/users/connections"}
                 href={
                   if @current_user,
                     do: ~p"/users/connections",
@@ -677,8 +680,7 @@ defmodule DialecticWeb.McpOAuthHTML do
                       </li>
                       <li>
                         Name it <strong>RationalGrid</strong>. In the connection settings, paste
-                        <code>{@mcp_setup_resource}</code>
-                        as the server URL.
+                        <code>{@mcp_setup_resource}</code> as the server URL.
                       </li>
                       <li>
                         Choose <strong>OAuth</strong>. If registration options appear, use dynamic client registration (DCR); leave manually supplied client credentials empty.
@@ -860,8 +862,7 @@ defmodule DialecticWeb.McpOAuthHTML do
                       </li>
                       <li>
                         Set the server ID to <strong>rationalgrid</strong>. For a personal connection, choose
-                        <strong>Global → Copilot Global</strong>
-                        where offered.
+                        <strong>Global → Copilot Global</strong> where offered.
                       </li>
                       <li>
                         Review the server trust request and complete the offered OAuth browser sign-in to RationalGrid.
@@ -900,8 +901,7 @@ defmodule DialecticWeb.McpOAuthHTML do
                       <li>
                         Add the following entry. If the file already contains servers, merge the
                         <code>rationalgrid</code>
-                        entry into its existing <code>mcpServers</code>
-                        object.
+                        entry into its existing <code>mcpServers</code> object.
                       </li>
                     </ol>
                     <pre

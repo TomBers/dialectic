@@ -21,6 +21,7 @@ function mountHook(context = "selection", presentation = "modal") {
     <button id="answer-trigger">Respond</button>
     <div id="selection-actions-hook">
       <div id="selection-actions" data-graph-id="test-graph" data-can-edit="true" data-action-context="${context}" data-presentation="${presentation}" data-node-id="2" data-answer-title="Practice" data-bookmarked="false" data-trigger-id="answer-trigger" data-draft-key="test-selection-drafts">
+        <div data-passage-toolbar hidden><button data-passage-action="ask">Ask</button><button data-passage-action="copy">Copy</button></div>
         <${containerTag} id="selection-actions-modal-selection-actions" ${drawer ? 'class="hidden" aria-hidden="true"' : ""}>
           <div data-selection-dialog tabindex="-1" class="max-w-[620px]"></div>
           <div data-selection-text></div>
@@ -90,6 +91,23 @@ function showSelection(detail = {}) {
     }),
   );
 }
+
+it("preserves reading and copying until the reader chooses a passage action", async () => {
+  mountHook();
+  const anchor = { top: 120, bottom: 145, left: 75, width: 125 };
+  showSelection({ anchor });
+  expect(hook.toolbar.hidden).toBe(false);
+  expect(hook.modalEl.open).toBe(false);
+  hook.toolbar.querySelector('[data-passage-action="copy"]').click();
+  await Promise.resolve();
+  expect(copyToClipboard).toHaveBeenCalledWith("working memory");
+  expect(hook.modalEl.open).toBe(false);
+  showSelection({ anchor });
+  hook.toolbar.querySelector('[data-passage-action="ask"]').click();
+  expect(hook.toolbar.hidden).toBe(true);
+  expect(hook.modalEl.open).toBe(true);
+  expect(document.activeElement).toBe(hook.modalEl.querySelector("textarea"));
+});
 
 afterEach(() => {
   hook?.destroyed();

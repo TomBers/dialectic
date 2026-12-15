@@ -43,6 +43,10 @@ defmodule DialecticWeb.Router do
     plug :protect_from_forgery
   end
 
+  pipeline :no_store do
+    plug :put_secure_browser_headers, %{"cache-control" => "no-store", "pragma" => "no-cache"}
+  end
+
   pipeline :health do
     plug :accepts, ["json"]
   end
@@ -82,8 +86,12 @@ defmodule DialecticWeb.Router do
 
     get "/oauth/authorize", McpOAuthController, :authorize, log: false
     post "/oauth/authorize", McpOAuthController, :decide, log: false
-    get "/users/connections", McpOAuthController, :connections
     delete "/users/connections/:id", McpOAuthController, :disconnect
+  end
+
+  scope "/", DialecticWeb do
+    pipe_through [:browser, :require_authenticated_user, :auth, :no_store]
+    live "/users/connections", ConnectionsLive
   end
 
   scope "/", DialecticWeb do
@@ -117,16 +125,16 @@ defmodule DialecticWeb.Router do
   scope "/", DialecticWeb do
     pipe_through :browser
     live "/", HomeLive
-    get "/features/thinking-tools", PageController, :thinking_tools
-    get "/features/ai-assistants", McpOAuthController, :feature
+    live "/features/thinking-tools", GuideLive, :thinking_tools
+    live "/features/ai-assistants", AiAssistantsLive
     live "/ambassadors", AmbassadorLive
     get "/my/ideas", PageController, :my_graphs
     get "/view_all/graphs", PageController, :view_all
     post "/graphs/:title/generate_tags", PageController, :generate_tags
     post "/conversation", PageController, :create
     # get "/intro/what", PageController, :what
-    get "/intro/how", PageController, :guide
-    get "/intro/ai", PageController, :ai_exploration
+    live "/intro/how", GuideLive, :guide
+    live "/intro/ai", GuideLive, :ai_exploration
     get "/compare", ComparisonController, :index
     get "/compare/:slug", ComparisonController, :show
 
@@ -143,10 +151,7 @@ defmodule DialecticWeb.Router do
     get "/api/graphs/md/:graph_name", PageController, :graph_md
     get "/api/graphs/json/:graph_name", PageController, :graph_json_extract
 
-    # User profile
-    live_session :user_profile, on_mount: [{DialecticWeb.UserAuth, :mount_current_user}] do
-      live "/u/:username", UserProfileLive
-    end
+    live "/u/:username", UserProfileLive
   end
 
   # Other scopes may use custom stacks.
@@ -212,12 +217,13 @@ defmodule DialecticWeb.Router do
   scope "/", DialecticWeb do
     pipe_through [:browser, :require_authenticated_user]
 
+    live "/my/learning", LearningLive
+    live "/users/settings", UserSettingsLive, :edit
+    live "/activity", ActivityLive
+
     live_session :require_authenticated_user,
       on_mount: [{DialecticWeb.UserAuth, :ensure_authenticated}] do
-      live "/my/learning", LearningLive
-      live "/users/settings", UserSettingsLive, :edit
       live "/users/settings/confirm_email/:token", UserSettingsLive, :confirm_email
-      live "/activity", ActivityLive
       live "/admin/curated", AdminCuratedLive
       live "/admin/graphs/import", AdminGraphImportLive
     end

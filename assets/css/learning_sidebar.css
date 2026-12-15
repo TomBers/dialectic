@@ -51,3 +51,86 @@
         transition: none;
     }
 }
+
+.learning-recent-item {
+    display: block;
+    min-width: 0;
+    padding: 1.15rem 1.25rem;
+    border: 1px solid color-mix(in oklab, var(--ink) 36%, var(--color-base-100));
+    border-radius: var(--radius-box);
+    background: linear-gradient(120deg, color-mix(in oklab, var(--ink) 9%, var(--color-base-100)), var(--color-base-100));
+    --ink: var(--color-primary);
+}
+
+#learning-revisit {
+    --ink: var(--color-accent);
+}
+
+.learning-recent-item > span:first-child {
+    color: var(--ink);
+}
+
+.learning-recent-item:hover {
+    border-color: var(--ink);
+}
+
+.learning-filters {
+    display: flex;
+    gap: 0 1rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.learning-filters a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.75rem;
+    padding: 0.25rem;
+    border-bottom: 2px solid transparent;
+    color: var(--color-muted-content);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.learning-filters a:is([aria-current], :hover) {
+    color: var(--color-primary);
+    border-color: currentColor;
+}
+
+.learning-filters a[aria-current] {
+    font-weight: 650;
+}
+
+#learning-workspace :is(summary, a, button):focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-radius: var(--radius-field);
+}
+
+@media (max-width: 40rem) {
+    .learning-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.25rem;
+        border-bottom: 0;
+    }
+
+    .learning-filters a {
+        justify-content: start;
+        background: var(--color-base-100);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-field);
+        padding: 0.375rem 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .learning-filters a[aria-current] {
+        background: color-mix(in oklab, var(--color-primary) 9%, var(--color-base-100));
+    }
+
+    .learning-recent-item {
+        padding: 0.875rem 1rem;
+    }
+}

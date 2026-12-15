@@ -113,7 +113,7 @@ defmodule Dialectic.DbActions.Graphs do
       %Graph{user_id: user && user.id}
       |> Graph.changeset(%{
         title: title,
-        data: data,
+        data: Keyword.get(opts, :initial_data, data),
         is_public: Keyword.get(opts, :is_public, true),
         is_locked: false,
         is_deleted: false,
@@ -137,6 +137,52 @@ defmodule Dialectic.DbActions.Graphs do
         error
     end
   end
+
+  def private_copy(title, %Dialectic.Accounts.User{} = user) do
+    with %Graph{is_public: true, is_deleted: deleted, data: %{"nodes" => nodes, "edges" => edges}} =
+           source <- get_graph_by_title(title),
+         true <- deleted in [false, nil] and is_list(nodes) and is_list(edges) do
+      visible =
+        for node <- nodes,
+            node["deleted"] not in [true, "true"],
+            node["compound"] not in [true, "true"] do
+          node
+          |> Map.take(
+            ~w(id content class source_text prompt_kind response_level grounding_metadata)
+          )
+          |> Map.merge(%{
+            "noted_by" => [],
+            "user" => "",
+            "deleted" => false,
+            "compound" => false,
+            "parent" => nil
+          })
+        end
+
+      ids = MapSet.new(visible, & &1["id"])
+
+      connections =
+        for %{"data" => %{"source" => from, "target" => to}} <- edges,
+            MapSet.member?(ids, from),
+            MapSet.member?(ids, to),
+            do: %{"data" => %{"id" => "#{from}_#{to}", "source" => from, "target" => to}}
+
+      data = %{"nodes" => visible, "edges" => connections}
+
+      if MapSet.member?(ids, "1") do
+        create_unique_graph(sanitize_title("Copy of " <> title), user, source.prompt_mode,
+          is_public: false,
+          initial_data: data
+        )
+      else
+        {:error, :unavailable}
+      end
+    else
+      _ -> {:error, :unavailable}
+    end
+  end
+
+  def private_copy(_, _), do: {:error, :unavailable}
 
   defp require_private_owner(changeset) do
     if Ecto.Changeset.get_field(changeset, :is_public) == false do
@@ -312,36 +358,17 @@ defmodule Dialectic.DbActions.Graphs do
   end
 
   def browse_public_graphs(opts \\ []) do
-    summaries =
-      from g in Graph,
-        where: g.is_published == true and g.is_public == true,
-        where: g.is_deleted == false or is_nil(g.is_deleted),
-        left_join: author in Dialectic.Accounts.User,
-        on: author.id == g.user_id,
-        select: %{
-          title: g.title,
-          slug: g.slug,
-          tags: g.tags,
-          inserted_at: g.inserted_at,
-          updated_at: g.updated_at,
-          author_name: author.username,
-          author_avatar_url: author.avatar_path,
-          node_count:
-            fragment(
-              "(SELECT count(*) FROM jsonb_array_elements(CASE WHEN jsonb_typeof(?->'nodes') = 'array' THEN ?->'nodes' ELSE '[]'::jsonb END) AS node WHERE COALESCE(node->>'compound', 'false') != 'true')",
-              g.data,
-              g.data
-            )
-        }
+    category = Keyword.get(opts, :category)
+    summaries = Dialectic.Community.summaries() |> Dialectic.Community.with_activity()
+    query = from g in subquery(summaries), select: g
 
-    summaries =
-      if Keyword.get(opts, :category) == "all" do
-        from [_g, author] in summaries, where: not is_nil(author.id)
-      else
-        summaries
+    query =
+      case category do
+        mode when mode in ["discover", "all"] -> from g in query, where: not is_nil(g.author_id)
+        "active" -> from g in query, where: not is_nil(g.author_id) and not is_nil(g.activity_at)
+        _ -> query
       end
 
-    query = from(g in subquery(summaries))
     search = opts |> Keyword.get(:search, "") |> String.trim()
     tag = Keyword.get(opts, :tag)
 
@@ -368,15 +395,16 @@ defmodule Dialectic.DbActions.Graphs do
 
     query =
       case Keyword.get(opts, :category) do
-        category when category in ["curated", "partners"] ->
-          section = if category == "curated", do: "curated", else: "featured"
+        "curated" ->
+          from g in query, where: g.curated
 
-          selected_grids =
+        "partners" ->
+          featured =
             from c in Dialectic.Accounts.CuratedGrid,
-              where: c.section == ^section,
+              where: c.section == "featured",
               select: c.graph_title
 
-          from g in query, where: g.title in subquery(selected_grids)
+          from g in query, where: g.title in subquery(featured)
 
         _ ->
           query
@@ -390,13 +418,39 @@ defmodule Dialectic.DbActions.Graphs do
         _ -> query
       end
 
-    total_count = Repo.aggregate(query, :count)
     page_size = Keyword.get(opts, :page_size, 12) |> max(1) |> min(50)
+
+    catalog? =
+      category in ["discover", "all"] and search == "" and tag in [nil, ""] and
+        Keyword.get(opts, :size) in [nil, "all"]
+
+    load = fn count -> browse_page(query, opts, category, search, page_size, count) end
+
+    cond do
+      catalog? and page_size == 12 and Keyword.get(opts, :page, 1) == 1 and
+          Keyword.get(opts, :sort, "newest") == "newest" ->
+        Dialectic.Community.FrontPage.fetch(category, load)
+
+      catalog? ->
+        load.(Repo.aggregate(Dialectic.Community.public_catalog(), :count))
+
+      true ->
+        load.(Repo.aggregate(query, :count))
+    end
+  end
+
+  defp browse_page(query, opts, category, search, page_size, total_count) do
     page_count = max(1, div(total_count + page_size - 1, page_size))
     page = Keyword.get(opts, :page, 1) |> max(1) |> min(page_count)
 
     query =
       case Keyword.get(opts, :sort, "newest") do
+        _ when category == "active" ->
+          from g in query, order_by: [desc: g.activity_at, asc: g.title]
+
+        _ when category == "discover" ->
+          Dialectic.Community.discover(query)
+
         "updated" ->
           from g in query, order_by: [desc: g.updated_at, asc: g.title]
 
@@ -420,6 +474,7 @@ defmodule Dialectic.DbActions.Graphs do
           author_avatar_url: row.author_avatar_url
         }
       end)
+      |> Dialectic.Community.enrich(category)
 
     entries =
       if search == "" do

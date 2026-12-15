@@ -25,13 +25,13 @@ defmodule DialecticWeb.HomeLiveTest do
 
     assert has_element?(
              view,
-             "#home > #home-hero + #home-grid-story + #home-learning-story + footer"
+             "#home > #home-hero + #home-grid-story + #home-learning-story + #home-community-story + footer"
            )
 
-    assert has_element?(view, "#home-hero #home-hero-title", "Learn today. Remember tomorrow.")
+    assert has_element?(view, "#home-hero #home-hero-title", "AI conversations you can build on.")
     assert has_element?(view, "#home-hero #home-hero-background[fetchpriority='high']")
-    assert has_element?(view, "#home-hero #home-example-video #home-example-video-play")
-    refute has_element?(view, "#home-hero #home-grid-preview")
+    assert has_element?(view, "#home-grid-story #home-example-video #home-example-video-play")
+    assert has_element?(view, "#home-hero #home-grid-preview")
     assert has_element?(view, "#home-thinking-tools-link[href='/features/thinking-tools']")
 
     assert has_element?(
@@ -42,18 +42,13 @@ defmodule DialecticWeb.HomeLiveTest do
 
     assert has_element?(
              view,
-             "#home-grid-preview-maths",
-             "Are some infinities bigger than others?"
+             "#home-guide-thinking[href='/features/thinking-tools#learning_plan']"
            )
 
-    assert has_element?(
-             view,
-             "#home-grid-preview-internet",
-             "Is the internet like the Library of Babel?"
-           )
+    assert has_element?(view, "#home-preview-note", "Your private note")
 
     for selector <- [
-          "#home-grid-story #home-grid-preview",
+          "#home-hero #home-grid-preview",
           "#home-learning-story #home-library-preview"
         ] do
       assert has_element?(view, selector, "Borges and infinity")
@@ -64,17 +59,110 @@ defmodule DialecticWeb.HomeLiveTest do
     assert has_element?(view, "#home-preview-collection", "Literature and maths")
     assert has_element?(view, "#home-preview-topic", "Infinity")
     assert has_element?(view, "#home-preview-search", "fixed length")
-    assert has_element?(view, "#home-recall", "explain an idea from memory")
+    assert has_element?(view, "#home-recall", "private note")
     assert has_element?(view, "#home-share", "a link to a grid or a highlighted passage")
 
     assert has_element?(
              view,
              "#home-example-grid-link[href='/community']",
-             "Browse community grids"
+             "Explore Community"
            )
 
     for tool <- ~w(clarify what_if related_ideas) do
       assert has_element?(view, "#home-tool-#{tool}[href='/features/thinking-tools##{tool}']")
+    end
+  end
+
+  test "visitors can switch between a passage and the whole answer", %{conn: conn} do
+    {:ok, view, _} = live(conn, ~p"/")
+    assert has_element?(view, "#home-branch-passage[aria-pressed=true]")
+    assert has_element?(view, "#home-example-reply[role=status]", "alphabet")
+    view |> element("#home-branch-answer") |> render_click()
+    assert has_element?(view, "#home-branch-passage[aria-pressed=false]")
+    assert has_element?(view, "#home-branch-answer[aria-pressed=true]")
+    assert has_element?(view, "#home-example-reply", "evidence")
+    view |> element("#home-branch-passage") |> render_click()
+    assert has_element?(view, "#home-example-reply", "alphabet")
+    assert has_element?(view, "#home-hero-sign-up-link")
+  end
+
+  test "Community offers public questions from different creators and excludes hidden grids", %{
+    conn: conn
+  } do
+    import Dialectic.LearningFixtures
+    user = user_fixture()
+    other = user_fixture()
+
+    for n <- 1..4,
+        do: learning_grid_fixture(user, %{title: "What happens if we change assumption #{n}?"})
+
+    different =
+      learning_grid_fixture(other, %{
+        title: "How do birds navigate?",
+        inserted_at: ~U[2021-01-01 12:00:00Z]
+      })
+
+    for attr <- [:is_public, :is_published, :is_deleted] do
+      learning_grid_fixture(user_fixture(), %{
+        attr => attr == :is_deleted,
+        title: "Hidden question about #{attr}?"
+      })
+    end
+
+    {:ok, view, _} = live(conn, ~p"/")
+
+    assert has_element?(
+             view,
+             "#home-question-#{different.slug}[href='https://rationalgrid.ai/g/#{different.slug}?node=1&community=%2Fcommunity']",
+             different.title
+           )
+
+    assert has_element?(view, "#home-community-questions > a:nth-child(3)")
+
+    refute has_element?(
+             view,
+             "#home-community-questions a:not([href^='https://rationalgrid.ai/g/'])"
+           )
+
+    refute has_element?(view, "#home-community-questions > a:nth-child(4)")
+    refute has_element?(view, "#home-community-questions", "Hidden question")
+  end
+
+  test "homepage examples and images resolve on the deployment host for visitors and members", %{
+    conn: conn
+  } do
+    user = user_fixture()
+
+    grid =
+      Dialectic.LearningFixtures.learning_grid_fixture(user, %{
+        title: "How do we remember a question?"
+      })
+
+    for session <- [conn, log_in_user(conn, user)] do
+      {:ok, view, _} = live(session, ~p"/")
+      view |> element("#home-branch-answer") |> render_click()
+
+      page = view |> render() |> LazyHTML.from_fragment()
+      links = page |> LazyHTML.query("#home section a[href]") |> LazyHTML.attribute("href")
+      images = page |> LazyHTML.query("#home img[src]") |> LazyHTML.attribute("src")
+
+      sources =
+        page
+        |> LazyHTML.query("#home img[srcset]")
+        |> LazyHTML.attribute("srcset")
+        |> Enum.flat_map(&String.split(&1, ","))
+        |> Enum.map(fn src -> src |> String.split() |> hd() end)
+
+      assert "https://rationalgrid.ai/g/#{grid.slug}?node=1&community=%2Fcommunity" in links
+      refute has_element?(view, "#home-community-questions a[data-phx-link]")
+      assert "/community" in links
+      assert images != []
+      assert sources != []
+
+      for path <- links ++ images ++ sources do
+        assert %URI{scheme: "https", host: "rationalgrid.ai", port: 443} =
+                 URI.merge("https://rationalgrid.ai/", path)
+      end
     end
   end
 
@@ -109,6 +197,8 @@ defmodule DialecticWeb.HomeLiveTest do
     assert has_element?(view, "#home-start-learning-link[href^='/users/register?return_to=']")
     assert has_element?(view, "#home-footer-guide-link[href='/intro/how']")
     assert has_element?(view, "#home-footer-ai-link[href='/intro/ai#faqs']", "FAQs")
+    assert has_element?(view, "#home-hero-community[href='/community']")
+    assert has_element?(view, "#home-privacy", "private")
     refute has_element?(view, "#home-my-learning-link")
   end
 
@@ -121,6 +211,7 @@ defmodule DialecticWeb.HomeLiveTest do
            )
 
     assert has_element?(view, "#home-my-learning-link[href='/my/learning']")
+    assert has_element?(view, "#home-hero-learning[href='/my/learning']")
     refute has_element?(view, "#home-hero-sign-up-link")
   end
 

@@ -51,6 +51,46 @@ defmodule Dialectic.DbActions.GraphsTest do
     graph
   end
 
+  describe "private_copy/2" do
+    test "accepts a legacy public graph with a null deletion flag but rejects a deleted graph" do
+      user = user_fixture()
+      source = Dialectic.GraphFixtures.insert_graph(%{title: unique_title(), is_deleted: nil})
+      assert is_nil(Graphs.get_graph_by_title(source.title).is_deleted)
+      assert {:ok, %Graph{is_public: false}} = Graphs.private_copy(source.title, user)
+
+      source |> Ecto.Changeset.change(is_deleted: true) |> Repo.update!()
+      assert {:error, :unavailable} = Graphs.private_copy(source.title, user)
+    end
+
+    test "omits deleted and compound nodes and their edges for both string and boolean flags" do
+      [root, answer, a, b, c, d] = build_nodes(6)
+
+      nodes = [
+        root,
+        %{answer | "deleted" => "false", "compound" => "false"},
+        %{a | "deleted" => "true"},
+        %{b | "compound" => "true"},
+        %{c | "deleted" => true},
+        %{d | "compound" => true}
+      ]
+
+      edges =
+        for {from, to} <- [{"1", "2"}, {"2", "3"}, {"4", "2"}, {"1", "5"}, {"6", "1"}] do
+          %{"data" => %{"source" => from, "target" => to, "id" => "#{from}_#{to}"}}
+        end
+
+      source =
+        Dialectic.GraphFixtures.insert_graph(%{
+          title: unique_title(),
+          data: %{"nodes" => nodes, "edges" => edges}
+        })
+
+      assert {:ok, copy} = Graphs.private_copy(source.title, user_fixture())
+      assert Enum.map(copy.data["nodes"], & &1["id"]) == ["1", "2"]
+      assert copy.data["edges"] == [hd(edges)]
+    end
+  end
+
   describe "create_new_graph/2" do
     test "creates a graph with defaults and an origin node" do
       title = unique_title()

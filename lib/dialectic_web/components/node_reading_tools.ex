@@ -44,6 +44,49 @@ defmodule DialecticWeb.NodeReadingTools do
     """
   end
 
+  attr :node, :map, required: true
+  attr :prefix, :string, required: true
+  attr :graph_id, :string, required: true
+
+  def source_passage(assigns) do
+    parent = List.first(Map.get(assigns.node, :parents) || [])
+    source = Map.get(assigns.node, :source_text)
+
+    parent =
+      if assigns.node.class == "answer" && source && parent && parent.class == "question" do
+        case Dialectic.Graph.GraphActions.find_node(assigns.graph_id, parent.id) do
+          %{parents: [original | _]} -> original
+          _ -> nil
+        end
+      else
+        parent
+      end
+
+    assigns = assign(assigns, source: source, parent: parent)
+
+    ~H"""
+    <div
+      :if={is_binary(@source) && @source != "" && @parent && !@parent.deleted}
+      id={"#{@prefix}-source-passage-#{@node.id}"}
+      class="mb-3 border-s-2 border-primary/60 ps-3"
+    >
+      <p class="text-xs font-semibold text-muted-content">About this passage</p>
+      <blockquote class="my-1 max-h-36 overflow-auto whitespace-pre-wrap break-words font-serif text-base">
+        “{@source}”
+      </blockquote>
+      <button
+        type="button"
+        id={"#{@prefix}-return-to-source-#{@node.id}"}
+        phx-click="navigate_to_node"
+        phx-value-node_id={@parent.id}
+        class="inline-flex min-h-9 items-center gap-1 text-xs font-semibold text-primary hover:underline"
+      >
+        <.icon name="hero-arrow-up-left" class="size-3.5" /> View original answer
+      </button>
+    </div>
+    """
+  end
+
   attr :prefix, :string, required: true
   attr :node_id, :string, required: true
   attr :bookmarked?, :boolean, required: true
@@ -94,7 +137,7 @@ defmodule DialecticWeb.NodeReadingTools do
             class="h-3.5 w-3.5"
           />
         </span>
-        <span>Save</span>
+        <span>{if(@bookmarked?, do: "Saved", else: "Save")}</span>
         <span :if={@bookmark_description} id={"#{@prefix}-bookmark-description-#{@node_id}"} hidden>
           {@bookmark_description}
         </span>

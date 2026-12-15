@@ -38,29 +38,45 @@ defmodule DialecticWeb.GraphHelpers do
 
   def origin_node?(_node), do: false
 
-  def existing_follow_up_questions_json(%{children: children}) when is_list(children) do
-    children
-    |> Enum.filter(fn child ->
-      Map.get(child, :class) == "question" and not Map.get(child, :deleted, false)
-    end)
-    |> Enum.map(fn child -> child |> Map.get(:content, "") |> to_string() |> String.trim() end)
-    |> Enum.reject(&(&1 == ""))
+  def existing_follow_up_questions_json(node) do
+    node
+    |> live_children()
+    |> Enum.filter(&(Map.get(&1, :class) == "question"))
+    |> Enum.map(fn child -> %{id: child.id, question: String.trim(child.content || "")} end)
+    |> Enum.reject(&(&1.question == ""))
     |> Jason.encode!()
   end
 
-  def existing_follow_up_questions_json(_node), do: "[]"
-
-  defp live_children(%{} = node) do
-    node
-    |> Map.get(:children, [])
-    |> case do
-      children when is_list(children) ->
-        Enum.reject(children, fn child -> Map.get(child, :deleted, false) end)
+  def private_copy(socket, id) do
+    case Dialectic.DbActions.Graphs.private_copy(
+           socket.assigns.graph_id,
+           socket.assigns.current_user
+         ) do
+      {:ok, copy} ->
+        {:noreply,
+         Phoenix.LiveView.push_navigate(socket,
+           to: DialecticWeb.GraphPathHelper.graph_path(%{slug: copy.slug}, id)
+         )}
 
       _ ->
-        []
+        {:noreply, Phoenix.LiveView.put_flash(socket, :error, "Could not create a private copy.")}
     end
   end
+
+  def follow_up_target(graph_id, id) do
+    with %{class: "question"} = question <- GraphActions.find_node(graph_id, id),
+         true <- Vertex.visible?(question),
+         [answer] <- Enum.filter(live_children(question), &(&1.class == "answer")) do
+      answer.id
+    else
+      _ -> id
+    end
+  end
+
+  defp live_children(%{children: children}) when is_list(children),
+    do: Enum.filter(children, &Vertex.visible?/1)
+
+  defp live_children(_), do: []
 
   # ── Graph action params ───────────────────────────────────────────────
 

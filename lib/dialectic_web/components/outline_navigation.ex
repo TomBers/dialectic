@@ -18,12 +18,17 @@ defmodule DialecticWeb.OutlineNavigation do
     assigns = assign(assigns, :navigation_rows, rows)
 
     ~H"""
-    <nav id={@id} aria-label="Grid outline" class="space-y-1 p-3">
+    <nav id={@id} aria-label="Conversation outline" class="space-y-1 p-3">
       <div
         :for={row <- @navigation_rows}
         id={"#{@id}-row-#{row.id}"}
         hidden={hidden_row?(row, @expanded_ids, @comment_ids)}
-        style={"margin-left: #{min(row.indent, 5) * 0.5}rem;"}
+        data-turn={row.turn_id}
+        class={[
+          row.paired_question? && "rounded-t-lg border-s-2 border-line bg-base-200/50",
+          row.paired_answer? && "mt-0! rounded-b-lg border-s-2 border-line bg-base-200/50"
+        ]}
+        style={"margin-left: #{min(row.turn_indent, 5) * 0.5}rem;"}
       >
         <div class="flex items-start gap-1">
           <.link
@@ -46,7 +51,7 @@ defmodule DialecticWeb.OutlineNavigation do
             <.icon
               name={
                 cond do
-                  row.class == "question" -> "hero-question-mark-circle"
+                  row.class in ["question", "origin"] || row.id == "1" -> "hero-question-mark-circle"
                   row.class == "user" -> "hero-chat-bubble-left"
                   true -> "hero-document-text"
                 end
@@ -57,6 +62,14 @@ defmodule DialecticWeb.OutlineNavigation do
               ]}
             />
             <span class="min-w-0 flex-1">
+              <span class="block text-[11px] leading-4 opacity-80">
+                {cond do
+                  row.id == "1" -> "Starting question"
+                  row.class == "question" -> "Question"
+                  row.class == "answer" -> "AI response"
+                  true -> DialecticWeb.ColUtils.node_type_label(row.class)
+                end}
+              </span>
               <span class="line-clamp-2">{row.full_title}</span>
               <span
                 :if={row.branch?}
@@ -110,7 +123,7 @@ defmodule DialecticWeb.OutlineNavigation do
           phx-click="choose_path"
           class="daisy-btn daisy-btn-link h-auto mb-2 ml-3 inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-medium text-primary hover:underline"
         >
-          <.icon name="hero-arrow-right-circle" class="h-3.5 w-3.5" /> Focus on this thread
+          <.icon name="hero-arrow-right-circle" class="h-3.5 w-3.5" /> Show path to here
         </button>
       </div>
     </nav>
@@ -135,7 +148,16 @@ defmodule DialecticWeb.OutlineNavigation do
     children = Enum.group_by(rows, & &1.parent_id)
     rows_by_id = Map.new(rows, &{&1.id, &1})
 
+    paired_questions =
+      for row <- rows,
+          row.class in ["question", "origin"],
+          match?([%{class: "answer"}], Map.get(children, row.id)),
+          into: MapSet.new(),
+          do: row.id
+
     Enum.map(rows, fn row ->
+      paired_answer? = MapSet.member?(paired_questions, row.parent_id)
+      turn_indent = Enum.count(row.ancestors, &(!MapSet.member?(paired_questions, &1)))
       direct = Map.get(children, row.id, [])
       comments = Enum.count(direct, &(&1.class == "user"))
       directions = length(direct) - comments
@@ -147,6 +169,10 @@ defmodule DialecticWeb.OutlineNavigation do
         |> Enum.map(& &1.parent_id)
 
       Map.merge(row, %{
+        paired_question?: MapSet.member?(paired_questions, row.id),
+        paired_answer?: paired_answer?,
+        turn_indent: turn_indent,
+        turn_id: if(paired_answer?, do: row.parent_id, else: row.id),
         has_children?: direct != [],
         comments: comments,
         directions: directions,

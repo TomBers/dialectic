@@ -18,7 +18,7 @@ defmodule DialecticWeb.CommunityLive do
       |> assign(
         page_title: "Community Grids",
         page_description:
-          "Explore work shared from the RationalGrid AI workshop. Follow questions, compare perspectives, and build on ideas together.",
+          "Discover questions, follow different perspectives and build on ideas shared by the RationalGrid community.",
         search_term: "",
         active_tag: nil,
         active_category: nil,
@@ -42,6 +42,18 @@ defmodule DialecticWeb.CommunityLive do
         dom_id: fn item -> graph_dom_id(item.graph, "community-grid") end
       )
       |> stream(:graphs, [])
+      |> stream_configure(:spotlight,
+        dom_id: fn item -> graph_dom_id(item.graph, "community-grid") end
+      )
+      |> stream(:spotlight, [])
+      |> stream_configure(:voices,
+        dom_id: fn item -> graph_dom_id(item.graph, "community-grid") end
+      )
+      |> stream(:voices, [])
+      |> stream_configure(:popular,
+        dom_id: fn item -> "popular-topic-" <> Base.url_encode64(item.id, padding: false) end
+      )
+      |> stream(:popular, [])
       |> stream(:creators, [])
 
     {:ok, socket, layout: false}
@@ -55,7 +67,7 @@ defmodule DialecticWeb.CommunityLive do
     category_param =
       case params["category"] do
         "partners" -> "all"
-        category when category in ["curated", "all"] -> category
+        category when category in ["curated", "all", "discover", "active"] -> category
         _ -> nil
       end
 
@@ -64,7 +76,11 @@ defmodule DialecticWeb.CommunityLive do
 
     category =
       category_param ||
-        if(search != "" or tag != nil or size != "all", do: "all", else: "curated")
+        if(
+          search != "" or tag != nil or size != "all" or params["sort"] in ["updated", "largest"],
+          do: "all",
+          else: "discover"
+        )
 
     sort = if params["sort"] in ["updated", "largest"], do: params["sort"], else: "newest"
 
@@ -87,6 +103,8 @@ defmodule DialecticWeb.CommunityLive do
        sort: sort,
        page: parse_page(params["page"]),
        browse_params: browse_params,
+       topic_filter: "",
+       topic_form: to_form(%{"topic_filter" => ""}),
        search_form: to_form(%{"search" => search})
      )
      |> load_results()
@@ -94,6 +112,18 @@ defmodule DialecticWeb.CommunityLive do
   end
 
   @impl true
+  def handle_event("surprise", _, socket) do
+    case Dialectic.Community.surprise() do
+      nil ->
+        {:noreply,
+         put_flash(socket, :info, "No conversations with follow-ups are available yet.")}
+
+      graph ->
+        {:noreply,
+         push_navigate(socket, to: graph_path(graph, nil, socket.assigns.grid_nav_params))}
+    end
+  end
+
   def handle_event("search", %{"search" => term}, socket) do
     {:noreply,
      push_patch(socket,
@@ -200,187 +230,118 @@ defmodule DialecticWeb.CommunityLive do
     ~H"""
     <Layouts.app flash={@flash}>
       <div class="min-h-screen bg-base-300 text-base-content">
-        <div class="mx-auto w-full max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+        <div class="mx-auto w-full max-w-6xl px-4 pb-12 pt-7 sm:px-7 sm:pt-10">
           <header
             id="community-page-header"
-            class="grid gap-3 border-b border-line pb-4 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,23rem)] sm:items-center sm:gap-6"
+            class="flex flex-wrap items-center justify-between gap-x-6 gap-y-5"
           >
-            <div>
+            <div class="min-w-0">
               <h1
                 id="community-page-title"
-                class="font-serif text-3xl font-semibold tracking-tight sm:text-4xl"
+                class="font-serif text-3xl font-semibold leading-tight tracking-tight wrap-anywhere sm:text-4xl lg:text-[2.65rem]"
               >
-                {if @active_tag, do: "#{tag_label(@active_tag)} grids", else: "Community grids"}
+                {if @active_tag,
+                  do: "#{tag_label(@active_tag)} grids",
+                  else: "What are people thinking about?"}
               </h1>
-              <p :if={is_nil(@active_tag)} class="mt-1 text-sm text-muted-content">
-                Explore questions and ideas shared by the community.
+              <p :if={is_nil(@active_tag)} class="mt-2 text-base text-muted-content">
+                Find a question that intrigues you. See where others took it, or add your own perspective.
               </p>
-              <p :if={@active_tag} id="community-topic-description" class="sr-only">
+              <p
+                :if={@active_tag}
+                id="community-topic-description"
+                class="mt-2 text-sm text-muted-content"
+              >
                 {@page_description}
               </p>
             </div>
-            <.form
-              for={@search_form}
-              id="community-search-form"
-              role="search"
-              aria-label="Search community grids"
-              phx-change="search"
-              phx-submit="search"
-              class="relative"
+            <button
+              id="community-surprise"
+              type="button"
+              phx-click="surprise"
+              phx-disable-with="Finding a conversation…"
+              title="Open a random public conversation with follow-ups"
+              class="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary/40 bg-primary/5 px-4 text-sm font-semibold text-primary hover:bg-primary/15 focus-visible:outline-primary"
             >
-              <.icon
-                name="hero-magnifying-glass"
-                class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-content"
-              />
-              <.input
-                id="community-search-input"
-                field={@search_form[:search]}
-                type="search"
-                aria-label={search_scope(@browse_params["category"], @active_tag)}
-                placeholder="Question, phrase, or source"
-                phx-debounce="300"
-                class="daisy-input min-h-11 w-full pl-9 text-base placeholder:text-muted-content sm:text-sm"
-                autocomplete="off"
-              />
-            </.form>
+              <.icon name="hero-arrows-right-left" class="size-4" /> Surprise me
+            </button>
           </header>
-
-          <div
-            id="community-browser"
-            class="mt-4 grid items-start gap-3 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-5"
-          >
-            <aside aria-label="Topics" class="min-w-0 lg:sticky lg:top-14">
-              <div
-                id="community-topic-controller"
-                phx-hook="CommunityTopicDisclosure"
-                phx-update="ignore"
-              >
-              </div>
-              <details
-                id="community-topic-panel"
-                phx-mounted={JS.ignore_attributes("open")}
-                class="daisy-collapse group rounded-lg border border-line bg-base-100"
-              >
-                <summary class="daisy-collapse-title flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-semibold">
-                  <span class="flex items-center gap-2">
-                    <.icon name="hero-tag" class="size-4 text-muted-content" /> Browse topics
-                  </span>
-                  <.icon
-                    name="hero-chevron-down"
-                    class="h-4 w-4 text-muted-content transition group-open:rotate-180"
-                  />
-                </summary>
-                <div class="daisy-collapse-content border-t border-line px-2 pb-2 pt-2">
-                  <.form
-                    for={@topic_form}
-                    id="community-topic-search-form"
-                    phx-change="filter_topics"
-                    phx-submit="filter_topics"
-                  >
-                    <.input
-                      id="community-topic-search-input"
-                      field={@topic_form[:topic_filter]}
-                      type="search"
-                      aria-label="Find a topic"
-                      placeholder="Find a topic…"
-                      phx-debounce="150"
-                      autocomplete="off"
-                      class="daisy-input daisy-input-sm w-full bg-base-200 text-base placeholder:text-muted-content lg:text-sm"
-                    />
-                  </.form>
-                  <.link
-                    id="community-all-topics"
-                    patch={browse_path(@browse_params, %{"tag" => nil})}
-                    aria-current={if is_nil(@active_tag), do: "page"}
-                    class={[
-                      "mt-2 flex items-center justify-between rounded-md px-2 py-1.5 text-sm font-semibold",
-                      if(is_nil(@active_tag),
-                        do: "bg-primary/12 text-primary",
-                        else: "text-muted-content hover:bg-base-200"
-                      )
-                    ]}
-                  >All topics <.icon name="hero-squares-2x2" class="h-4 w-4" /></.link>
-                  <div
-                    id="community-topics"
-                    phx-update="stream"
-                    class="mt-1 grid max-h-40 grid-cols-2 gap-0.5 overflow-y-auto lg:max-h-64 lg:grid-cols-1"
-                  >
-                    <%= for {id, topic} <- @streams.topics do %>
-                      <.link
-                        id={id}
-                        patch={browse_path(@browse_params, %{"tag" => topic.id})}
-                        aria-current={if @active_tag == topic.tag, do: "page"}
-                        class={[
-                          "flex min-w-0 items-center wrap-anywhere rounded-md px-2 py-1.5 text-sm",
-                          if(@active_tag == topic.tag,
-                            do: "bg-primary/12 font-semibold text-primary",
-                            else: "text-muted-content hover:bg-base-200 hover:text-primary"
-                          )
-                        ]}
-                      >{tag_label(topic.tag)}</.link>
-                    <% end %>
-                  </div>
-                  <button
-                    :if={@more_topics?}
-                    id="community-more-topics"
-                    type="button"
-                    phx-click="load_more_topics"
-                    phx-disable-with="Loading…"
-                    aria-controls="community-topics"
-                    class="daisy-btn daisy-btn-ghost daisy-btn-sm mt-2 w-full text-primary hover:bg-primary/12"
-                  >
-                    Show more topics
-                  </button>
-                  <p
-                    :if={@visible_topic_count == 0}
-                    id="community-no-topics"
-                    class="px-3 py-4 text-sm text-muted-content"
-                  >
-                    No matching topics. Try a broader term.
-                  </p>
-                </div>
-              </details>
-            </aside>
-
+          <div id="community-browser" class="mt-6">
             <section id="community-search" aria-label="Community grid results" class="min-w-0">
-              <div id="community-results-heading" class="mb-2 scroll-mt-14">
-                <div class="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <div id="community-results-heading" tabindex="-1" class="scroll-mt-14 outline-hidden">
+                <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-line">
                   <nav
                     id="community-format-filters"
                     aria-label="Grid collections"
-                    class="daisy-join rounded-field border border-line bg-base-100"
+                    class="flex flex-wrap items-center gap-x-4 sm:gap-x-7"
                   >
-                    <%= for {category, label} <- [{"curated", "Curated grids"}, {"all", "All grids"}] do %>
-                      <.link
-                        id={"community-format-#{category}"}
-                        patch={browse_path(@browse_params, %{"category" => category})}
-                        aria-current={if @active_category == category, do: "page"}
-                        class={[
-                          "daisy-join-item daisy-btn daisy-btn-sm min-h-9 shrink-0 focus-visible:z-10",
-                          if(@active_category == category,
-                            do: "daisy-btn-soft daisy-btn-primary",
-                            else: "daisy-btn-ghost text-muted-content"
-                          )
-                        ]}
-                      >{label}</.link>
-                    <% end %>
+                    <.link
+                      :for={
+                        {category, label} <- [
+                          {"discover", "Discover"},
+                          {"all", "Latest"},
+                          {"active", "Active discussions"}
+                        ]
+                      }
+                      id={"community-format-#{category}"}
+                      patch={collection_path(@browse_params, category)}
+                      aria-current={if @active_category == category, do: "page"}
+                      class="inline-flex min-h-12 items-center border-b-2 border-transparent text-sm font-semibold text-muted-content hover:text-base-content focus-visible:outline-primary aria-[current=page]:border-primary aria-[current=page]:text-primary sm:min-h-14 sm:text-base"
+                    >
+                      {label}
+                    </.link>
                   </nav>
-                  <p
-                    id="community-result-count"
-                    role="status"
-                    class="text-sm text-muted-content tabular-nums"
+                  <.form
+                    for={@search_form}
+                    id="community-search-form"
+                    role="search"
+                    aria-label="Search community grids"
+                    phx-change="search"
+                    phx-submit="search"
+                    class="relative mb-2 w-full min-w-0 sm:max-w-xs"
                   >
-                    {result_count_label(@total_count, @page, @page_size)}
-                  </p>
+                    <.icon
+                      name="hero-magnifying-glass"
+                      class="pointer-events-none absolute top-1/2 left-3 z-10 size-4 -translate-y-1/2 text-muted-content"
+                    />
+                    <.input
+                      id="community-search-input"
+                      field={@search_form[:search]}
+                      type="search"
+                      aria-label={search_scope(@browse_params["category"], @active_tag)}
+                      placeholder="Search questions, ideas or sources"
+                      phx-debounce="300"
+                      class="daisy-input min-h-11 w-full pl-9 text-base placeholder:text-muted-content sm:text-sm"
+                      autocomplete="off"
+                    />
+                  </.form>
                 </div>
-                <h2 class={[
-                  if(@search_term != "" || @active_size != "all",
-                    do: "mt-2 wrap-anywhere text-sm font-semibold text-base-content",
-                    else: "sr-only"
-                  )
-                ]}>
-                  {results_heading(@search_term, @active_tag, @active_category, @active_size)}
-                </h2>
+                <div class="mt-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+                  <h2 class="min-w-0 font-serif text-xl font-semibold wrap-anywhere sm:text-2xl">
+                    {results_heading(@search_term, @active_tag, @active_category, @active_size, @sort)}
+                  </h2>
+                  <div class="flex flex-wrap items-center gap-4">
+                    <.link
+                      :if={@active_category in ["discover", "curated"]}
+                      id="community-format-curated"
+                      aria-current={if @active_category == "curated", do: "page"}
+                      patch={browse_path(@browse_params, %{"category" => "curated"})}
+                      class="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+                    >
+                      <.icon name="hero-bookmark" class="size-4" /> Editor’s picks
+                    </.link>
+                    <p
+                      id="community-result-count"
+                      role="status"
+                      class="text-sm text-muted-content tabular-nums"
+                    >
+                      {result_count_label(@total_count, @page, @page_size)}
+                    </p>
+                  </div>
+                </div>
+                <p :if={@active_category == "active"} class="mt-1 text-sm text-muted-content">
+                  Ordered by the latest question or thought added to each conversation.
+                </p>
               </div>
               <div
                 :if={@active_tag || @search_term != "" || @active_size != "all"}
@@ -410,7 +371,11 @@ defmodule DialecticWeb.CommunityLive do
                 id="community-empty-results"
                 class="rounded-lg border border-line bg-base-100 px-6 py-8 text-center"
               >
-                <p class="font-semibold text-base-content">No matching grids</p>
+                <p class="font-semibold text-base-content">
+                  {if @active_category == "active",
+                    do: "No discussions with recorded activity here yet",
+                    else: "No matching grids"}
+                </p>
                 <p class="mt-1 text-sm text-muted-content">Try a different search or topic.</p>
                 <.link
                   :if={@active_category != "all"}
@@ -419,29 +384,159 @@ defmodule DialecticWeb.CommunityLive do
                   class="mt-4 inline-flex text-sm font-semibold text-primary underline underline-offset-4"
                 >Search all grids</.link>
               </div>
-              <div
-                id="community-grid-list"
-                phx-update="stream"
-                class={[
-                  "daisy-list overflow-hidden rounded-lg border border-line bg-base-100",
-                  @total_count == 0 && "hidden"
-                ]}
+              <.cards
+                id="community-spotlight"
+                items={@streams.spotlight}
+                style={:spotlight}
+                visible={@spotlight?}
+                active_tag={@active_tag}
+                browse_params={@browse_params}
+                grid_nav_params={@grid_nav_params}
+                current_user={@current_user}
+                generating_tags={@generating_tags}
+              />
+              <section
+                id="community-topic-browser"
+                aria-label="Explore a topic"
+                class="my-5 border-y border-line py-3"
               >
-                <%= for {id, item} <- @streams.graphs do %>
-                  <.community_grid_row
-                    id={id}
-                    graph={item.graph}
-                    author_name={item.author_name}
-                    author_avatar_url={item.author_avatar_url}
-                    matches={Map.get(item, :matches, [])}
-                    selected_tag={@active_tag}
-                    browse_params={@browse_params}
-                    grid_nav_params={@grid_nav_params}
-                    can_generate_tags={admin?(@current_user)}
-                    generating_tags={@generating_tags}
-                  />
-                <% end %>
-              </div>
+                <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                  <h2 class="text-sm font-semibold">Explore a topic</h2>
+                  <div
+                    id="community-popular-topics"
+                    phx-update="stream"
+                    class="flex min-w-0 flex-wrap gap-2"
+                  >
+                    <.link
+                      :for={{id, topic} <- @streams.popular}
+                      id={id}
+                      patch={browse_path(@browse_params, %{"tag" => topic.id})}
+                      aria-current={if @active_tag == topic.tag, do: "page"}
+                      class="inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border border-line bg-base-100 px-3 text-sm font-medium wrap-anywhere hover:border-primary/60 hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+                    >
+                      {tag_label(topic.tag)}
+                      <span class="text-xs text-muted-content tabular-nums">{topic.count}</span>
+                    </.link>
+                  </div>
+                </div>
+                <details
+                  id="community-topic-panel"
+                  phx-mounted={JS.ignore_attributes("open")}
+                  class="group min-w-0"
+                >
+                  <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-md text-sm font-semibold text-primary focus-visible:outline-primary [&::-webkit-details-marker]:hidden">
+                    <span class="flex items-center gap-2">
+                      Browse all topics
+                    </span>
+                    <.icon
+                      name="hero-chevron-down"
+                      class="h-4 w-4 text-muted-content transition group-open:rotate-180"
+                    />
+                  </summary>
+                  <div class="mt-1 rounded-xl border border-line bg-base-100 p-4">
+                    <.form
+                      for={@topic_form}
+                      id="community-topic-search-form"
+                      phx-change="filter_topics"
+                      phx-submit="filter_topics"
+                    >
+                      <.input
+                        id="community-topic-search-input"
+                        field={@topic_form[:topic_filter]}
+                        type="search"
+                        aria-label="Find a topic"
+                        placeholder="Find a topic…"
+                        phx-debounce="150"
+                        autocomplete="off"
+                        class="daisy-input daisy-input-sm w-full bg-base-200 text-base placeholder:text-muted-content lg:text-sm"
+                      />
+                    </.form>
+                    <.link
+                      id="community-all-topics"
+                      phx-click={close_topics()}
+                      patch={browse_path(@browse_params, %{"tag" => nil})}
+                      aria-current={if is_nil(@active_tag), do: "page"}
+                      class={[
+                        "mt-2 flex items-center justify-between rounded-md px-2 py-1.5 text-sm font-semibold",
+                        if(is_nil(@active_tag),
+                          do: "bg-primary/12 text-primary",
+                          else: "text-muted-content hover:bg-base-200"
+                        )
+                      ]}
+                    >All topics <.icon name="hero-squares-2x2" class="h-4 w-4" /></.link>
+                    <div
+                      id="community-topics"
+                      phx-update="stream"
+                      class="mt-1 grid max-h-80 grid-cols-2 gap-1 overflow-y-auto sm:grid-cols-3 lg:grid-cols-5"
+                    >
+                      <%= for {id, topic} <- @streams.topics do %>
+                        <.link
+                          id={id}
+                          phx-click={close_topics()}
+                          patch={browse_path(@browse_params, %{"tag" => topic.id})}
+                          aria-current={if @active_tag == topic.tag, do: "page"}
+                          class={[
+                            "flex min-w-0 items-center wrap-anywhere rounded-md px-2 py-1.5 text-sm",
+                            if(@active_tag == topic.tag,
+                              do: "bg-primary/12 font-semibold text-primary",
+                              else: "text-muted-content hover:bg-base-200 hover:text-primary"
+                            )
+                          ]}
+                        >{tag_label(topic.tag)}</.link>
+                      <% end %>
+                    </div>
+                    <button
+                      :if={@more_topics?}
+                      id="community-more-topics"
+                      type="button"
+                      phx-click="load_more_topics"
+                      phx-disable-with="Loading…"
+                      aria-controls="community-topics"
+                      class="daisy-btn daisy-btn-ghost daisy-btn-sm mt-2 w-full text-primary hover:bg-primary/12"
+                    >
+                      Show more topics
+                    </button>
+                    <p
+                      :if={@visible_topic_count == 0}
+                      id="community-no-topics"
+                      class="px-3 py-4 text-sm text-muted-content"
+                    >
+                      No matching topics. Try a broader term.
+                    </p>
+                  </div>
+                </details>
+              </section>
+              <h2 :if={@voices?} class="mb-3 font-serif text-xl font-semibold sm:text-2xl">
+                From the community
+              </h2>
+              <.cards
+                id="community-voices"
+                items={@streams.voices}
+                style={:voice}
+                visible={@voices?}
+                active_tag={@active_tag}
+                browse_params={@browse_params}
+                grid_nav_params={@grid_nav_params}
+                current_user={@current_user}
+                generating_tags={@generating_tags}
+              />
+              <h2
+                :if={@spotlight? && @more?}
+                class="mb-3 mt-7 font-serif text-xl font-semibold sm:text-2xl"
+              >
+                More to explore
+              </h2>
+              <.cards
+                id="community-grid-list"
+                items={@streams.graphs}
+                style={if(@active_category == "active", do: :active, else: :list)}
+                visible={@more?}
+                active_tag={@active_tag}
+                browse_params={@browse_params}
+                grid_nav_params={@grid_nav_params}
+                current_user={@current_user}
+                generating_tags={@generating_tags}
+              />
               <.result_pagination
                 :if={@page_count > 1}
                 id="community"
@@ -495,14 +590,20 @@ defmodule DialecticWeb.CommunityLive do
               </section>
               <div
                 id="community-contribute"
-                class="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-line pt-2"
+                class="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-base-100 p-6"
               >
-                <p class="text-sm text-muted-content">Have a question of your own?</p>
+                <div>
+                  <h2 class="font-serif text-2xl font-semibold">What’s on your mind?</h2>
+                  <p class="mt-1 text-sm text-muted-content">
+                    Start with a question and see where the conversation takes you.
+                  </p>
+                </div>
                 <.link
                   id="community-contribute-create-grid"
                   href={start_grid_path(@current_user)}
-                  class="daisy-btn daisy-btn-ghost daisy-btn-sm text-primary"
-                >Create a grid<.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
+                  navigate={if @current_user, do: start_grid_path(@current_user)}
+                  class="daisy-btn daisy-btn-primary min-h-11"
+                >Ask a question<.icon name="hero-arrow-right" class="h-4 w-4" /></.link>
               </div>
             </section>
           </div>
@@ -657,6 +758,71 @@ defmodule DialecticWeb.CommunityLive do
     |> Kernel.++([page_count])
   end
 
+  defp cards(assigns) do
+    ~H"""
+    <div
+      id={@id}
+      phx-update="stream"
+      hidden={!@visible}
+      class={["community-cards", @browse_params["search"] && "community-matches"]}
+    >
+      <.community_grid_row
+        :for={{id, item} <- @items}
+        id={id}
+        graph={item.graph}
+        author_name={item.author_name}
+        author_avatar_url={item.author_avatar_url}
+        preview={item.preview}
+        people={item.people}
+        style={@style}
+        matches={Map.get(item, :matches, [])}
+        selected_tag={@active_tag}
+        browse_params={@browse_params}
+        grid_nav_params={@grid_nav_params}
+        can_join={!is_nil(@current_user) && !item.graph.locked}
+        can_generate_tags={admin?(@current_user)}
+        generating_tags={@generating_tags}
+      />
+    </div>
+    """
+  end
+
+  defp preview_label(%{kind: "thesis"}), do: "AI argument in favour"
+  defp preview_label(%{kind: "antithesis"}), do: "AI counterargument"
+  defp preview_label(%{kind: "synthesis"}), do: "AI synthesis"
+  defp preview_label(%{kind: kind}) when kind in ["answer", "explain"], do: "AI response"
+
+  defp preview_label(preview) do
+    kind = if preview.kind == "question", do: "Question", else: "Thought"
+    if preview.username in [nil, ""], do: kind, else: kind <> " from @" <> preview.username
+  end
+
+  defp preview_icon("question"), do: "hero-question-mark-circle"
+  defp preview_icon("user"), do: "hero-chat-bubble-left"
+  defp preview_icon(_), do: "hero-sparkles"
+
+  defp activity_label(graph) do
+    action =
+      if graph.activity_action == Dialectic.GridActivity.Actions.node_comment_created(),
+        do: "Thought",
+        else: "Question"
+
+    days = Date.diff(Date.utc_today(), DateTime.to_date(graph.activity_at))
+
+    date =
+      case days do
+        0 -> "today"
+        1 -> "yesterday"
+        _ -> Calendar.strftime(graph.activity_at, "on %d %b %Y")
+      end
+
+    "#{action} added #{date}"
+  end
+
+  attr :can_join, :boolean, required: true
+  attr :style, :atom, required: true
+  attr :preview, :any, required: true
+  attr :people, :list, required: true
   attr :id, :string, required: true
   attr :graph, :map, required: true
   attr :author_name, :string, default: nil
@@ -669,35 +835,82 @@ defmodule DialecticWeb.CommunityLive do
   attr :generating_tags, :any, required: true
 
   defp community_grid_row(assigns) do
-    tags = visible_tags(assigns.graph, assigns.selected_tag)
+    tags = visible_tags(assigns.graph, assigns.selected_tag) |> Enum.take(2)
 
     assigns =
       assigns
       |> assign(:title, display_title(assigns.graph))
       |> assign(:tags, tags)
-      |> assign(:node_count, graph_node_count(assigns.graph))
+      |> assign(:node_count, assigns.graph.node_count)
       |> assign(:generating_tags?, MapSet.member?(assigns.generating_tags, assigns.graph.title))
 
     ~H"""
     <article
       id={@id}
       data-role="community-grid-row"
-      class="daisy-list-row block rounded-none px-4 py-3 transition-colors hover:bg-base-200 sm:px-5"
+      data-card={@style}
+      class="community-card"
     >
-      <h3>
+      <div
+        :if={@style == :active || @graph.curated}
+        class="mb-2 flex flex-wrap items-center gap-3 text-xs font-medium text-primary"
+      >
+        <.link
+          :if={@style == :active}
+          id={@id <> "-activity"}
+          navigate={graph_path(@graph, @graph.activity_id, @grid_nav_params)}
+          class="inline-flex items-center gap-1.5 hover:underline"
+        >
+          <.icon name="hero-clock" class="size-4" />
+          <time datetime={DateTime.to_iso8601(@graph.activity_at)}>{activity_label(@graph)}</time>
+        </.link>
+        <span :if={@graph.curated} class="inline-flex items-center gap-1"><.icon
+          name="hero-bookmark"
+          class="size-4"
+        /> Editor’s pick</span>
+      </div>
+      <h3 :if={@style != :voice} class="community-title">
         <.link
           id={@id <> "-title"}
           navigate={graph_path(@graph, nil, @grid_nav_params)}
-          class="font-serif text-lg leading-snug font-medium wrap-anywhere text-base-content transition-colors hover:text-primary focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:text-xl"
+          class="hover:text-primary focus-visible:outline-primary"
         >
           {@title}
         </.link>
       </h3>
 
-      <div
-        data-role="community-grid-meta"
-        class="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-content"
+      <.link
+        :if={@preview && @matches == []}
+        id={@id <> "-preview"}
+        navigate={graph_path(@graph, @preview.id, @grid_nav_params)}
+        class="community-preview group"
       >
+        <span class="flex items-center gap-1.5 text-xs font-semibold text-muted-content">
+          <.icon name={preview_icon(@preview.kind)} class="size-4 shrink-0" />
+          {preview_label(@preview)}
+        </span>
+        <span class="community-excerpt">{@preview.text}</span>
+        <span
+          :if={@style in [:spotlight, :voice]}
+          class="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-primary group-hover:underline"
+        >
+          {case @preview.kind do
+            "question" -> "Explore this question"
+            "user" -> "Read this thought"
+            _ -> "Read the response"
+          end}
+          <.icon name="hero-arrow-right" class="size-4" />
+        </span>
+      </.link>
+      <h3 :if={@style == :voice} class="mb-3 text-sm text-muted-content">
+        In
+        <.link
+          id={@id <> "-title"}
+          navigate={graph_path(@graph, nil, @grid_nav_params)}
+          class="font-medium text-base-content hover:underline"
+        >{@title}</.link>
+      </h3>
+      <div data-role="community-grid-meta" class="community-meta">
         <%= if @author_name && @author_name != "" do %>
           <.link
             id={@id <> "-creator"}
@@ -714,24 +927,58 @@ defmodule DialecticWeb.CommunityLive do
               :if={!@author_avatar_url || @author_avatar_url == ""}
               name="hero-user-circle"
               class="h-4 w-4"
-            /> By {@author_name}
+            /> Started by {@author_name}
           </.link>
         <% else %>
           <span id={@id <> "-creator-anonymous"}>Anonymous creator</span>
         <% end %>
-        <span class="daisy-badge daisy-badge-ghost daisy-badge-sm tabular-nums">
-          {idea_count_label(@node_count)}
+        <span :if={@people != []} class="inline-flex items-center gap-1.5">
+          <span class="isolate flex -space-x-1.5">
+            <.link
+              :for={person <- Enum.take(@people, 3)}
+              navigate={~p"/u/#{person.username}"}
+              aria-label={"Contributor " <> person.username}
+              title={person.username}
+              class="flex size-6 items-center justify-center rounded-full border-2 border-base-100 bg-base-200 text-xs font-semibold text-base-content hover:z-10"
+            >
+              <img
+                :if={person.avatar not in [nil, ""]}
+                alt=""
+                src={person.avatar}
+                loading="lazy"
+                class="size-full rounded-full object-cover"
+              />
+              <span :if={person.avatar in [nil, ""]}>{String.upcase(String.first(person.username))}</span>
+            </.link>
+          </span>
+          <% people_count = length(@people) + if(@graph.author_id, do: 1, else: 0) %>
+          {people_count} {if people_count == 1, do: "contributor", else: "contributors"}
         </span>
+        <span :if={@graph.questions > 0}>{@graph.questions} {if @graph.questions == 1,
+          do: "question",
+          else: "questions"}</span>
+        <span :if={@graph.thoughts > 0}>{@graph.thoughts} {if @graph.thoughts == 1,
+          do: "thought",
+          else: "thoughts"}</span>
+        <span class="tabular-nums">{idea_count_label(@node_count)}</span>
         <.link
-          :for={tag <- @tags}
-          patch={browse_path(@browse_params, %{"tag" => Graphs.normalize_tag(tag)})}
-          class={[
-            "h-auto min-h-6 max-w-full px-2 text-left font-medium wrap-anywhere hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-            DialecticWeb.GridCardComp.tag_pill_classes(tag)
-          ]}
+          :if={@preview && @can_join && @matches == []}
+          id={@id <> "-join"}
+          navigate={graph_path(@graph, @preview.id, Keyword.put(@grid_nav_params, :ask, true))}
+          class="inline-flex min-h-8 items-center gap-1 font-medium text-primary hover:underline"
         >
-          {tag_label(tag)}
+          <.icon name="hero-chat-bubble-left-right" class="size-4" /> Join in
+          <span class="sr-only">on {@title}</span>
         </.link>
+        <div :if={@tags != []} class="flex w-full flex-wrap items-center gap-2">
+          <.link
+            :for={tag <- @tags}
+            patch={browse_path(@browse_params, %{"tag" => Graphs.normalize_tag(tag)})}
+            class="inline-flex min-h-7 max-w-full items-center rounded-full bg-base-200 px-2.5 font-medium text-muted-content wrap-anywhere hover:text-primary hover:underline focus-visible:outline-primary"
+          >
+            {tag_label(tag)}
+          </.link>
+        </div>
         <button
           :if={@tags == [] and @can_generate_tags}
           id={@id <> "-generate-tags"}
@@ -870,6 +1117,27 @@ defmodule DialecticWeb.CommunityLive do
         end
       end)
 
+    discover? =
+      socket.assigns.active_category == "discover" && socket.assigns.search_term == "" &&
+        result.page == 1
+
+    {spotlight, rest} = if discover?, do: Enum.split(entries, 2), else: {[], entries}
+
+    voices =
+      if discover? do
+        rest
+        |> Enum.filter(&(&1.preview && &1.preview.kind in ["question", "user"]))
+        |> Enum.sort_by(
+          &{String.length(&1.preview.text) < 45, &1.people == [], &1.preview.kind != "user"}
+        )
+        |> Enum.uniq_by(&(&1.preview.user_id || &1.graph.author_id))
+        |> Enum.take(2)
+      else
+        []
+      end
+
+    more = rest -- voices
+
     canonical_params =
       socket.assigns.browse_params
       |> Map.take(["tag"])
@@ -882,7 +1150,7 @@ defmodule DialecticWeb.CommunityLive do
       |> Map.put("page", if(result.page > 1, do: result.page))
 
     noindex =
-      socket.assigns.search_term != "" or
+      socket.assigns.active_category == "active" or socket.assigns.search_term != "" or
         socket.assigns.active_size != "all" or
         (socket.assigns.active_category == "curated" and not is_nil(socket.assigns.active_tag)) or
         socket.assigns.sort != "newest" or
@@ -909,6 +1177,9 @@ defmodule DialecticWeb.CommunityLive do
     |> assign(
       total_count: result.total_count,
       has_creators?: creators != [],
+      spotlight?: spotlight != [],
+      voices?: voices != [],
+      more?: more != [],
       grid_nav_params: grid_nav_params,
       page: result.page,
       page_count: result.page_count,
@@ -918,7 +1189,9 @@ defmodule DialecticWeb.CommunityLive do
       canonical_url: DialecticWeb.Endpoint.url() <> browse_path(canonical_params),
       noindex: noindex
     )
-    |> stream(:graphs, entries, reset: true)
+    |> stream(:spotlight, spotlight, reset: true)
+    |> stream(:voices, voices, reset: true)
+    |> stream(:graphs, more, reset: true)
     |> stream(:creators, creators, reset: true)
   end
 
@@ -928,6 +1201,20 @@ defmodule DialecticWeb.CommunityLive do
 
     result =
       Graphs.search_public_tags(socket.assigns.topic_filter, limit: @topic_limit, offset: offset)
+
+    socket =
+      if reset? && socket.assigns.topic_filter == "" do
+        popular =
+          result.topics
+          |> Enum.take(7)
+          |> Enum.map(fn {tag, count} ->
+            %{id: Graphs.normalize_tag(tag), tag: tag, count: count}
+          end)
+
+        stream(socket, :popular, popular, reset: true)
+      else
+        socket
+      end
 
     socket
     |> assign(
@@ -942,6 +1229,19 @@ defmodule DialecticWeb.CommunityLive do
       reset: reset?
     )
   end
+
+  defp close_topics do
+    JS.remove_attribute("open", to: "#community-topic-panel")
+    |> JS.focus(to: "#community-results-heading")
+  end
+
+  defp collection_path(params, "discover") do
+    params = Map.delete(params, "sort")
+
+    browse_path(params, %{"category" => if(Map.drop(params, ["category"]) != %{}, do: "discover")})
+  end
+
+  defp collection_path(params, category), do: browse_path(params, %{"category" => category})
 
   defp browse_path(params, overrides \\ %{}) do
     params = params |> Map.merge(overrides) |> clean_params()
@@ -968,15 +1268,19 @@ defmodule DialecticWeb.CommunityLive do
   defp normalize_size(size) when size in ["small", "medium", "large"], do: size
   defp normalize_size(_size), do: "all"
 
-  defp results_heading(search, tag, category, size) do
+  defp results_heading(search, tag, category, size, sort) do
     cond do
       search != "" -> "Search results for \"#{search}\""
       tag -> "Ideas tagged with \"#{tag_label(tag)}\""
+      category == "active" -> "Active discussions"
+      category == "discover" -> "Questions worth exploring"
       category == "curated" -> "Curated grids"
       size == "large" -> "Large grids"
       size == "medium" -> "Medium grids"
       size == "small" -> "Small grids"
-      true -> "All community grids"
+      sort == "largest" -> "Largest conversations"
+      sort == "updated" -> "Recently updated conversations"
+      true -> "Latest conversations"
     end
   end
 
@@ -1000,14 +1304,19 @@ defmodule DialecticWeb.CommunityLive do
 
   defp page_description(nil),
     do:
-      "Explore work shared from the RationalGrid AI workshop. Follow questions, compare perspectives, and build on ideas together."
+      "Discover questions, follow different perspectives and build on ideas shared by the RationalGrid community."
 
   defp page_description(tag) do
     "Explore community grids about #{tag_label(tag)}. Follow questions, compare perspectives, and examine sources shared by the RationalGrid community."
   end
 
   defp search_scope(category, topic) do
-    label = if category == "curated", do: "Search curated grids", else: "Search all grids"
+    label =
+      case category do
+        "curated" -> "Search curated grids"
+        "active" -> "Search active discussions"
+        _ -> "Search all grids"
+      end
 
     if topic, do: "#{label} about #{tag_label(topic)}", else: label
   end
@@ -1015,22 +1324,6 @@ defmodule DialecticWeb.CommunityLive do
   defp graph_dom_id(graph, prefix) do
     suffix = graph.slug || Integer.to_string(:erlang.phash2(graph.title || "graph"))
     prefix <> "-" <> suffix
-  end
-
-  defp graph_node_count(%{node_count: count}) when is_integer(count), do: count
-
-  defp graph_node_count(graph) do
-    nodes =
-      (Map.get(graph, :data) || %{})
-      |> then(fn data -> Map.get(data, "nodes") || Map.get(data, :nodes) || [] end)
-
-    if is_list(nodes) do
-      Enum.count(nodes, fn node ->
-        Map.get(node, "compound", Map.get(node, :compound, false)) != true
-      end)
-    else
-      0
-    end
   end
 
   defp idea_count_label(1), do: "1 idea"
@@ -1048,6 +1341,8 @@ defmodule DialecticWeb.CommunityLive do
   defp page_title(search, tag, category, size) do
     cond do
       is_binary(tag) and tag != "" -> "Tagged: #{tag_label(tag)} · Community"
+      category == "discover" -> "Discover · Community"
+      category == "active" -> "Active discussions · Community"
       category == "curated" -> "Curated Grids · Community"
       is_binary(search) and search != "" -> "Search · Community"
       size == "large" -> "Large Grids · Community"

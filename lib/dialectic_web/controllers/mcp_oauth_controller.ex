@@ -86,40 +86,6 @@ defmodule DialecticWeb.McpOAuthController do
     send_resp(conn, :ok, "")
   end
 
-  def connections(conn, _params) do
-    connections =
-      Enum.map(OAuth.list_connections(conn.assigns.current_user), fn grant ->
-        %{
-          id: grant.id,
-          connected_at: Calendar.strftime(grant.inserted_at, "%d %b %Y at %H:%M UTC"),
-          scopes: String.split(grant.scope),
-          name:
-            case OAuth.client(grant.client_id) do
-              %{name: name} -> name
-              _ -> "Connected app"
-            end
-        }
-      end)
-
-    render(conn, :connections,
-      connections: connections,
-      mcp_testing?: Application.get_env(:dialectic, :dev_routes, false),
-      mcp_resource: OAuth.resource(),
-      mcp_scopes: Enum.join(OAuth.scopes(), " ")
-    )
-  end
-
-  def feature(conn, _params) do
-    render(conn, :feature,
-      page_title: "RationalGrid MCP — Explore ideas with your AI assistant",
-      page_title_suffix: "",
-      og_image: DialecticWeb.Endpoint.url() <> ~p"/images/rationalgrid-social.png",
-      page_description:
-        "Connect your AI assistant to RationalGrid. Explore questions, examine claims, save connected ideas, and share a finished grid with your permission.",
-      mcp_resource: OAuth.resource()
-    )
-  end
-
   def disconnect(conn, %{"id" => id}) do
     case Integer.parse(id) do
       {number, ""} -> OAuth.revoke_connection(conn.assigns.current_user, number)

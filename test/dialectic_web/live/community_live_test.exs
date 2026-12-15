@@ -91,7 +91,7 @@ defmodule DialecticWeb.CommunityLiveTest do
 
       assert has_element?(
                view,
-               "#community-grid-list.daisy-list " <> selector <> ".daisy-list-row"
+               "#community-grid-list " <> selector <> "[data-role=community-grid-row]"
              )
 
       assert has_element?(view, selector <> "-title")
@@ -102,7 +102,7 @@ defmodule DialecticWeb.CommunityLiveTest do
     test "mounts and filters by category and search", %{conn: conn} do
       {:ok, view, _html} = live(conn, ~p"/community")
 
-      assert has_element?(view, "#community-page-title", "Community grids")
+      assert has_element?(view, "#community-page-title", "What are people thinking about?")
 
       assert has_element?(
                view,
@@ -110,12 +110,12 @@ defmodule DialecticWeb.CommunityLiveTest do
              )
 
       assert has_element?(view, "#community-search #community-format-filters")
-      assert has_element?(view, ~s(#community-format-curated[aria-current="page"]))
+      assert has_element?(view, ~s(#community-format-discover[aria-current="page"]))
 
       assert has_element?(
                view,
                "#community-results-heading",
-               "Curated grids"
+               "Questions worth exploring"
              )
 
       view |> element("#community-format-all") |> render_click()

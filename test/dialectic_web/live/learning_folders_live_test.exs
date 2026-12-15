@@ -55,7 +55,7 @@ defmodule DialecticWeb.LearningFoldersLiveTest do
                "breadcrumbs-#{folder.id}"
              ]
 
-    assert has_element?(view, "#learning-new-grid-form-context", "folder: Employment")
+    assert has_element?(view, "#learning-new-grid-form-context", "folder “Employment”")
     assert has_element?(view, "#collections-#{folder.id}[aria-current=page]")
   end
 

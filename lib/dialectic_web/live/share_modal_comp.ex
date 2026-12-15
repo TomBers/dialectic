@@ -6,6 +6,15 @@ defmodule DialecticWeb.ShareModalComp do
   @impl true
   def update(assigns, socket) do
     share_node = Map.get(assigns, :share_node, true)
+    opening? = assigns[:show] && !socket.assigns[:show]
+
+    scope =
+      cond do
+        assigns[:presentation_mode] == :presenting -> "all"
+        assigns[:reader_branch_root] -> "branch"
+        assigns[:reader_path_endpoint] -> "path"
+        true -> "all"
+      end
 
     socket =
       socket
@@ -13,10 +22,22 @@ defmodule DialecticWeb.ShareModalComp do
       |> assign_new(:share_node, fn -> share_node end)
       |> assign_new(:share_target, fn -> :editor end)
       |> assign_new(:reader_path_endpoint, fn -> nil end)
+      |> assign_new(:reader_branch_root, fn -> nil end)
+      |> assign_new(:share_scope, fn -> scope end)
+      |> then(fn s ->
+        if opening?,
+          do:
+            assign(s,
+              share_scope: scope,
+              share_node: share_node,
+              share_view: assigns[:initial_view] || "reader"
+            ),
+          else: s
+      end)
       |> assign_new(:presentation_mode, fn -> nil end)
       |> assign_new(:show_preview, fn -> true end)
       |> assign_new(:selected_highlight, fn -> nil end)
-      |> assign_new(:share_view, fn -> "reader" end)
+      |> assign_new(:share_view, fn -> Map.get(assigns, :initial_view, "reader") end)
 
     # Only run expensive DB queries (ensure_share_token, list_shares) when
     # the modal is actually visible. Every parent re-render (e.g. node click)
@@ -98,7 +119,12 @@ defmodule DialecticWeb.ShareModalComp do
 
   @impl true
   def handle_event("toggle_share_node", _, socket) do
-    {:noreply, assign(socket, share_node: !socket.assigns.share_node)}
+    {:noreply, assign(socket, share_node: !socket.assigns.share_node, share_scope: "all")}
+  end
+
+  def handle_event("select_share_scope", %{"scope" => scope}, socket)
+      when scope in ["all", "path", "branch"] do
+    {:noreply, assign(socket, share_scope: scope, share_node: scope != "all")}
   end
 
   @impl true
@@ -192,6 +218,112 @@ defmodule DialecticWeb.ShareModalComp do
               class="daisy-btn daisy-btn-link h-auto mt-1 min-h-11 text-sm font-semibold text-primary underline underline-offset-2"
             >Make the grid public</button>
 
+            <section
+              :if={!quote_share?(@selected_highlight)}
+              id="share-link-options"
+              class="mt-4 space-y-3 rounded-xl border border-line p-3"
+            >
+              <h3 class="text-sm font-semibold">Where the link opens</h3>
+              <div class="space-y-3">
+                <div
+                  :if={@selected_node && @presentation_mode != :presenting}
+                  role="group"
+                  aria-label="Conversation scope"
+                  class="grid gap-1"
+                >
+                  <button
+                    :for={
+                      {scope, title, detail} <- [
+                        {"all", "Entire conversation", "Show all ideas and branches."},
+                        {"path",
+                         if(@reader_path_endpoint, do: "Current path", else: "Path to this idea"),
+                         "Show the steps along this path."},
+                        {"branch", if(@reader_branch_root, do: "Current branch", else: "This branch"),
+                         "Show the branch from its starting idea."}
+                      ]
+                    }
+                    id={"share-scope-#{scope}"}
+                    phx-click="select_share_scope"
+                    phx-value-scope={scope}
+                    phx-target={@myself}
+                    type="button"
+                    aria-pressed={to_string(@share_scope == scope)}
+                    class="flex min-h-12 items-center gap-2 rounded-lg border border-transparent px-3 py-2 text-left hover:bg-base-200 aria-pressed:border-primary/50 aria-pressed:bg-primary/5"
+                  >
+                    <.icon
+                      name={
+                        if(@share_scope == scope,
+                          do: "hero-check-circle-solid",
+                          else: "hero-minus-small"
+                        )
+                      }
+                      class="size-5 shrink-0 text-primary"
+                    />
+                    <span><span class="block text-sm font-medium">{title}</span><span class="block text-xs text-muted-content">{detail}</span></span>
+                  </button>
+                  <p :if={@share_scope != "all"} class="px-2 text-xs text-muted-content">
+                    This sets the initial view. Readers can still explore the full conversation.
+                  </p>
+                </div>
+                <button
+                  :if={@selected_node && @share_scope == "all"}
+                  id="share-node-toggle"
+                  type="button"
+                  role="switch"
+                  aria-checked={to_string(@share_node)}
+                  phx-click="toggle_share_node"
+                  phx-target={@myself}
+                  class="daisy-btn daisy-btn-outline h-auto whitespace-normal inline-flex min-h-11 w-full items-center gap-2 rounded-lg border border-line px-3 py-2 text-left text-sm text-base-content"
+                >
+                  <.icon
+                    name={if(@share_node, do: "hero-check-circle-solid", else: "hero-minus-circle")}
+                    class="h-5 w-5 shrink-0 text-primary"
+                  />
+                  <span class="min-w-0 flex-1">
+                    <span class="block">{if(@share_node,
+                      do: "Start at the selected idea",
+                      else: "Start at the beginning"
+                    )}</span>
+                    <span
+                      :if={@share_node}
+                      class="block break-words text-xs font-normal text-muted-content"
+                    >
+                      {DialecticWeb.Utils.NodeTitleHelper.extract_node_title(@selected_node,
+                        max_length: 100
+                      )}
+                    </span>
+                  </span>
+                </button>
+                <div :if={@presentation_mode != :presenting}>
+                  <p class="mb-2 text-xs font-semibold text-muted-content">Open in</p>
+                  <div role="group" aria-label="Shared link view" class="grid grid-cols-2 gap-2">
+                    <button
+                      :for={
+                        {value, label, icon} <- [
+                          {"reader", "Document", "hero-document-text"},
+                          {"grid", "Grid view", "hero-squares-2x2"}
+                        ]
+                      }
+                      id={"share-view-#{value}"}
+                      type="button"
+                      phx-click="select_share_view"
+                      phx-value-view={value}
+                      phx-target={@myself}
+                      aria-pressed={to_string(@share_view == value)}
+                      class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-strong-line px-3 py-2 text-sm text-base-content aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-content focus-visible:outline-2 focus-visible:outline-primary"
+                    ><.icon name={icon} class="h-4 w-4" />{label}</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <blockquote
+              :if={quote_share?(@selected_highlight)}
+              id="share-quote-preview"
+              class="mt-4 max-h-40 overflow-auto border-s-2 border-primary ps-3 font-serif wrap-anywhere"
+            >
+              “{@selected_highlight.selected_text_snapshot}”
+            </blockquote>
             <div id="share-link-section" class="mt-4">
               <div class="flex min-w-0 flex-wrap items-end gap-2">
                 <div class="min-w-0 flex-1 basis-40">
@@ -268,54 +400,6 @@ defmodule DialecticWeb.ShareModalComp do
             </div>
 
             <details
-              :if={!quote_share?(@selected_highlight)}
-              id="share-link-options"
-              phx-mounted={JS.ignore_attributes("open")}
-              class="daisy-collapse daisy-collapse-arrow mt-5 border-t border-line pt-1"
-            >
-              <summary class="daisy-collapse-title min-h-11 cursor-pointer py-3 text-sm font-semibold text-base-content">
-                Where the link opens
-              </summary>
-              <div class="daisy-collapse-content space-y-3 pb-3">
-                <button
-                  :if={@selected_node}
-                  id="share-node-toggle"
-                  type="button"
-                  role="switch"
-                  aria-checked={to_string(@share_node)}
-                  phx-click="toggle_share_node"
-                  phx-target={@myself}
-                  class="daisy-btn daisy-btn-outline h-auto whitespace-normal inline-flex min-h-11 w-full items-center gap-2 rounded-lg border border-line px-3 py-2 text-left text-sm text-base-content"
-                >
-                  <.icon
-                    name={if(@share_node, do: "hero-check-circle-solid", else: "hero-minus-circle")}
-                    class="h-5 w-5 shrink-0 text-primary"
-                  /> Start at the selected idea
-                </button>
-                <div :if={@presentation_mode != :presenting}>
-                  <p class="mb-2 text-xs font-semibold text-muted-content">Open in</p>
-                  <div role="group" aria-label="Shared link view" class="grid grid-cols-2 gap-2">
-                    <button
-                      :for={
-                        {value, label, icon} <- [
-                          {"reader", "Reader", "hero-document-text"},
-                          {"grid", "Grid view", "hero-squares-2x2"}
-                        ]
-                      }
-                      id={"share-view-#{value}"}
-                      type="button"
-                      phx-click="select_share_view"
-                      phx-value-view={value}
-                      phx-target={@myself}
-                      aria-pressed={to_string(@share_view == value)}
-                      class="daisy-btn daisy-btn-outline h-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-strong-line px-3 py-2 text-sm text-base-content aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-content focus-visible:outline-2 focus-visible:outline-primary"
-                    ><.icon name={icon} class="h-4 w-4" />{label}</button>
-                  </div>
-                </div>
-              </div>
-            </details>
-
-            <details
               :if={
                 !quote_share?(@selected_highlight) &&
                   Sharing.can_manage?(@current_user, @graph_struct)
@@ -376,12 +460,15 @@ defmodule DialecticWeb.ShareModalComp do
             end
           end)
           |> then(fn params ->
-            if assigns.share_view == "reader" && node &&
-                 is_binary(assigns[:reader_path_endpoint]) &&
-                 assigns[:reader_path_endpoint] != "" do
-              Keyword.put(params, :path, assigns.reader_path_endpoint)
-            else
-              params
+            case {node, assigns.share_scope} do
+              {%{id: id}, "path"} ->
+                Keyword.put(params, :path, assigns.reader_path_endpoint || id)
+
+              {%{id: id}, "branch"} ->
+                Keyword.put(params, :branch, assigns.reader_branch_root || id)
+
+              _ ->
+                params
             end
           end)
 

@@ -49,6 +49,25 @@ it("does not submit empty or disabled forms", () => {
   expect(submit).not.toHaveBeenCalled();
 });
 
+it("shows which AI response will be created without submitting or changing a draft", () => {
+  const ask = hook.el.querySelector('[data-shortcut-action="ask"]');
+  ask.innerHTML = "<span data-ask-label>Ask AI</span>";
+  const guide = document.createElement("input");
+  guide.type = "checkbox";
+  guide.name = "guided_learning";
+  hook.el.append(guide);
+  guide.click();
+  expect(ask.textContent).toBe("Create plan");
+  expect(ask.title).toContain("Create plan");
+  expect(hook.el.querySelector('[data-shortcut-action="comment"]').title).toContain("Post thought");
+  expect(textarea.value).toBe("My question");
+  expect(submit).not.toHaveBeenCalled();
+  guide.checked = false;
+  hook.updated();
+  expect(ask.textContent).toBe("Ask AI");
+  expect(ask.title).toContain("Ask AI");
+});
+
 it("removes its listener on destruction", () => {
   hook.destroyed();
   press({ ctrlKey: true });

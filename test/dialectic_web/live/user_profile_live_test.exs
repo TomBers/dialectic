@@ -46,14 +46,17 @@ defmodule DialecticWeb.UserProfileLiveTest do
 
       {:ok, lv, html} = live(conn, ~p"/u/profiletest")
 
-      assert html =~ "profiletest"
-      assert html =~ "— Profile"
-      assert html =~ "Member since"
-      assert html =~ "Grids"
-      assert html =~ "Ideas"
-      assert html =~ "Days"
-      # Should not see edit link when not logged in
-      refute html =~ "Edit Profile"
+      assert has_element?(lv, "#profile-name", "profiletest")
+      assert has_element?(lv, "#public-profile-header", "Member since")
+      assert has_element?(lv, "#profile-result-count", "0 grids")
+      assert has_element?(lv, "#profile-share-button[aria-controls='profile-share-modal']")
+      assert has_element?(lv, "#profile-follow-login-link")
+      refute has_element?(lv, "#profile-settings-link")
+
+      assert LazyHTML.from_document(html)
+             |> LazyHTML.query("meta[property='og:type']")
+             |> LazyHTML.attribute("content") == ["profile"]
+
       assert has_element?(lv, "#public-grids-content")
       assert has_element?(lv, "h2", "Public grids")
     end
@@ -184,17 +187,163 @@ defmodule DialecticWeb.UserProfileLiveTest do
         nodes: Enum.map(1..22, fn id -> %{"id" => Integer.to_string(id), "label" => "Node"} end)
       )
 
-      {:ok, lv, html} = live(conn, ~p"/u/starthere")
+      create_public_graph(user, "Another conversation", [])
+      create_public_graph(user, "A short conversation", [])
+      {:ok, lv, _} = live(conn, ~p"/u/starthere")
 
-      assert html =~ "Start here"
-      assert html =~ "Entry points"
-      assert html =~ "Deep Question"
-      assert html =~ "Deep dive"
-      assert html =~ "find thinking on"
-      assert html =~ "public grids"
-      assert has_element?(lv, ~s([data-role="featured-grid-card"].daisy-card), "connected ideas")
-      assert has_element?(lv, ~s([data-role="featured-grid-card"] .daisy-badge))
-      assert has_element?(lv, ~s([data-role="featured-grid-card"] strong), "22")
+      assert has_element?(
+               lv,
+               "#profile-start-here [data-role='featured-grid-card']",
+               "Deep Question"
+             )
+
+      assert has_element?(lv, "#profile-featured-description", "Suggested conversations")
+      assert has_element?(lv, "#profile-featured-grid-deep-question", "22 ideas")
+
+      assert has_element?(
+               lv,
+               "#profile-featured-grid-deep-question-map[href^='/g/deep-question/graph?']"
+             )
+    end
+  end
+
+  describe "sharing and exploring" do
+    test "the share actions and public metadata use the unfiltered canonical profile", %{
+      conn: conn
+    } do
+      create_user_with_username("CaseName")
+      {:ok, lv, html} = live(conn, "/u/casename?topic=science&q=physics&page=3")
+      url = "https://rationalgrid.ai/u/CaseName"
+      assert has_element?(lv, "#profile-share-url[readonly][value='#{url}']")
+      assert has_element?(lv, "#profile-copy-link[data-share-copy='#{url}']")
+      assert has_element?(lv, "#profile-native-share[data-share-url='#{url}']")
+      doc = LazyHTML.from_document(html)
+      assert doc |> LazyHTML.query("link[rel='canonical']") |> LazyHTML.attribute("href") == [url]
+
+      assert doc |> LazyHTML.query("meta[property='og:url']") |> LazyHTML.attribute("content") ==
+               [url]
+    end
+
+    test "guests can return to the profile after signing in to follow", %{conn: conn} do
+      create_user_with_username("guestreturn")
+      path = "/u/guestreturn?topic=science"
+      {:ok, lv, _} = live(conn, path)
+
+      [login] =
+        lv
+        |> element("#profile-follow-login-link")
+        |> render()
+        |> LazyHTML.from_fragment()
+        |> LazyHTML.query("a")
+        |> LazyHTML.attribute("href")
+
+      assert get_session(get(conn, login), :user_return_to) == path
+
+      refute get_session(
+               get(conn, ~p"/users/log_in?#{%{return_to: "//example.org/u/guestreturn"}}"),
+               :user_return_to
+             )
+    end
+
+    test "search works within a topic, resets pagination and clears to the full profile", %{
+      conn: conn
+    } do
+      owner = create_user_with_username("curiosity")
+
+      for i <- 1..13,
+          do: create_public_graph(owner, "History", slug: "past-#{i}", tags: ["History"])
+
+      create_public_graph(owner, "Today", slug: "today", tags: ["history"])
+      create_public_graph(owner, "Today elsewhere", slug: "elsewhere", tags: ["art"])
+      {:ok, lv, _} = live(conn, "/u/curiosity")
+      lv |> element("#profile-topics a[href$='topic=history']") |> render_click()
+      assert has_element?(lv, "#profile-result-count", "14 results")
+      lv |> element("#profile-next") |> render_click()
+      assert has_element?(lv, "#profile-pages", "Page 2 of 2")
+      lv |> form("#profile-search", %{"q" => "TODAY"}) |> render_change()
+      assert has_element?(lv, "#profile-public-grid-row-today")
+      refute has_element?(lv, "#profile-public-grid-row-elsewhere")
+      refute has_element?(lv, "#profile-pages")
+      refute has_element?(lv, "#profile-start-here")
+      lv |> form("#profile-search", %{"q" => "absent"}) |> render_change()
+      assert has_element?(lv, "#profile-no-results")
+      lv |> element("#profile-clear") |> render_click()
+      assert has_element?(lv, "#profile-start-here")
+      assert has_element?(lv, "#profile-result-count", "15 grids")
+    end
+  end
+
+  describe "curating Start here" do
+    test "an owner can pin and unpin a public question and visitors can open its exact node", %{
+      conn: conn
+    } do
+      owner = create_user_with_username("maker")
+
+      create_public_graph(owner, "A conversation",
+        slug: "choose-me",
+        nodes: [
+          %{"id" => "1", "class" => "answer", "content" => "An AI response"},
+          %{
+            "id" => "2",
+            "class" => "question",
+            "content" => "What makes this persuasive?",
+            "user" => owner.email
+          },
+          %{
+            "id" => "3",
+            "class" => "question",
+            "content" => "Can a deleted question appear on the profile?",
+            "user" => owner.email,
+            "deleted" => true
+          }
+        ]
+      )
+
+      {:ok, lv, _} = conn |> log_in_user(owner) |> live("/u/maker")
+      refute has_element?(lv, "#profile-start-here")
+      lv |> element("#profile-public-grid-row-choose-me-pin") |> render_click()
+      assert has_element?(lv, "#profile-featured-grid-choose-me-pin", "Unpin")
+      {:ok, guest, _} = live(conn, "/u/maker")
+      assert has_element?(guest, "#profile-featured-description", "Selected by maker")
+
+      assert has_element?(
+               guest,
+               "#profile-featured-grid-choose-me-preview[href*='node=2']",
+               "Question from maker"
+             )
+
+      assert has_element?(guest, "#profile-featured-grid-choose-me", "2 ideas")
+      refute has_element?(guest, "[phx-click='set_pin']")
+      render_click(guest, "set_pin", %{"slug" => "choose-me", "pin" => "false"})
+      assert Dialectic.PublicProfile.browse(owner, %{}).pin_count == 1
+      lv |> element("#profile-featured-grid-choose-me-pin") |> render_click()
+      refute has_element?(lv, "#profile-start-here")
+      assert Dialectic.PublicProfile.browse(owner, %{}).pin_count == 0
+    end
+
+    test "only the owner's published, visible grids can be featured, up to three", %{conn: conn} do
+      owner = create_user_with_username("pinlimit")
+      foreign = create_public_graph(user_fixture(), "Other", [])
+      private = create_private_graph(owner, "Hidden", [])
+
+      for grid <- [foreign, private] do
+        assert {:error, :unavailable} = Dialectic.PublicProfile.set_pin(owner, grid.slug, true)
+      end
+
+      [first, second, third, fourth] =
+        for i <- 1..4, do: create_public_graph(owner, "Pick #{i}", [])
+
+      for grid <- [first, second, third],
+          do: assert({:ok, _} = Dialectic.PublicProfile.set_pin(owner, grid.slug, true))
+
+      assert {:error, :limit} = Dialectic.PublicProfile.set_pin(owner, fourth.slug, true)
+      first |> Ecto.Changeset.change(is_public: false) |> Dialectic.Repo.update!()
+      second |> Ecto.Changeset.change(is_published: false) |> Dialectic.Repo.update!()
+      third |> Ecto.Changeset.change(is_deleted: true) |> Dialectic.Repo.update!()
+      {:ok, lv, _} = live(conn, "/u/pinlimit")
+      refute has_element?(lv, "#profile-start-here")
+      assert has_element?(lv, "#profile-result-count", "1 grid")
+      assert has_element?(lv, "#profile-public-grid-row-#{fourth.slug}")
     end
   end
 

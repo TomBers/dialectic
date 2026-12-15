@@ -10,7 +10,13 @@ const AskFormShortcuts = {
         input.reportValidity();
       }
     };
-    this.onInput = (event) => event.target.setCustomValidity?.("");
+    this.onInput = (event) => {
+      event.target.setCustomValidity?.("");
+      if (event.target.name === "guided_learning") {
+        delete this.el.dataset.gridIntent;
+        this.updateShortcutLabels();
+      }
+    };
     this.el.addEventListener("submit", this.onSubmit);
     this.el.addEventListener("input", this.onInput);
     this.onKeydown = (event) => {
@@ -53,11 +59,15 @@ const AskFormShortcuts = {
     this.el.dataset.shortcutPlatform = mac ? "mac" : "windows";
     const modifier = mac ? "Meta" : "Control";
     const label = mac ? "⌘" : "Ctrl";
+    const guided = this.el.querySelector('input[type="checkbox"][name="guided_learning"]')?.checked;
+    const askLabel = guided ? "Create plan" : "Ask AI";
+    const text = this.el.querySelector("[data-ask-label]");
+    if (text && text.textContent !== askLabel) text.textContent = askLabel;
     this.el.querySelectorAll("[data-shortcut-action]").forEach((button) => {
       const comment = button.dataset.shortcutAction === "comment";
       button.setAttribute("aria-keyshortcuts", `${modifier}+${comment ? "Shift+" : ""}Enter`);
       if (!button.disabled) {
-        button.title = `${comment ? "Post thought" : "Ask AI"} (${label}+${comment ? "Shift+" : ""}Enter)`;
+        button.title = `${comment ? "Post thought" : askLabel} (${label}+${comment ? "Shift+" : ""}Enter)`;
       }
     });
   },

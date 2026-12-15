@@ -1,7 +1,7 @@
 import cytoscape from "cytoscape";
 import dagre from "cytoscape-dagre";
 import { describe, expect, it } from "vitest";
-import { graphStyle } from "../graph_style.js";
+import { graphStyle, readCardIcons } from "../graph_style.js";
 import { layoutConfig } from "../layout_config.js";
 
 cytoscape.use(dagre);
@@ -21,7 +21,7 @@ describe("graph layout proportions", () => {
       expect(layout.rankSep).toBeGreaterThan(layout.nodeSep);
       expect(layout.nodeSep).toBeGreaterThan(layout.edgeSep);
     }
-    expect(layoutConfig.baseLayout).toMatchObject({ nodeSep: 64, edgeSep: 46, rankSep: 104 });
+    expect(layoutConfig.baseLayout).toMatchObject({ nodeSep: 76, edgeSep: 46, rankSep: 84 });
   });
 
   it("uses label dimensions and stable node ordering independently of edge routing", () => {
@@ -98,7 +98,7 @@ describe("graph layout proportions", () => {
     expect(nodeStyle.ghost).toBe("no");
   });
 
-  it("describes generation relationships on every edge", () => {
+  it("describes relationships on hovered and selected edges", () => {
     const styles = graphStyle("spaced");
     const edgeStyle = styleFor(styles, "edge");
     const hoverStyle = styleFor(styles, ".edge-hover");
@@ -128,7 +128,7 @@ describe("graph layout proportions", () => {
       target: () => ({ classes: () => [] }),
     };
 
-    expect(edgeStyle.label(relationEdge)).toBe("tests with a counterexample");
+    expect(edgeStyle.label).toBe("");
     expect(hoverStyle.label(relationEdge)).toBe("tests with a counterexample");
     expect(selectedStyle.label(relationEdge)).toBe("tests with a counterexample");
     expect(hoverStyle.label(relatedIdeasEdge)).toBe("explores related ideas");
@@ -146,20 +146,61 @@ describe("graph layout proportions", () => {
     const spacedStyle = styleFor(graphStyle("spaced"), "node");
     const compactStyle = styleFor(graphStyle("compact"), "node");
 
-    expect(spacedStyle.label(node)).toBe(`${"A".repeat(120)}…`);
-    expect(compactStyle.label(node)).toBe(`${"A".repeat(72)}…`);
+    expect(spacedStyle.label(node)).toBe(`${"A".repeat(60)}…`);
+    expect(compactStyle.label(node)).toBe(`${"A".repeat(36)}…`);
     expect(compactStyle["font-size"]).toBe(11);
   });
 });
 
-it("shows a complete descriptive title instead of cutting it at the old limit", () => {
+it("keeps type glyphs out of the title at both zoom levels", () => {
   const title = "How individual liberty and social responsibility shape John Stuart Mill's account of human flourishing";
-  const style = styleFor(graphStyle("spaced"), "node");
-  expect(style.label({ data: () => `\n\n## **${title}**\nLonger body text` })).toBe(title);
+  const styles = graphStyle("spaced");
+  const node = { classes: () => ["answer"], data: () => `\n\n## **${title}**\nLonger body text` };
+  expect(styleFor(styles, "node").label(node)).toBe("How individual liberty and social responsibility shape John…");
+  expect(styleFor(styles, "node.map-summary").label(node)).toBe("How individual liberty…");
+});
+
+it.each(["spaced", "compact"])("uses SVG type icons above titles in %s view", mode => {
+  const root = document.createElement("div");
+  root.innerHTML = `<div id="grid-card-icons" hidden>
+    <span data-card-type="question" data-card-label="Question"><span class="hero-question-mark-circle"></span></span>
+    <span data-card-type="assumptions" data-card-label="Assumptions"><span class="hero-cube-transparent"></span></span>
+  </div>`;
+  for (const [index, element] of root.querySelectorAll("[data-card-type] span").entries()) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" stroke="currentColor" viewBox="0 0 24 24"><path d="M0 0 L${index + 1} 4"/></svg>`;
+    element.style.setProperty("--" + element.className, `url('data:image/svg+xml;utf8,${svg}')`);
+  }
+  document.body.append(root);
+  const icons = readCardIcons(root);
+  root.remove();
+  const cy = cytoscape({
+    headless: true, styleEnabled: true, style: graphStyle(mode, { icons }),
+    elements: ["question", "assumptions"].map(type => ({
+      classes: type, data: { id: type, content: "What must hold?" },
+    })),
+  });
+  const images = new Set();
+  cy.nodes().forEach(node => {
+    const image = node.pstyle("background-image").value[0];
+    images.add(image);
+    expect(decodeURIComponent(image)).toContain('<svg width="64" height="64"');
+    expect(image).not.toContain("currentColor");
+    expect(node.pstyle("label").value).toBe("What must hold?");
+    const band = 2 * node.pstyle("text-margin-y").pfValue;
+    expect(band).toBeGreaterThan(node.pstyle("background-height").pfValue[0]);
+    expect(node.height()).toBeGreaterThanOrEqual(band + node.pstyle("font-size").pfValue);
+    node.addClass("map-summary");
+    expect(node.pstyle("background-image").value[0]).toBe(image);
+    node.removeClass("map-summary").addClass("presentation-slide");
+    expect(node.pstyle("background-image").value[0]).toBe("none");
+    expect(node.pstyle("text-margin-y").pfValue).toBe(0);
+  });
+  expect(images.size).toBe(2);
+  cy.destroy();
 });
 
 it("cuts long labels at word boundaries and uses rendered label height", () => {
-  for (const [mode, cutoff] of [["spaced", 120], ["compact", 72]]) {
+  for (const [mode, cutoff] of [["spaced", 60], ["compact", 36]]) {
     const style = styleFor(graphStyle(mode), "node");
     const title = "Understanding the relationship between individual freedom and collective responsibility in democratic societies requires careful consideration";
     const node = { data: () => title };

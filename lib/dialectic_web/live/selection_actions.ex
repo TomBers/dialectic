@@ -4,7 +4,15 @@ defmodule DialecticWeb.SelectionActions do
   alias DialecticWeb.GraphHelpers
 
   @thinking_tools ~w(clarify assumptions counterexample implications blind_spots says_who who_disagrees steel_man what_if)a
-  @actions [:highlight_only, :comment, :ask_question, :explain, :pros_cons, :related_ideas] ++
+  @actions [
+             :share_quote,
+             :highlight_only,
+             :comment,
+             :ask_question,
+             :explain,
+             :pros_cons,
+             :related_ideas
+           ] ++
              @thinking_tools
 
   def perform(socket, params) do
@@ -39,8 +47,12 @@ defmodule DialecticWeb.SelectionActions do
     end
   end
 
-  defp perform_action(:highlight_only, _context, _text, _extra, nil),
-    do: {:error, "Could not save highlight. Please try again."}
+  defp perform_action(:share_quote, _context, _text, _extra, %{} = highlight),
+    do: {:ok, %{kind: :share_quote, highlight: highlight}}
+
+  defp perform_action(action, _context, _text, _extra, nil)
+       when action in [:share_quote, :highlight_only],
+       do: {:error, "Could not save highlight. Please try again."}
 
   defp perform_action(:highlight_only, _context, _text, _extra, _highlight),
     do: {:ok, %{kind: :highlight}}
